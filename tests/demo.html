@@ -14,7 +14,7 @@
 <script src="moteur.js"></script>
 <script>
 (function () {
-  const m = /[?&]id=(demo\d)(&|$)/.exec(location.search);
+  const m = /[?&]id=(demo\d+)(&|$)/.exec(location.search);
   if (m) MEP.charger('tests/demos/' + m[1] + '.js');
 })();
 </script>

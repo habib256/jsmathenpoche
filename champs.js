@@ -13,6 +13,7 @@
 //     max         nombre de touches                montrer(texte)  nœud à la place du texte
 //     initial     texte déjà écrit                  etiquette       nom lu par un lecteur d'écran
 //     classe      classe CSS ('chiffre', 'retenue') facultatif      pour une retenue : jamais corrigé en rouge
+//     virgule     true : la case d'un chiffre peut aussi porter la virgule (« 5, »), voir operations-posees.js
 //     choix       [[valeur, libellé], ...] : une liste déroulante au lieu d'un champ
 //   ordre     noms, dans l'ordre où l'on passe d'un champ au suivant quand il est plein (avance: true)
 //   curseur   true : flèches pour insérer un caractère au milieu
@@ -35,7 +36,7 @@
     const touches = typeof options.touches === 'function' ? options.touches(question) : options.touches || chiffres;
     const definitions = (typeof options.champs === 'function' ? options.champs(question) : options.champs) || { reponse: {} };
     const elements = {}, champs = {};
-    let actif = null, bloque = false;
+    let actif = null, bloque = false, dernier = null; // dernier : case que l'on vient de remplir et de quitter
 
     const rafraichir = function (c) {
       vider(c.noeud);
@@ -55,6 +56,7 @@
     const activer = function (c) {
       if (bloque || !c) return;
       if (actif) actif.noeud.classList.remove('actif');
+      dernier = null;
       actif = c;
       c.noeud.classList.add('actif');
     };
@@ -62,16 +64,39 @@
       const ordre = options.ordre || Object.keys(champs), i = ordre.indexOf(actif.nom);
       return i < 0 ? null : champs[ordre[i + sens]];
     };
+    const avancer = function () {
+      const c = actif;
+      if (!options.avance || c.jetons.length < c.max) return;
+      activer(voisin(1));
+      dernier = c;
+    };
     const modifie = function () { actif.noeud.classList.remove('faute'); rafraichir(actif); changer(); };
+    // La virgule va avec le chiffre que l'on vient d'écrire, ou avec celui de la case touchée ; un second appui l'enlève.
+    const virgule = function (c) {
+      const i = c.jetons.indexOf(',');
+      if (i >= 0) c.jetons.splice(i, 1); else if (c.jetons.length) c.jetons.push(',');
+      c.place = c.jetons.length;
+      c.noeud.classList.remove('faute');
+      rafraichir(c);
+      changer();
+    };
     const ajouter = function (t) {
       if (bloque || !actif) return;
+      if (t === ',' && (dernier || actif).virgule) { virgule(dernier || actif); return; }
+      if (actif.virgule && actif.jetons.length) { // le chiffre change, la virgule reste
+        actif.jetons = [t].concat(actif.jetons.indexOf(',') >= 0 ? ',' : []);
+        actif.place = actif.jetons.length;
+        modifie();
+        avancer();
+        return;
+      }
       if (actif.max === 1) actif.jetons = []; // une case d'un chiffre se remplace
       if (actif.jetons.length >= actif.max && actif.max !== 1) return;
       if (actif.max === 1) actif.place = 0;
       actif.jetons.splice(actif.place, 0, t);
       actif.place++;
       modifie();
-      if (options.avance && actif.jetons.length >= actif.max) activer(voisin(1));
+      avancer();
     };
     const enlever = function () {
       if (bloque || !actif) return;
@@ -93,7 +118,7 @@
         return;
       }
       const c = { nom: nom, jetons: (d.initial || '').split(''), max: d.max || options.max || 12, montrer: d.montrer || options.montrer,
-        etiquette: d.etiquette || options.etiquette, facultatif: d.facultatif };
+        etiquette: d.etiquette || options.etiquette, facultatif: d.facultatif, virgule: d.virgule };
       c.place = c.jetons.length;
       c.noeud = h('span', { 'class': 'champ ' + (d.classe || options.classe || ''), role: 'textbox', 'aria-readonly': 'true', tabindex: 0, 'data-champ': nom });
       c.noeud.addEventListener('focus', function () { activer(c); });
@@ -141,6 +166,7 @@
         if (permis) ajouter(c);
         return permis || c === ' ';
       },
+      ecrire: function (nom, texte) { const c = champs[nom]; c.jetons = texte.split(''); c.place = c.jetons.length; rafraichir(c); }, // sans changer de case active
       marquer: function (fautes) { fautes.forEach(function (n) { const c = champs[n]; if (c) (c.liste || c.noeud).classList.add('faute'); }); },
       corriger: function (bonnes) { // la réponse de l'élève reste lisible, barrée, à côté de la bonne
         Object.keys(champs).forEach(function (n) {

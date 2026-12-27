@@ -17,6 +17,7 @@
   const exo = {
     id: '6N1s2ex3',
     titre: '9 est le chiffre des…',
+    outils: ['tableau-decimaux'],
     essais: 2,
     modules: ['champs', 'nombres', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux'],
     remarques: { vide: 'Il faut choisir une réponse dans la liste !' },

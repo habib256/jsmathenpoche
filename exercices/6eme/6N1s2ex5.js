@@ -27,6 +27,7 @@
   const exo = {
     id: '6N1s2ex5',
     titre: 'Écrire un décimal en chiffres',
+    outils: ['tableau-decimaux'],
     essais: 2,
     modules: ['champs', 'nombres', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux'],
     remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },

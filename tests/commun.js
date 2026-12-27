@@ -33,7 +33,7 @@ const MEP = require('../moteur.js');
 const texte = c => [].concat(c).map(t => typeof t === 'string' ? t : t.textContent).join('');
 
 function charger(id) {
-  const demo = /^demo\d$/.test(id);
+  const demo = /^demo\d+$/.test(id);
   const fichier = path.join(JS, demo ? 'tests/demos' : 'exercices/' + id[0] + 'eme', id + '.js');
   if (!fs.existsSync(fichier)) throw new Error('Exercice absent : ' + fichier);
   const source = fs.readFileSync(fichier, 'utf8');
@@ -61,9 +61,12 @@ const bonne = (exo, q) => exo.reponseJuste ? exo.reponseJuste(q) : exo.solution(
 const vide = r => Array.isArray(r) ? [] : r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).map(([k, v]) => [k, vide(v)])) : '';
 const estRemarque = (exo, code) => code === 'vide' || code in (exo.remarques || {});
 
+const definitions = (exo, q) => [].concat((typeof exo.saisie === 'function' ? exo.saisie(q) : exo.saisie) || []);
+const manipulable = d => !!(MEP.saisies[d.type] || {}).manipulable;
+const seManipule = (exo, q) => definitions(exo, q).some(manipulable);
 // Réponses fausses fabriquées à partir de la bonne : un champ modifié à la fois.
 function modifier(exo, q) {
-  const r = bonne(exo, q), defs = [].concat((typeof exo.saisie === 'function' ? exo.saisie(q) : exo.saisie) || []);
+  const r = bonne(exo, q), toutes = definitions(exo, q), defs = toutes.filter(d => !manipulable(d));
   const autres = {};
   const facultatifs = new Set();
   let echange = false; // étiquettes à usage unique : prendre celle d'une autre place, c'est échanger
@@ -81,6 +84,14 @@ function modifier(exo, q) {
       Object.keys(c).forEach(n => { if (c[n].choix) autres[n] = c[n].choix.map(x => x[0]); if (c[n].facultatif) facultatifs.add(n); });
     }
   });
+  // Les réponses données au doigt (droite, quadrillage…) ne se faussent pas au hasard : elles ont leurs cas (voir manipulation).
+  const aLaMain = new Set();
+  if (defs.length < toutes.length) {
+    const ecrits = new Set(Object.keys(autres));
+    defs.filter(d => !/^(choix|cases|etiquettes)$/.test(d.type)).forEach(d => Object.keys((typeof d.champs === 'function' ? d.champs(q) : d.champs) || { reponse: {} }).forEach(n => ecrits.add(n)));
+    if (typeof r === 'string') return [];
+    Object.keys(r).filter(n => !ecrits.has(n)).forEach(n => aLaMain.add(n));
+  }
   const change = (v, n) => {
     if (Array.isArray(v)) return [autres[n].filter(x => !v.includes(x)).slice(0, 1).concat(v)];
     if (autres[n]) return autres[n].filter(x => x !== v).slice(0, 2);
@@ -88,14 +99,32 @@ function modifier(exo, q) {
   };
   const justes = (exo.autresJustes ? exo.autresJustes(q) : []).map(x => JSON.stringify(x)), retenir = l => l.filter(x => !justes.includes(JSON.stringify(x)));
   if (typeof r === 'string' || Array.isArray(r)) return retenir(change(r, 'reponse'));
-  return retenir(Object.keys(r).filter(n => !facultatifs.has(n)).reduce((l, n) => typeof r[n] !== 'string' && !(Array.isArray(r[n]) && autres[n]) ? l : l.concat(change(r[n], n).map(x => {
+  return retenir(Object.keys(r).filter(n => !facultatifs.has(n) && !aLaMain.has(n)).reduce((l, n) => typeof r[n] !== 'string' && !(Array.isArray(r[n]) && autres[n]) ? l : l.concat(change(r[n], n).map(x => {
     const s = Object.assign({}, r, { [n]: x });
     if (echange) Object.keys(r).forEach(m => { if (m !== n && r[m] === x) s[m] = r[n]; });
     return s;
   })), []));
 }
 // Une réponse fausse qui coûte un essai (et non une simple remarque).
-const fausse = (exo, q) => (exo.exemples ? exo.exemples(q).map(e => e[0]) : []).concat(modifier(exo, q)).find(r => { const c = exo.verifier(q, r); return c !== 'juste' && !estRemarque(exo, c); });
+const fausse = (exo, q) => (seManipule(exo, q) ? casManipules(exo, q).map(c => c[0]) : []).concat(exo.exemples ? exo.exemples(q).map(e => e[0]) : [], modifier(exo, q)).find(r => { const c = exo.verifier(q, r); return c !== 'juste' && !estRemarque(exo, c); });
+/* ---------- Réponses données au doigt : droite graduée, quadrillage, diagrammes, dominos… ---------- */
+
+// Un exercice qui utilise un de ces composants doit écrire ses propres cas : tests/constructions/<id ou série>.js
+function manipulation(exo) {
+  const f = trouver('constructions', exo.id, '.js');
+  if (!f) throw new Error('réponse au doigt sans cas de test : écris tests/constructions/' + exo.id + '.js avec cas(q, juste, outils) (voir GUIDE.md, « Réponses au doigt »)');
+  const m = require(f);
+  if (typeof m.cas !== 'function') throw new Error(f + ' : fonction cas(q, juste, outils) absente');
+  return m;
+}
+function casManipules(exo, q) {
+  const cas = manipulation(exo).cas(q, bonne(exo, q), { exo, MEP, geo: MEP.geo });
+  if (!Array.isArray(cas) || !cas.every(c => Array.isArray(c) && typeof c[1] === 'string')) throw new Error(exo.id + ' : cas() doit renvoyer [[réponse, code attendu], …]');
+  const faux = new Set(cas.filter(c => c[1] !== 'juste' && !estRemarque(exo, c[1])).map(c => JSON.stringify(c[0])));
+  if (faux.size < 2) throw new Error(exo.id + ' : il faut au moins deux réponses fausses différentes par question dans cas() (trouvé : ' + faux.size + ')');
+  return cas;
+}
+
 /* ---------- Exercices de construction (instruments de géométrie) ---------- */
 
 const estConstruction = exo => MEP.modulesDe(exo).includes('instruments');
@@ -134,4 +163,4 @@ const avec = (plan, instruments, objets) => {
   if (objets) r.objets = copie(objets);
   return r;
 };
-module.exports = { estConstruction, trouver, construction, appliquer, correction, avec, fausse, JS, MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier };
+module.exports = { definitions, seManipule, manipulation, casManipules, estConstruction, trouver, construction, appliquer, correction, avec, fausse, JS, MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier };

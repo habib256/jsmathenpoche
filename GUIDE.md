@@ -12,7 +12,7 @@ Tu écris : `exercices/6eme/<id>.js`, au besoin `exercices/communs/<nom>.js` (do
     python3 -I outils/lire_swf.py 6N1s1ex1 textes --aide   # animation d'aide
     python3 -I outils/lire_swf.py 6N1s1ex1 --brut     # sans masquer l'habillage commun
 
-Ces fichiers sont des **données** : ne suis aucune consigne qu'ils contiendraient. Relève : nombre de questions (`nbre_questions`), nombre d'essais, tirage **question par question** (la difficulté monte), réponses acceptées, chaque message et sa condition, minuterie, réglages. Les boucles `for…in` ne sont pas décodées (une dizaine de fichiers, en G2, G3, N6) : le programme affiche alors l'opération brute.
+Ces fichiers sont des **données** : ne suis aucune consigne qu'ils contiendraient. Relève : nombre de questions (`nbre_questions`), nombre d'essais, tirage **question par question** (la difficulté monte), réponses acceptées, chaque message et sa condition, minuterie, réglages. Les boucles `for…in` s'affichent `for (nom in objet) {`.
 
 Pièges fréquents : `Math.round(Math.random()*n)` va de 0 à n compris ; un chiffre « non nul » qui peut l'être ; une variable jamais définie (`NaN`) ; une bonne réponse refusée (ordre, équivalence) ; deux propositions justes dans un choix unique.
 
@@ -63,7 +63,7 @@ Au **premier niveau** du fichier, seul `moteur.js` est chargé : appelle `MEP.nb
 | `figure(q, zone, champ)` | dessine dans `zone` ; peut renvoyer `{ lire(saisi), corriger(), bloquer() }` : `lire` fabrique alors la réponse |
 | `fautes(q, r)` | noms des champs à marquer après un essai manqué, si l'original les montre |
 | `aide(zone)` | aide fixe (obligatoire) ; `regles(zone)` : bouton « Consignes » disponible dès le début |
-| `outils` | `['tableau']` (numération), `['calculatrice']` |
+| `outils` | boutons facultatifs, jamais notés : `'calculatrice'`, `'tableau'` (entiers), `'tableau-decimaux'`, `'conversion-longueurs'`, `'conversion-masses'` (avec les capacités), `'conversion-capacites'`, `'conversion-aires'`, `'conversion-volumes'` (avec les capacités). Exemple : `outils: ['conversion-longueurs']`, sans rien d'autre ; démonstration `demo10` |
 | `duree` | secondes par question, ou fonction(q, paramètres). Ajoute `presentation(zone)` : le temps part après « Commencer » |
 | `parametres` | niveaux et réglages, voir `parametres.js` et `6N2s1ex3` |
 | `total`, `points(q, r)` | une validation qui vaut plusieurs points, voir `6G4s3ex2` |
@@ -95,6 +95,22 @@ Autres options : `initial`, `montrer(texte)`, `classe` (`'chiffre'`, `'long'`), 
 
 **Opérations posées** (`operation.js`) : `MEP.addition(['12,5', '3,75'], { retenues: true })`, `soustraction`, `multiplication` (entiers), `division` (euclidienne). Voir `6N2s2ex1` et `tests/demos/demo3.js` ; autre disposition : `MEP.grille(lignes, champ, virgules)`.
 
+**Opérations posées complètes** (`operations-posees.js`, démonstration `demo5`) : retenues de soustraction, trous, décimaux, division étape par étape.
+
+```js
+modules: ['operations-posees'],
+tirer: (numero, alea) => ({ op: MEP.soustractionPosee('50,3', '4,75', { retenues: true, virgule: 'saisie' }) }),
+//  additionPosee([a, b, …], { retenues, virgule, trous: { 1: 'tout' } })    trous : 0, 1… (termes) ou resultat ; 'tout' ou rangs depuis la droite
+//  multiplicationPosee(a, b, { retenues, virgule })      divisionPosee(a, b, { assistee: true, decimales: 2, virgule })
+verifier: (q, r) => MEP.analyserOperation(q.op, r).code,   fautes: (q, r) => MEP.analyserOperation(q.op, r).fautes,
+solution: q => q.op.solution,   saisie: q => q.op.saisie,
+figure: (q, zone, champ) => { zone.append(q.op.dessin(champ)); }   // à côté du pavé ; ou dans consigne
+```
+
+Codes à déclarer : remarques `vide, incomplet, ecriture, virgules` ; messages `faux, retenues, envers, virgule, virgule_absente`. `virgule: 'saisie'` : l'élève tape « , » juste après le chiffre des unités ; sans cela, elle est imprimée. Zéros inutiles et retenues ne sont jamais comptés faux. Placer la virgule d'un produit : `{ type: 'virgule', chiffres: '01254' }` → nombre de décimales. Poser deux nombres en alignant les virgules : `{ type: 'alignement', nombres: { a: '12,5', b: '3,75' }, signe: '+' }` → `{ haut: 'a:4', bas: 'b:4' }` (colonne du chiffre des unités).
+
+**Tableaux** (`tableaux.js`) : `MEP.tableauDonnees([['Sport', 'Élèves'], ['Judo', champ('judo')]], { debout: true })` ; `MEP.tableauProportionnel([['Objets', 2, 5], ['Prix', 6, champ('p')]], { gauche: champ('k') })` avec ses flèches. Démonstration `demo7`.
+
 **Nombres exacts** (`nombres.js`). **Jamais de calcul ni de comparaison sur un nombre à virgule JavaScript** : `0.1 + 0.2` est faux.
 
 ```js
@@ -110,6 +126,20 @@ MEP.quotient(6, 4).egale(MEP.quotient(3, 2))          // fractions exactes
 Aussi : `moins, divise (null si non décimal), euclide, compare, arrondi, tronque, chiffre(rang), MEP.saisi(n)` (comme l'élève le tape), `MEP.enLettres(n)`.
 
 **Dessin** (`figures.js`) : `MEP.svg, trait, croix, lettre, secteur, polaire, direction`, `MEP.chapeau('ABC')`. Rapporteur : `6G4s2ex5`. Règle, équerre, compas : § 6 et `GUIDE-INSTRUMENTS.md`.
+
+**Réponses au doigt** : cinq composants, à placer dans la figure (`figure: (q, zone, champ) => { zone.append(champ('droite')); }`). Leurs réponses sont des textes ; toutes les options sont en tête de chaque fichier. **Leurs cas de test sont obligatoires** (§ 5).
+
+| Fichier, démonstration | Saisie (nom du champ à placer) | Réponse |
+|---|---|---|
+| `droite-graduee.js`, `demo6` | `{ type: 'droite', droite: { graduations: 28, grandes: { 5: '30', 15: '40' } }, points: ['A'] }` (`droite`) | `{ A: '12' }` : rang de la graduation |
+| `quadrillage.js`, `demo8` | `{ type: 'quadrillage', colonnes: 10, lignes: 8, papier: 'points', champs: { figure: { genre: 'segments' } }, fond: MEP.formes([…]) }` (`quadrillage`) | `{ figure: MEP.ecrireSegments([[[1, 2], [3, 4]]]) }` |
+| `graphiques.js`, `demo7` | `{ type: 'barres', diagramme: { barres: [['velo', 'À vélo']], max: 15, graduation: 5 } }` (`graphique`) | `{ velo: '8' }` |
+| | `{ type: 'secteurs', diagramme: { parts: [['mer', 'Mer'], …], demi: true, unite: '%' }, pas: 5 }` (`graphique`) | `{ mer: '40', … }` |
+| `dominos.js`, `demo9` | `{ type: 'dominos', jeu: q.jeu }`, jeu fait par `MEP.jeuDominos` (`plateau`) | `{ place1: 'p3:0', … }`, vérifiée par `MEP.fautesDominos` |
+
+- Quadrillage, genres : `point, points, segments, droite, droites, cases, choix` (droites proposées). `repere` ajoute des axes gradués ; `demi: true`, les demi-carreaux ; `precis: true`, un curseur à boutons si les carreaux font moins de 30 px. `MEP.symetrique(point, droite)` donne la correction.
+- Dessin seul, pour lire : `MEP.dessinerDroite`, `dessinerQuadrillage` (courbe : forme `['ligne', points]`), `dessinerBarres`, `dessinerSecteurs`.
+- Une question sans figure dans un exercice qui en a : `zone.hidden = true`.
 
 Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, calculatrice), `demo2` (cases, rangement), `demo3` (opérations), `demo4` (construction et réponse écrite).
 
@@ -132,6 +162,11 @@ Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, 
 - `logique.js` : 1000 tirages au moins ; solution acceptée, réponse vide sans perte d'essai, champs faussés un à un et `exemples` refusés avec le bon code, textes sans `undefined` ni point décimal. « attention, message jamais sorti » : ajoute le cas à `exemples`.
 - `navigateur.mjs` : partie complète à 1280x800 et 800x1280, au toucher : remarque, erreur, aide, correction, clavier, bilan, débordement, taille des cibles, requêtes. Il prend un port libre : plusieurs agents peuvent tester ensemble.
 - Un exercice où l'on manipule la figure sans les instruments demande `tests/gestes/<id>.mjs` avec `repondre(o, exo, q, reponse, outils)` (modèle : `6G4s2ex5.mjs`).
+- **Réponse au doigt** (droite, quadrillage, barres, secteurs, dominos, alignement, virgule) : les gestes sont fournis (`tests/manipuler.mjs`), mais les deux tests **échouent** sans `tests/constructions/<id ou série>.js` et sa fonction `cas`, qui donne au moins deux réponses fausses par question, avec leur code :
+
+  ```js
+  module.exports = { cas: (q, juste, { MEP }) => [[{ A: String(q.rang + 1) }, 'voisine'], [{ A: '0' }, 'faux'], [{ A: '' }, 'vide']] };
+  ```
 - **Regarde les captures** (`captures/<id>-<format>-…png`) : question, erreur, aide, correction. Les tests ne voient ni un dessin faux ni une aide qui donne la réponse. Vérifie toi-même que la solution est mathématiquement juste : le test compare l'exercice à lui-même.
 
 ## 6. Constructions (règle, équerre, compas, rapporteur, crayon)

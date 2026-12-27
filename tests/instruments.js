@@ -175,4 +175,17 @@ const c = geo.cibles([oblique, { type: 'point', p: A }]);
     }
   }
 });
+/* ---------- Règle qui ne commence pas à 0 ---------- */
+{
+  const e = { x: 100, y: 100, rotation: 0 }, c = Object.assign({ debut: 4, longueur: 10, casse: true }, e), entiere = geo.bords('regle', e)[0], cassee = geo.bords('regle', c)[0];
+  memePoint(entiere.a, [90, 100], 'règle ordinaire, début'); memePoint(entiere.b, [560, 100], 'règle ordinaire, fin');
+  memePoint(cassee.a, [100, 100], 'règle cassée, début'); memePoint(cassee.b, [410, 100], 'règle cassée, fin');
+  memePoint(geo.projeterBord(entiere, [400.8, 103]).p, [400, 100], 'millimètre, règle ordinaire');
+  memePoint(geo.projeterBord(cassee, [295.8, 103]).p, [295, 100], 'millimètre, règle cassée');
+  memePoint(geo.projeterBord(cassee, [600, 100]).p, [410, 100], 'le crayon s’arrête au bout');
+  memePoint(geo.projeterBord(cassee, [20, 100]).p, [100, 100], 'le crayon s’arrête à la cassure');
+  const pose = geo.accrocher('regle', Object.assign({}, c, { x: 104, y: 97 }), geo.cibles([{ type: 'point', p: [100, 100] }]));
+  memePoint([pose.x, pose.y], [100, 100], 'première graduation aimantée au point');
+  assert.strictEqual(pose.debut, 4); n++;
+}
 console.log('OK : ' + n + ' vérifications');

@@ -32,6 +32,7 @@ Feuille de 720 × 420 unités, y vers le bas, **30 unités = 1 cm** (échelle de
 | `objets` | figure de départ, que l’élève ne peut pas effacer |
 | `noms` | noms donnés aux points placés, dans l’ordre : `['C']` |
 | `instruments` | poses de départ : `{ regle: { x, y, rotation } }` (visible, sauf `visible: false`) |
+| `regle` | autre règle que 0 à 15 cm : `{ debut: 4, longueur: 10, casse: true }` (cm ; bord gauche brisé). Son origine (x, y) est alors la première graduation visible, ici 4. Démonstration : `instruments-demo.html?s=casse` |
 | `actif` | outil choisi au départ |
 | `fixes` | instruments immobiles (l’équerre de la règle-équerre coulisse quand même) |
 | `empreintes` | silhouettes à recouvrir : `[{ instrument, x, y, rotation, ecart }]` |

@@ -13,6 +13,7 @@
   const exo = {
     id: '6N1s3ex3',
     titre: 'Décomposition partie entière et décimale',
+    outils: ['tableau-decimaux'],
     essais: 2,
     modules: ['champs', 'nombres', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux'],
     remarques: {

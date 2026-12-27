@@ -6,10 +6,11 @@ Projet indépendant : il n'est ni réalisé ni approuvé par Sésamath. Pour le 
 
 ## État
 
-**En cours, niveau 6e.** 72 exercices sont disponibles, sur 370 à réécrire :
+**En cours, niveau 6e.** 117 exercices sont disponibles, sur 370 à réécrire :
 
 - les instruments de géométrie : crayon, règle, équerre, rapporteur, règle-équerre et compas, à manipuler au doigt (6) ;
-- les angles (6) ;
+- droites, segments, demi-droites et cercles (27) ;
+- les angles (24, chapitre complet) ;
 - les nombres entiers et décimaux (28) ;
 - les opérations : calcul mental, ordres de grandeur, divisibilité, addition posée (31) ;
 - les fractions (1).

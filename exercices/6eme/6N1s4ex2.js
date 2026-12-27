@@ -13,6 +13,7 @@
   const exo = {
     id: '6N1s4ex2',
     titre: 'Entiers consécutifs',
+    outils: ['tableau-decimaux'],
     essais: 2,
     modules: ['champs', 'nombres', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux'],
     remarques: { vide: 'Il faut compléter les deux cases !', incomplet: 'Réponse incomplète !', ecriture: 'Attention à l’écriture des nombres entiers ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },

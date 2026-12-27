@@ -16,6 +16,7 @@
   const exo = {
     id: '6N1s3ex1',
     titre: 'Écrire sous forme de fraction',
+    outils: ['tableau-decimaux'],
     essais: 2,
     modules: ['champs', 'nombres', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux'],
     remarques: {

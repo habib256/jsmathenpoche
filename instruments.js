@@ -200,6 +200,9 @@
    * ================================================================ */
 
   const REGLE = 450, MARGE = 10, EPAISSEUR = 56;  // règle graduée de 0 à 15 cm
+  // Autre règle : { debut, longueur } en cm, casse (bord gauche brisé). (x, y) est alors sa première graduation.
+  const longueurRegle = function (e) { return e && e.longueur ? Math.round(e.longueur * 10) * 3 : REGLE; };
+  const gaucheRegle = function (e) { return e && e.casse ? 0 : -MARGE; };
   const PETIT = 120, GRAND = 200;                 // côtés de l'angle droit de l'équerre
   const DEMI = 240, COURSE = 185;                 // règle-équerre ; course de l'original : -185 à 185
   const RAYON = 200;                              // rapporteur.js
@@ -222,7 +225,7 @@
   // Bords le long desquels le crayon peut glisser, en coordonnées de la figure.
   geo.bords = function (nom, e) {
     const b = function (p, q, plus) { return Object.assign({ instrument: nom, a: versPlan(e, p), b: versPlan(e, q) }, plus); };
-    if (nom === 'regle') return [b([-MARGE, 0], [REGLE + MARGE, 0], { zero: [e.x, e.y] }), b([-MARGE, EPAISSEUR], [REGLE + MARGE, EPAISSEUR])];
+    if (nom === 'regle') return [b([gaucheRegle(e), 0], [longueurRegle(e) + MARGE, 0], { zero: [e.x, e.y], fin: longueurRegle(e) }), b([gaucheRegle(e), EPAISSEUR], [longueurRegle(e) + MARGE, EPAISSEUR])];
     if (nom === 'equerre') return [b([0, 0], [PETIT, 0]), b([0, 0], [0, -GRAND]), b([PETIT, 0], [0, -GRAND])];
     if (nom === 'requerre') {
       const g = e.glisse;
@@ -243,7 +246,7 @@
       if (bord.zero) {
         const c = geo.cap(bord.a, bord.b), l = versInstrument({ x: bord.zero[0], y: bord.zero[1], rotation: c }, q)[0];
         const mm = Math.round(l * 10 / geo.CM);
-        if (mm >= 0 && mm <= REGLE * 10 / geo.CM) q = geo.polaire(bord.zero, mm * geo.CM / 10, c);
+        if (mm >= 0 && mm <= (bord.fin || REGLE) * 10 / geo.CM) q = geo.polaire(bord.zero, mm * geo.CM / 10, c);
       }
     }
     return { p: q, d: geo.distance(p, bord.etat ? q : geo.plusProche({ type: 'segment', a: bord.a, b: bord.b }, p)) };
@@ -311,7 +314,7 @@
     let p = plusProcheDe(c.points, o, A.point) || plusProcheDe(c.intersections, o, A.point);
     if (!p && nom === 'compas' && c.zero) p = plusProcheDe([c.zero], o, A.point); // 6G3s5ex1 : pointe sur le zéro de la règle
     if (!p && nom === 'regle') { // le bord de la règle se pose contre deux points, ou contre un seul
-      const bord = { type: 'segment', a: versPlan(e, [-MARGE, 0]), b: versPlan(e, [REGLE + MARGE, 0]) };
+      const bord = { type: 'segment', a: versPlan(e, [gaucheRegle(e), 0]), b: versPlan(e, [longueurRegle(e) + MARGE, 0]) };
       const pres = c.points.filter(function (q) { return geo.distanceObjet(bord, q) < A.pied; });
       let choix = null, ecart = 30;
       pres.forEach(function (u, i) {
@@ -470,12 +473,13 @@
     const s = MEP.svg, corps = function (d, p) { return s('path', { 'class': 'corps', d: d }, p || parent); };
     if (nom === 'rapporteur') { MEP.dessinerRapporteur(parent); return; }
     if (nom === 'regle') {
-      corps('M' + -MARGE + ' 0H' + (REGLE + MARGE) + 'V' + EPAISSEUR + 'H' + -MARGE + 'Z');
+      const longueur = longueurRegle(e), debut = Math.round((e && e.debut || 0) * 10);
+      corps((e && e.casse ? 'M-5 ' + EPAISSEUR + 'L-11 43L-6 32L-14 20L-9 9L-5 0' : 'M' + -MARGE + ' ' + EPAISSEUR + 'V0') + 'H' + (longueur + MARGE) + 'V' + EPAISSEUR + 'Z');
       let fins = '', gros = '';
-      for (let mm = 0; mm <= REGLE / 3; mm++) {
-        const t = 'M' + mm * 3 + ' 0v' + (mm % 10 === 0 ? 13 : mm % 5 === 0 ? 10 : 6);
+      for (let i = 0; i <= longueur / 3; i++) {
+        const mm = debut + i, t = 'M' + i * 3 + ' 0v' + (mm % 10 === 0 ? 13 : mm % 5 === 0 ? 10 : 6);
         if (mm % 5) fins += t; else gros += t;
-        if (mm % 10 === 0) s('text', { 'class': 'chiffre', x: mm * 3, y: 23 }, parent, String(mm / 10));
+        if (mm % 10 === 0) s('text', { 'class': 'chiffre', x: i * 3, y: 23 }, parent, String(mm / 10));
       }
       s('path', { 'class': 'fin', d: fins }, parent);
       s('path', { 'class': 'gros', d: gros }, parent);
@@ -512,7 +516,7 @@
    * MEP.creerPlan(zone, options) ; voir GUIDE-INSTRUMENTS.md.
    * options : largeur, hauteur, outils (liste de noms), modes (du crayon), objets (figure de départ),
    *   empreintes [{ instrument, x, y, rotation, ecart }], noms (des points placés), instruments (poses de
-   *   départ), actif, fixes (instruments immobiles), aimants (distances, ou false), changement (fonction).
+   *   départ), regle ({ debut, longueur, casse }), actif, fixes (instruments immobiles), aimants (distances, ou false), changement (fonction).
    */
   MEP.creerPlan = function (zone, options) {
     const svg = MEP.svg, h = MEP.html, opt = options || {};
@@ -551,6 +555,7 @@
       inst[n] = Object.assign({ visible: false, brut: 0 }, departs[n], depart);
       if (depart && depart.visible === undefined) inst[n].visible = true;
       inst[n].brut = inst[n].rotation || 0;
+      if (n === 'regle') Object.assign(inst[n], opt.regle);
     });
     const departCrayon = Object.assign({}, inst.crayon);
     const elements = {}, poignees = {};
@@ -570,8 +575,9 @@
       poignees[n] = [];
       if (n !== 'compas') MEP.dessinerInstrument(n, elements[n].corps, inst[n]);
       if (n === 'regle') {
-        poignee(n, 'tourner', function () { return [[330, 41], [390, 41], [270, 41]]; });
-        poignee(n, 'tourner', function () { return [[120, 41], [60, 41], [210, 41]]; });
+        const w = longueurRegle(inst[n]), courte = w < 400;
+        poignee(n, 'tourner', function () { return courte ? [[w - 16, 41], [w - 60, 41], [w - 110, 41]] : [[330, 41], [390, 41], [270, 41]]; });
+        poignee(n, 'tourner', function () { return courte ? [[60, 41], [110, 41], [20, 41]] : [[120, 41], [60, 41], [210, 41]]; });
       }
       if (n === 'equerre') poignee(n, 'tourner', function () { return [[30, -62], [30, -28], [16, -130]]; });
       if (n === 'rapporteur') [-65, 65].forEach(function (d) { poignee(n, 'tourner', function () { return [geo.polaire([0, 0], 100, d - 90)]; }); });
@@ -717,7 +723,7 @@
     };
     const nettoyer = function (e) {
       const r = {};
-      ['visible', 'x', 'y', 'rotation', 'ecart', 'glisse'].forEach(function (k) { if (e[k] !== undefined) r[k] = e[k]; });
+      ['visible', 'x', 'y', 'rotation', 'ecart', 'glisse', 'debut', 'longueur', 'casse'].forEach(function (k) { if (e[k] !== undefined) r[k] = e[k]; });
       return r;
     };
 

@@ -95,6 +95,12 @@ export async function controler(o, exo, q, nom) {
   await o.geste([[mx, my], [mx + (ox - bx) / 2, my + (oy - by) / 2], [mx + ox - bx, my + oy - by]]);
   await o.photo(nom + '-loupe');
   const z = await o.eval('(()=>{const b=' + bord + ';return [b.left,b.top,b.right,b.bottom,devicePixelRatio];})()');
+  // Défaut corrigé : près d'un bord, la loupe reste entière dans la feuille.
+  for (const [dx, dy] of [[0, 0], [0, -400], [-900, 0], [900, 500]]) {
+    if (dx || dy) { const [x, y] = await o.eval('(()=>{const a=' + bord + ';return [a.left+a.width/2,a.top+a.height/2];})()'); await o.geste([[x, y], [x + dx / 2, y + dy / 2], [x + dx, y + dy]]); }
+    const d = await o.eval('(()=>{const b=' + bord + ',m=document.querySelector(".mobile"),k=m.getScreenCTM(),v=m.viewBox.baseVal;return [b.left-k.e,b.top-k.f,k.e+k.a*v.width-b.right,k.f+k.d*v.height-b.bottom];})()');
+    assert(d.every(e => e > -.5), 'loupe rognée au bord : ' + d.map(Math.round));
+  }
   const n = bleus(path.join(captures, nom + '-loupe.png'), z.slice(0, 4).map(v => v * z[4]));
   assert(n > 60, 'loupe : graduation bleue absente (' + n + ' pixels)');
   const couleurs = await o.eval("(()=>{const f=c=>getComputedStyle(document.querySelector('.rapporteur .'+c)).fill;return [f('interieure'),f('exterieure')];})()");

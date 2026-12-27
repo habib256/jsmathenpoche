@@ -222,6 +222,33 @@ async function perpendiculaire(format, tactile) {
   console.log('OK perpendiculaire', o.nom);
 }
 
+/* ---------- Mesure avec une règle cassée ---------- */
+async function casse(format, tactile) {
+  const o = await ouvrir(PAGE + '?s=casse', format, tactile), A = [180, 150];
+  await o.valider('Il faut utiliser la règle');
+  await o.outil('regle');
+  await o.miseEnPage('règle cassée');
+  const nombres = () => o.eval("[...document.querySelectorAll('.calque-instruments .regle .chiffre')].map(t=>t.textContent).join(' ')");
+  assert.strictEqual(await nombres(), '4 5 6 7 8 9 10 11 12 13 14 cm');
+  await o.valider('La règle n’est pas le long');
+  for (const i of [0, 1]) { // les deux poignées sont sur la règle, même courte
+    const e = await o.inst('regle'), p = geo.versInstrument(e, await o.poignee('regle', 'tourner', i));
+    assert(p[0] > 0 && p[0] < 300, 'poignée hors de la règle ' + p);
+  }
+  await o.amener('regle', A);
+  await o.tourner('regle', 12);
+  const e = await o.inst('regle');
+  assert(geo.distance([e.x, e.y], A) < 0.01 && Math.abs(geo.ecartAngle(e.rotation, 12)) < 0.01, 'règle mal aimantée ' + JSON.stringify(e));
+  await o.valider('Bravo');
+  await o.photo('casse-1-juste');
+  await o.appuyer('#corriger');
+  await finCorrection(o);
+  assert.strictEqual(await nombres(), '4 5 6 7 8 9 10 11 12 13 14 cm');
+  await o.photo('casse-2-correction');
+  await o.fermer();
+  console.log('OK règle cassée', o.nom);
+}
+
 /* ---------- Triangle de trois longueurs données ---------- */
 async function triangle(format, tactile) {
   const o = await ouvrir(PAGE + '?s=triangle', format, tactile), A = [250, 330], B = [400, 330];
@@ -458,7 +485,7 @@ try {
   for (const format of [[1280, 800, 1.5], [800, 1280, 1.5]]) {
     for (const tactile of [true, false]) {
       if (!seul || seul === 'libre') await libre(format, tactile);
-      if (!seul || seul === 'constructions') { await perpendiculaire(format, tactile); await triangle(format, tactile); await mediatrice(format, tactile); }
+      if (!seul || seul === 'constructions') { await perpendiculaire(format, tactile); await casse(format, tactile); await triangle(format, tactile); await mediatrice(format, tactile); }
       if (!seul || seul === 'exercices') for (const id of Object.keys(exos)) await exercice(id, format, tactile, tactile ? 1 : 2);
     }
   }

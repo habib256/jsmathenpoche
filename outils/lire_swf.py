@@ -114,6 +114,24 @@ class Code:
                     elif t == 8: pile.append(lit(s.pool[d[a]])); a += 1
                     elif t == 9: pile.append(lit(s.pool[struct.unpack_from('<H', d, a)[0]])); a += 2
             elif o in BIN: y = tire(); x = tire(); pile.append(bino(x, BIN[o], y))
+            elif o == 0x54: y = tire(); pile.append(expr(par(tire(), 5) + ' instanceof ' + par(y, 6), 5))
+            elif o in (0x46, 0x55):   # for…in : énumération, puis boucle « nom suivant ; null ? fin »
+                objet = var(tire()) if o == 0x46 else tire()
+                o1, a1, q1 = s.instr(q); o2, a2, q2 = s.instr(q1); o3, a3, q3 = s.instr(q2); o4, a4, q4 = s.instr(q3)
+                if (o1, o2, o3, o4) != (0x87, 0x96, 0x49, 0x9D): sort('// for…in non reconnu : ' + objet); continue
+                t = q4 + struct.unpack_from('<h', d, a4)[0]; k = q4; saut = t
+                while k < t:   # le dernier saut ramène au nom suivant
+                    oo, aa, qq = s.instr(k)
+                    if oo in (0x9B, 0x8E): qq += struct.unpack_from('<H', d, qq - 2)[0]
+                    if qq >= t and oo == 0x99: saut = k
+                    k = qq
+                avant = s.reg.get(d[a1]); s.reg[d[a1]] = 'nom'
+                corps = s.bloc(q4, saut, [], (q, t))
+                if avant is None: s.reg.pop(d[a1], None)
+                else: s.reg[d[a1]] = avant
+                m = re.match(r'^(var )?([\w.]+) = nom$', corps[0]) if corps else None
+                sort('for (%s in %s) {' % ((m.group(1) or '') + m.group(2) if m else 'nom', objet))
+                out += ['\t' + x for x in (corps[1:] if m else corps)]; sort('}'); p = t
             elif o == 0x12: pile.append(nie(tire()))
             elif o in (0x50, 0x51): pile.append(bino(tire(), '+' if o == 0x50 else '-', '1'))
             elif o in UN: pile.append(UN[o] % tire())

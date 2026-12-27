@@ -81,6 +81,19 @@
         ]
       };
     })(),
+    casse: (function () {
+      const A = [180, 150], B = geo.polaire(A, 6.5 * geo.CM, 12), AB = { type: 'segment', a: A, b: B };
+      return {
+        titre: 'Règle cassée', consigne: 'Mesure le segment [AB]. La règle commence à 4 cm.',
+        options: { outils: ['regle'], modes: [], regle: { debut: 4, longueur: 10, casse: true }, objets: [AB, P('A', A, [-14, -14]), P('B', B, [14, -14])] },
+        verifier: function (r) {
+          const e = r.instruments.regle, bord = e.visible && geo.bords('regle', e)[0];
+          if (!bord) return 'Il faut utiliser la règle.';
+          return geo.surTrace({ type: 'segment', a: bord.a, b: bord.b }, A) && geo.surTrace({ type: 'segment', a: bord.a, b: bord.b }, B) ? 'Bravo !' : 'La règle n’est pas le long du segment.';
+        },
+        etapes: [{ texte: 'A est en face de 4 et B en face de 10,5. AB = 10,5 − 4 = 6,5 cm.', instruments: { regle: { x: A[0], y: A[1], rotation: 12 } } }]
+      };
+    })(),
     mediatrice: (function () {
       const A = [270, 235], B = [430, 200], c = geo.cap(A, B), R = 110, I = geo.intersections({ type: 'cercle', centre: A, rayon: R }, { type: 'cercle', centre: B, rayon: R });
       return {

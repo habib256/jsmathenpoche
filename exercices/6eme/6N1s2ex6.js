@@ -28,6 +28,7 @@
   const exo = {
     id: '6N1s2ex6',
     titre: 'Écrire un décimal en lettres',
+    outils: ['tableau-decimaux'],
     essais: 1,
     modules: ['choix', 'nombres', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux'],
     remarques: { vide: 'Il faut choisir une réponse !' },

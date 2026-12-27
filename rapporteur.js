@@ -82,9 +82,11 @@
     const placerLoupe = function (x, y) {
       oeil = [borner(x, options.largeur), borner(y, options.hauteur)];
       const cote = oeil[1] > options.hauteur / 2 ? -1 : 1; // le doigt, sur le manche, ne cache pas la vue
-      [decoupe, bord, manche].forEach(function (c) { c.setAttribute('cx', oeil[0]); c.setAttribute('cy', oeil[1]); });
-      manche.setAttribute('cy', oeil[1] + cote * (LOUPE + 16));
-      copie.setAttribute('transform', 'translate(' + oeil[0] * (1 - ZOOM) + ' ' + oeil[1] * (1 - ZOOM) + ') scale(' + ZOOM + ')');
+      // Près d'un bord, le disque s'arrête pour rester entier ; le point visé reste au centre du disque.
+      const disque = [options.largeur, options.hauteur].map(function (max, i) { return Math.max(LOUPE + 3, Math.min(max - LOUPE - 3, oeil[i])); });
+      [decoupe, bord, manche].forEach(function (c) { c.setAttribute('cx', disque[0]); c.setAttribute('cy', disque[1]); });
+      manche.setAttribute('cy', disque[1] + cote * (LOUPE + 16));
+      copie.setAttribute('transform', 'translate(' + (disque[0] - oeil[0] * ZOOM) + ' ' + (disque[1] - oeil[1] * ZOOM) + ') scale(' + ZOOM + ')');
     };
     placerLoupe(options.largeur / 2, options.hauteur / 2);
 

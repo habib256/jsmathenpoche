@@ -13,13 +13,18 @@
   const BLANC = String.fromCharCode(160);
 
   // Composant de réponse -> fichier à charger. MEP.saisies reçoit les fabriques.
-  const FICHIERS = { pave: 'champs', champs: 'champs', choix: 'choix', cases: 'choix', etiquettes: 'etiquettes' };
-  const OUTILS = { calculatrice: 'calculatrice', tableau: 'tableau' };
-  const REQUIS = { calculatrice: ['nombres'], tableau: ['champs'], operation: ['champs'], rapporteur: ['figures'], instruments: ['rapporteur'] };
+  const FICHIERS = { pave: 'champs', champs: 'champs', choix: 'choix', cases: 'choix', etiquettes: 'etiquettes',
+    virgule: 'operations-posees', alignement: 'operations-posees', droite: 'droite-graduee', quadrillage: 'quadrillage', barres: 'graphiques', secteurs: 'graphiques', dominos: 'dominos' };
+  const OUTILS = MEP.FICHIERS_OUTILS = { calculatrice: 'calculatrice', tableau: 'tableau', 'tableau-decimaux': 'tableau-unites', 'conversion-longueurs': 'tableau-unites',
+    'conversion-masses': 'tableau-unites', 'conversion-capacites': 'tableau-unites', 'conversion-aires': 'tableau-unites', 'conversion-volumes': 'tableau-unites' };
+  const REQUIS = { calculatrice: ['nombres'], tableau: ['champs'], 'tableau-unites': ['champs'], operation: ['champs'], rapporteur: ['figures'], instruments: ['rapporteur'],
+    surface: ['figures'], 'operations-posees': ['nombres', 'operation', 'surface'], 'droite-graduee': ['surface'], quadrillage: ['surface'], graphiques: ['surface'], dominos: ['surface'], tableaux: ['champs', 'figures'] };
   MEP.saisies = MEP.saisies || {};
   MEP.outils = MEP.outils || {};
 
   /* ---------- Tirage aléatoire ---------- */
+
+  const MOTS_EVITES = ['PD', 'CON', 'CUL', 'NUL', 'ZOB', 'PUTE', 'BITE', 'VIOL', 'ANUS', 'NAZI', 'SIDA'];
 
   // Avec une graine (?graine=12 dans l'adresse), la partie est reproductible.
   MEP.creerAlea = function (graine) {
@@ -43,7 +48,17 @@
       un: function (liste) { return liste[entier(0, liste.length - 1)]; },
       parmi: parmi,
       melange: function (liste) { return parmi(liste.length, liste); },
-      lettres: function (n) { return parmi(n, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); } // n majuscules différentes
+      // n majuscules différentes. Une figure peut prendre pour nom n'importe quel ordre de ses lettres :
+      // on garde, sur 40 tirages, le premier qui ne permet aucun mot gênant, sinon celui qui en permet le moins.
+      lettres: function (n) {
+        let meilleur = null, moins = Infinity;
+        for (let i = 0; i < 40 && moins; i++) {
+          const l = parmi(n, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
+          const mots = MOTS_EVITES.filter(function (m) { return m.split('').every(function (c) { return l.indexOf(c) >= 0; }); }).length;
+          if (mots < moins) { moins = mots; meilleur = l; }
+        }
+        return meilleur;
+      }
     };
   };
 
@@ -372,6 +387,7 @@
       const c = exo.consigne(q, saisie.champ);
       [].concat(typeof c === 'string' ? remplir(c, saisie.champ) : c).forEach(function (t) { zone.consigne.append(typeof t === 'string' ? typographie(t) : t); });
       figure = (exo.figure && exo.figure(q, zone.figure, saisie.champ)) || {};
+      disposer(); // une question sans figure peut cacher la zone : zone.hidden = true
       saisie.installer(zone);
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       window.scrollTo(0, 0);
@@ -420,7 +436,11 @@
     zone.figure.addEventListener('pointerdown', function () { if (outil) outil.actif = false; changer(); });
     zone.reponse.addEventListener('change', changer);
     zone.consigne.addEventListener('change', changer);
+    // Une touche déjà traitée ici ne doit pas, en remontant, actionner le bouton que le doigt vient de quitter.
+    let traitee = null;
+    document.addEventListener('keyup', function (e) { if (e.key === traitee) { e.preventDefault(); traitee = null; } });
     document.addEventListener('keydown', function (e) {
+      traitee = null;
       if (e.ctrlKey && !e.altKey || e.metaKey) return;
       if (!voile.hidden) {
         if (e.key === 'Escape') fermerVoile();
@@ -428,13 +448,13 @@
         return;
       }
       const t = e.target;
-      if (outil && outil.actif && t.tagName !== 'A' && (t.tagName !== 'BUTTON' || t.classList.contains('touche')) && outil.clavier(e)) { e.preventDefault(); return; }
+      if (outil && outil.actif && t.tagName !== 'A' && (t.tagName !== 'BUTTON' || t.classList.contains('touche')) && outil.clavier(e)) { e.preventDefault(); traitee = e.key; return; }
       if (e.key === 'Enter') {
         // Entrée valide, sauf sur un lien ou un bouton d'action, qui gardent leur effet.
         if (t.tagName === 'A' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' && !t.classList.contains('touche')) return;
         e.preventDefault();
         if (!e.repeat) soumettre();
-      } else if (saisie && !partie.close && t.tagName !== 'SELECT' && saisie.clavier(e)) e.preventDefault();
+      } else if (saisie && !partie.close && t.tagName !== 'SELECT' && saisie.clavier(e)) { e.preventDefault(); traitee = e.key; }
     });
     // ?niveau=… dans l'adresse saute l'écran de réglage (voir parametres.js).
     if (exo.parametres && !(parametres = MEP.parametresAdresse(exo))) choisirParametres();

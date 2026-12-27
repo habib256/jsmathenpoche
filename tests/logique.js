@@ -9,7 +9,7 @@
 // node tests/logique.js [6N1s1ex1 | 6N1s1 | 6N1] [--tirages=1000]
 'use strict';
 const assert = require('assert');
-const { MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier, fausse, estConstruction, construction, correction, avec } = require('./commun.js');
+const { MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier, fausse, estConstruction, construction, correction, avec, seManipule, casManipules } = require('./commun.js');
 const TIRAGES = Number((process.argv.find(a => /^--tirages=\d+$/.test(a)) || '=1000').split('=')[1]);
 const MOTS_BLESSANTS = /catastrophe|\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
 
@@ -60,7 +60,10 @@ function controler(id) {
         intact.gestes = 0; intact.objets = [];
         const sansGeste = exo.verifier(q, batir.reponse ? batir.reponse(intact, q, outils) : intact);
         assert(estRemarque(exo, sansGeste), ou + 'valider sans avoir rien fait (gestes : 0) coûte un essai (' + sansGeste + ')');
-      } else modifier(exo, q).forEach(r => essayer(r));
+      } else {
+        if (seManipule(exo, q)) casManipules(exo, q).forEach(c => essayer(c[0], c[1])); // échoue si les cas de test manquent
+        modifier(exo, q).forEach(r => essayer(r));
+      }
       (exo.exemples ? exo.exemples(q) : []).forEach(e => essayer(e[0], e[1]));
       // Textes montrés à l'élève.
       const elements = {}, champ = n => elements[n] || (elements[n] = document.createElement('span'));

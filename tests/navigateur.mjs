@@ -9,14 +9,16 @@
 // node tests/navigateur.mjs [6N1s1ex1 | 6N1s1 | 6N1] [--formats=1280x800,800x1280] [--sans-captures | --toutes]
 // Pour un exercice qui demande un geste propre (rapporteur…), écrire tests/gestes/<id>.mjs :
 //   export async function repondre(o, exo, q, reponse, outils)   et, si besoin,   controler(o, exo, q, nom)
+// Droite graduée, quadrillage, diagramme, dominos… : les gestes sont fournis (manipuler.mjs), les cas sont obligatoires.
 // Pour une construction avec les instruments : construire(o, exo, q, outils) et rater(o, exo, q, outils), obligatoires.
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert';
 import { ouvrir, arreter, miseEnPage, pause, BASE } from './chrome.mjs';
 import { equiper } from './gestes-instruments.mjs';
+import { repondreAuDoigt } from './manipuler.mjs';
 const require = createRequire(import.meta.url);
-const { MEP, charger, choisir, bonne, vide, estRemarque, fausse, estConstruction, trouver, construction, appliquer } = require('./commun.js');
+const { MEP, charger, choisir, bonne, vide, estRemarque, fausse, estConstruction, trouver, construction, appliquer, definitions, seManipule } = require('./commun.js');
 require('../parametres.js');
 
 const option = (n, d) => (process.argv.find(a => a.startsWith('--' + n + '=')) || '=' + d).split('=')[1];
@@ -84,7 +86,9 @@ async function poserEtiquette(o, nom, id) {
 
 async function repondreParDefaut(o, exo, q, reponse, options) {
   const r = typeof reponse === 'string' || Array.isArray(reponse) ? { reponse } : reponse;
+  const faits = seManipule(exo, q) ? await repondreAuDoigt(o, definitions(exo, q).filter(d => MEP.saisies[d.type].manipulable), r) : new Set();
   for (const nom of Object.keys(r)) {
+    if (faits.has(nom)) continue;
     const genre = await o.eval('(()=>{const e=document.querySelector(' + js(selecteur(nom)) + ');return !e?null:e.tagName==="SELECT"?"liste":e.classList.contains("cible")?"cible":e.classList.contains("choix")?"choix":"champ";})()');
     assert(genre, 'champ absent de la page : ' + nom);
     if (genre === 'champ') { if (r[nom] !== await lireChamp(o, nom)) await ecrire(o, nom, r[nom], options && options.clavier); }
@@ -169,6 +173,43 @@ async function partieConstruction(exo, propre, nom, format, graine) {
   assert.deepStrictEqual(o.requetes.filter(u => !u.startsWith(BASE) && !u.startsWith('data:')), [], ou + 'requête extérieure');
   await o.fermer();
   return 'construction par gestes, ' + new Set(o.requetes.filter(u => u.startsWith(BASE))).size + ' fichiers';
+}
+
+/* ---------- Tableaux de tableau-unites.js ---------- */
+
+const contenu = (o, t) => o.eval('[' + Array.from({ length: t.colonnes }, (x, i) => 'document.querySelector(\'.outil [data-champ="c' + i + '"]\').getAttribute("data-valeur")').join() + '].map(v=>v||"_").join("")');
+async function remplirTableau(o, t) {
+  const vus = () => o.eval("[...document.querySelectorAll('.outil td')].filter(c=>!c.hidden).map(c=>c.querySelector('.champ').getAttribute('data-champ'))");
+  const tout = (n, c) => '_'.repeat(n) + c + '_'.repeat(t.colonnes - n - c.replace(/,/g, '').length);
+  const v = await vus(), d = Number(v[0].slice(1));
+  assert(v.length <= 15, 'trop de colonnes');
+  await o.appuyer('.outil ' + selecteur(v[1]));
+  for (const c of '305') await o.appuyer('.outil .pave .touche', c);
+  if (t.fixe) assert.strictEqual(await contenu(o, t), tout(d + 1, '305'));
+  else { // la virgule suit le dernier chiffre écrit, puis se déplace, puis s'enlève
+    await o.appuyer('.outil .pave .touche', ',');
+    assert.strictEqual(await contenu(o, t), tout(d + 1, '305,'));
+    await o.appuyer('.outil ' + selecteur('c' + (d + 1)));
+    await o.touche(',');
+    assert.strictEqual(await contenu(o, t), tout(d + 1, '3,05'), 'virgule déplacée');
+    await o.appuyer('.outil .pave .touche', ',');
+    assert.strictEqual(await contenu(o, t), tout(d + 1, '305'), 'virgule enlevée');
+    await o.appuyer('.outil .pave .touche', ',');
+  }
+  // Dernière colonne montrée : la saisie continue dans les colonnes cachées, qui apparaissent.
+  if (Number(v[v.length - 1].slice(1)) < t.colonnes - 1) {
+    await o.appuyer('.outil ' + selecteur(v[v.length - 1]));
+    await o.touche('4'); await o.touche('6');
+    const suite = 'c' + (Number(v[v.length - 1].slice(1)) + 1);
+    assert((await vus()).includes(suite) && await lireChamp(o, suite) === '6', 'colonnes suivantes');
+  }
+  if (await o.eval("!!document.querySelector('.outil .commandes .touche')")) {
+    for (const [b, bout] of [['◄', 'c0'], ['►', 'c' + (t.colonnes - 1)]]) {
+      for (let i = 0; i < 6 && !(await vus()).includes(bout); i++) await o.appuyer('.outil .commandes .touche', b);
+      assert((await vus()).includes(bout), 'défilement des colonnes');
+    }
+    for (let i = 0; i < 6 && (await vus())[0] !== v[0]; i++) await o.appuyer('.outil .commandes .touche', '◄');
+  }
 }
 
 /* ---------- Une partie ---------- */
@@ -287,7 +328,7 @@ async function partie(id, format, graine) {
   assert.strictEqual(scores[scores.length - 1].termine, true);
   // Outils (tableau, calculatrice) et consignes, sur une nouvelle question.
   await o.appuyer('.actions button', 'Recommencer');
-  for (const t of (exo.outils || []).map(n => (require('../' + n + '.js'), MEP.outils[n].titre)).concat(exo.regles ? ['Consignes'] : [])) {
+  for (const t of (exo.outils || []).map(n => (require('../' + MEP.FICHIERS_OUTILS[n] + '.js'), MEP.outils[n].titre)).concat(exo.regles ? ['Consignes'] : [])) {
     await o.appuyer('.barre-outils button', t);
     if (t === 'Calculatrice') {
       for (const c of '12,5×4') await o.appuyer('.outil .touche', c);
@@ -300,6 +341,8 @@ async function partie(id, format, graine) {
       await o.touche('7');
       assert.deepStrictEqual([await lireChamp(o, 'd_3'), await lireChamp(o, 'u_3')], ['4', '7']);
     }
+    const unites = Object.values(MEP.outils).find(u => u.titre === t && u.tableau);
+    if (unites) await remplirTableau(o, unites.tableau);
     await cadre(t);
     await o.photo(nom + '-8-' + t.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '-'));
     await o.appuyer(t === 'Consignes' ? '.boite button' : '.outil button', 'Fermer');

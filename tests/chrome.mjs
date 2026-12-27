@@ -126,7 +126,7 @@ export async function arreter() {
 
 // Contrôles de mise en page : pas de débordement, cibles d'au moins 44 px.
 export async function miseEnPage(o, ou) {
-  const r = await o.eval("(()=>({large:document.documentElement.scrollWidth-innerWidth,haut:document.documentElement.scrollHeight-innerHeight,"
+  const r = await o.eval("(()=>({large:document.documentElement.scrollWidth-document.documentElement.clientWidth,haut:document.documentElement.scrollHeight-innerHeight,"
     + "petites:[...document.querySelectorAll('button,a,select,.champ,.cible,.choix label,.prise')].filter(e=>e.getClientRects().length).map(e=>[e.textContent||e.className.baseVal||e.className,e.getBoundingClientRect()]).filter(a=>a[1].width<43.5||a[1].height<43.5).map(a=>a[0])}))()");
   assert(r.large <= 0, ou + ' : débordement horizontal de ' + r.large + ' px');
   assert.deepStrictEqual(r.petites, [], ou + ' : cibles trop petites');
