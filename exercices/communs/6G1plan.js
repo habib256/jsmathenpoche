@@ -192,6 +192,13 @@
   };
   g1.mesurer = function (exo) {
     const nombre = function (mm) { return MEP.decimal(mm, 1); };
+    // exo.casse : règle cassée de 10 cm, graduée à partir de q.debut ; le segment ne dépasse pas 10 cm.
+    const casse = function (debut) { return { debut: debut, longueur: 10, casse: true }; };
+    // Lecture en face d'une extrémité, sans retrancher la graduation entière placée sur l'autre.
+    const nonRetranche = function (q, valeur) {
+      for (let k = q.debut; k * 10 + q.mm <= q.debut * 10 + 100; k++) if (valeur.egale(nombre(k * 10 + q.mm))) return true;
+      return false;
+    };
     const moi = Object.assign({
       essais: 2,
       modules: ['nombres', 'instruments', 'exercices/communs/6G1', 'exercices/communs/6G1plan'],
@@ -199,8 +206,8 @@
       remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ta réponse est mal écrite !' },
       messages: { unite: 'Attention à l’unité : la réponse est demandée en centimètres !', proche: 'Presque ! Pose bien le zéro de la règle sur une extrémité, puis lis au millimètre.', faux: 'Faux !' },
       tirer: function (numero, alea) {
-        const mm = 5 + alea.entier(0, exo.demi ? 139 : 144), cap = exo.oblique ? alea.entier(-22, 21) : 0;
-        return Object.assign({ numero: numero, mm: mm, demi: !!exo.demi, cap: cap, noms: numero <= 5 ? ['A', 'B'] : alea.lettres(2), distance: numero > 5 }, g1.segment(mm, exo.demi, cap, alea.entier(-40, 40)));
+        const mm = 5 + alea.entier(0, exo.casse ? 95 : exo.demi ? 139 : 144), cap = exo.oblique ? alea.entier(-22, 21) : 0;
+        return Object.assign(exo.casse ? { debut: exo.casse(alea) } : {}, { numero: numero, mm: mm, demi: !!exo.demi, cap: cap, noms: numero <= 5 ? ['A', 'B'] : alea.lettres(2), distance: numero > 5 }, g1.segment(mm, exo.demi, cap, alea.entier(-40, 40)));
       },
       verifier: function (q, r) {
         const lu = MEP.lireNombre(r && r.texte || '');
@@ -208,17 +215,22 @@
         if (!lu.valeur) return 'ecriture';
         const ecart = lu.valeur.moins(MEP.decimal(q.mm * 10 + (q.demi ? 5 : 0), 2)), e = ecart.signe() < 0 ? ecart.oppose() : ecart; // en cm, exact
         if (q.demi ? e.compare('0,1') < 0 : e.signe() === 0) return 'juste';
+        if (exo.casse && nonRetranche(q, lu.valeur)) return 'cassee';
         if (lu.valeur.egale(q.mm) || q.demi && lu.valeur.egale(q.mm + 1)) return 'unite';
         return e.compare('0,21') < 0 ? 'proche' : 'faux';
       },
       solution: function (q) { return MEP.saisi(nombre(q.mm)); },
       etapes: function (q) {
         const n = q.noms;
+        if (exo.casse) return [{ texte: 'La graduation ' + q.debut + ' est sur ' + n[0] + ' et le bord suit le segment. En face de ' + n[1] + ', on lit ' + nombre(q.debut * 10 + q.mm).texte() + '. ' + moi.calcul(q) + '.',
+          instruments: { regle: { x: q.A[0], y: q.A[1], rotation: q.cap } } }];
         return [{ texte: 'Le zéro de la règle est sur ' + n[0] + ' et le bord suit le segment. ' + (q.demi ? n[1] + ' est entre deux graduations : ' + nombre(q.mm).texte(1) + ' et ' + nombre(q.mm + 1).texte(1) + '.' : 'En face de ' + n[1] + ', on lit ' + nombre(q.mm).texte() + '.'),
           instruments: { regle: { x: q.A[0], y: q.A[1], rotation: q.cap } } }];
       },
+      calcul: function (q) { return nombre(q.debut * 10 + q.mm).texte() + ' − ' + q.debut + ' = ' + nombre(q.mm).texte(); },
       explication: function (q) {
         const n = q.noms.join('');
+        if (exo.casse) return 'On soustrait les deux graduations : ' + moi.calcul(q) + ', donc ' + n + ' = ' + nombre(q.mm).texte() + ' cm.';
         return q.demi ? 'L’extrémité est entre deux graduations : ' + nombre(q.mm).texte(1) + ' cm et ' + nombre(q.mm + 1).texte(1) + ' cm conviennent.' : n + ' = ' + nombre(q.mm).texte() + ' cm.';
       },
       consigne: function (q) {
@@ -228,11 +240,19 @@
       saisie: { type: 'champs', max: 5, touches: '1234567890'.split('').concat(',') },
       figure: function (q, zone) {
         const l = MEP.polaire(0, 0, 24, q.cap - 90);
-        const plan = MEP.creerPlan(zone, { outils: ['regle'], actif: 'regle', instruments: { regle: g1.REGLE }, objets: [{ type: 'segment', a: q.A, b: q.B },
+        const plan = MEP.creerPlan(zone, { outils: ['regle'], actif: 'regle', regle: exo.casse ? casse(q.debut) : undefined, instruments: { regle: g1.REGLE }, objets: [{ type: 'segment', a: q.A, b: q.B },
           { type: 'point', p: q.A, nom: q.noms[0], lettre: l }, { type: 'point', p: q.B, nom: q.noms[1], lettre: l }] });
         return { lire: function (texte) { return { texte: texte, plan: plan.lire() }; }, corriger: function () { plan.animer(moi.etapes(q)); }, bloquer: plan.bloquer };
       },
       aide: function (zone) {
+        if (exo.casse) { // règle graduée à partir de 3 : E sur 4, F sur 8,6
+          const s = g1.feuille(zone, 420, 125, 'Règle cassée posée le long du segment [EF] : E est en face de 4 et F en face de 8,6', 'schema');
+          MEP.dessinerInstrument('regle', MEP.svg('g', { transform: 'translate(50 62)' }, s), casse(3));
+          MEP.trait([80, 62], [218, 62], s);
+          [['E', 80], ['F', 218]].forEach(function (p) { MEP.croix(p[1], 62, s); MEP.lettre(p[1], 36, p[0], s); });
+          liste(zone, 'ol', ['La règle est cassée : elle n’a plus de zéro. Place une graduation entière sur une extrémité du segment : ici, 4 sur E.', 'Tourne la règle, si besoin, pour que son bord suive le segment.', 'Lis la graduation en face de l’autre extrémité : ici, 8,6 en face de F.', 'Soustrais les deux graduations : 8,6 − 4 = 4,6, donc EF = 4,6 cm.', 'Le bouton « Loupe » aide à bien lire.']);
+          return;
+        }
         const demi = exo.demi, fin = demi ? 235.5 : 222, svg = g1.feuille(zone, 520, 125, 'Règle posée le long du segment [EF], le zéro sur E', 'schema');
         MEP.dessinerInstrument('regle', MEP.svg('g', { transform: 'translate(35 62)' }, svg));
         MEP.trait([35, 62], [35 + fin, 62], svg);

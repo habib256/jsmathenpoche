@@ -25,7 +25,7 @@ export const repasser = {
 };
 export const mesurer = {
   construire: async (o, exo, q, { geo, ecrire }) => { await poserRegle(o, geo, { x: q.A[0], y: q.A[1], rotation: q.cap }); await ecrire(o, 'reponse', exo.solution(q)); },
-  rater: async (o, exo, q, { geo, ecrire }) => { await poserRegle(o, geo, { x: q.A[0], y: q.A[1], rotation: q.cap }); await ecrire(o, 'reponse', String(q.mm)); }
+  rater: async (o, exo, q, { MEP, geo, ecrire }) => { await poserRegle(o, geo, { x: q.A[0], y: q.A[1], rotation: q.cap }); await ecrire(o, 'reponse', q.debut ? MEP.saisi(MEP.decimal(q.mm + 10 * q.debut, 1)) : String(q.mm)); }
 };
 const comparer = async (o, exo, q, r) => { // vraie comparaison : écartement AB, puis pointe en C
   await o.amener('compas', q.A);

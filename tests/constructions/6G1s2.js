@@ -10,13 +10,20 @@
 const trace = (avec, juste, l) => avec(juste, {}, l.map(s => ({ type: 'segment', a: s[0], b: s[1] })));
 const genre = exo => exo.but ? 'repasser' : exo.saisie.type === 'choix' ? 'comparer' : 'mesurer';
 module.exports = {
-  depart: (q, { exo, MEP }) => genre(exo) === 'repasser' ? {} : { instruments: genre(exo) === 'comparer' ? { compas: Object.assign({ visible: true }, MEP.g1.COMPAS) } : { regle: Object.assign({ visible: true }, MEP.g1.REGLE) } },
+  depart: (q, { exo, MEP }) => genre(exo) === 'repasser' ? {} : { instruments: genre(exo) === 'comparer' ? { compas: Object.assign({ visible: true }, MEP.g1.COMPAS) } : { regle: Object.assign({ visible: true }, MEP.g1.REGLE, q.debut ? { debut: q.debut, longueur: 10, casse: true } : {}) } },
   reponse: (plan, q, { exo }) => genre(exo) === 'repasser' ? plan : { texte: plan.gestes ? exo.solution(q) : '', plan },
   cas: (q, juste, { exo, MEP, avec }) => {
     const g1 = MEP.g1, r = (texte, v) => ({ texte, plan: avec(juste.plan, v || {}) });
     if (genre(exo) === 'comparer') {
       const bon = exo.solution(q), autre = bon === 'AB' ? 'CD' : 'AB';
       return [[r(bon, { compas: { x: 201.5 } }), 'juste'], [r(autre), bon], [r(''), 'vide']];
+    }
+    if (q.debut) { // règle cassée : la réponse est la différence des deux graduations
+      const cm = n => MEP.saisi(MEP.decimal(n, 1)), l = [[r(exo.solution(q), { regle: { x: juste.plan.instruments.regle.x + 1 } }), 'juste'], [r(cm(q.mm + 10 * q.debut)), 'cassee'], [r('5,'), 'ecriture'], [r(''), 'vide'], [r(cm(q.mm - 1)), 'proche'], [r(cm(q.mm + 2)), 'proche'], [r(cm(q.mm + 5)), 'faux']];
+      if (q.mm <= 90) l.push([r(cm(q.mm + 10 * (q.debut + 1))), 'cassee']);
+      if (q.mm % 10 === 0) l.push([r(q.mm / 10 + ',0'), 'juste']);
+      if (q.mm > 10) l.push([r(String(q.mm)), 'unite']);
+      return l;
     }
     if (genre(exo) === 'mesurer') {
       const cm = (n, d) => MEP.saisi(MEP.decimal(n, d)), l = [[r(exo.solution(q), { regle: { x: juste.plan.instruments.regle.x + 1 } }), 'juste']];
