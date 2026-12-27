@@ -1,0 +1,62 @@
+/*
+ * instruments.css — plan de travail et instruments de géométrie
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.plan { -webkit-user-select: none; user-select: none; }
+.plan-barre, .plan-reglages { display: flex; flex-wrap: wrap; padding: 2px; }
+.plan-barre button, .plan-reglages button { flex: 1 1 auto; min-width: 48px; margin: 2px; padding: 2px 5px; font-size: 14px; line-height: 1.1; }
+.plan-barre button { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.plan-barre svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Outil montré : bouton plein. Outil choisi : en plus, un cadre épais et un trait sous son nom. */
+.plan-barre button.actif { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #7f0a0d; }
+.plan-barre button.actif span { text-decoration: underline; }
+.plan-reglages { min-height: 52px; align-items: center; }
+.plan-reglages .fleche-plan { flex-grow: 0; font-size: 20px; }
+.plan-vide { padding: 0 8px; color: #3d4c5a; }
+.plan-conseil { min-height: 38px; margin: 2px 6px; font-size: 15px; line-height: 1.25; }
+.plan.en-correction .plan-conseil { font-weight: bold; font-size: 17px; }
+.plan button:disabled { opacity: .5; cursor: default; }
+.plan-feuille { display: block; width: 100%; max-height: 50vh; border: 1px solid #b9c6d3; background: #fff; touch-action: none; overflow: hidden; }
+.plan-feuille:focus { outline: 2px solid #d98200; }
+.plan .trace { fill: none; stroke: #1c2733; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.calque-traces .trace { stroke: #0b4f9e; stroke-width: 2; }
+.calque-cours .trace { stroke: #0b4f9e; stroke-width: 2; stroke-dasharray: 7 4; }
+.calque-correction .trace { stroke: #1d6b32; stroke-width: 4; }
+.plan.en-correction .calque-traces { opacity: .4; }
+.plan-feuille .lettre { font-size: 20px; }
+.calque-correction .lettre { fill: #1d6b32; }
+.instrument { cursor: move; }
+.plan-feuille[data-actif="crayon"] .instrument, .plan-feuille[data-actif="gomme"] .instrument { pointer-events: none; }
+.plan-feuille[data-actif="crayon"] .poignee, .plan-feuille[data-actif="gomme"] .poignee, .plan.bloque .poignee, .plan.en-correction .poignee { display: none; }
+.plan-feuille[data-actif="crayon"], .plan-feuille[data-actif="gomme"] { cursor: crosshair; }
+.instrument.choisi > g > .corps, .instrument.choisi .coulisse .corps { stroke-width: 2.4; }
+.chiffre { font-size: 11px; font-weight: bold; }
+.mot { font-size: 9px; font-weight: bold; }
+.crayon { cursor: move; }
+.touche-crayon { fill: none; stroke: transparent; stroke-width: 40; stroke-linecap: round; pointer-events: visibleStroke; }
+.bois { fill: #ecd2a6; stroke: #1c2733; stroke-width: .8; }
+.corps-crayon { fill: #f3b84b; stroke: #1c2733; stroke-width: 1; }
+.pointe-crayon { fill: #1c2733; }
+.touche-compas { fill: none; stroke: transparent; stroke-width: 40; stroke-linejoin: round; pointer-events: visibleStroke; }
+.branches { fill: none; stroke: #5d7389; stroke-width: 7; stroke-linejoin: round; }
+.aiguille { fill: none; stroke: #1c2733; stroke-width: 2; }
+.mine { fill: none; stroke: #7f0a0d; stroke-width: 4; stroke-linecap: round; }
+.tete { fill: #1f4e79; }
+.empreinte { pointer-events: none; }
+.empreinte path, .empreinte circle { fill: #e3e8ee; fill-opacity: .6; stroke: #3d4c5a; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.empreinte .touche-crayon, .empreinte .touche-compas, .empreinte text, .empreinte .fin, .empreinte .gros { display: none; }
+.empreinte .branches, .empreinte .mine, .empreinte .aiguille { fill: none; }
+.empreinte .branches { stroke-width: 7; stroke: #9aa8b5; }
+.plan-loupe { pointer-events: none; }
+.plan-loupe .poignee { display: none; }
+.mire { fill: none; stroke: #7f0a0d; stroke-width: 1.5; }
+@media (min-width: 900px) {
+  .plan-feuille { max-height: calc(100vh - 236px); min-height: 240px; }
+}
+@media (max-width: 500px) {
+  .plan-barre button, .plan-reglages button { font-size: 12px; margin: 1px; min-width: 44px; }
+}

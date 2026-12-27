@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- tests/demo.html — démonstrations des composants : tests/demo.html?id=demo1
+     Copyright (C) 2026, d'après Mathenpoche (2005), association Sésamath. GNU GPL v3 ou ultérieure. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathenpoche</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="moteur.js"></script>
+<script>
+(function () {
+  const m = /[?&]id=(demo\d)(&|$)/.exec(location.search);
+  if (m) MEP.charger('tests/demos/' + m[1] + '.js');
+})();
+</script>
+<noscript>JavaScript est nécessaire pour cet exercice.</noscript>
+</body>
+</html>

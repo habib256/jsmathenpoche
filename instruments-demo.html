@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026. Licence GNU GPL version 3 ou ultérieure. D’après Mathenpoche, association Sésamath, GNU GPL version 2 ou ultérieure. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instruments de géométrie — démonstration</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="instruments.css">
+<style>.lien-demo { display: inline-block; min-width: 44px; padding: 10px 12px; border-radius: 8px; text-decoration: none; } #choix p { display: inline-block; margin: 6px 6px 0 0; }</style>
+</head>
+<body>
+<header><h1>Instruments de géométrie — démonstration</h1></header>
+<main class="avec-figure">
+<section class="figure" aria-label="Figure"></section>
+<section class="panneau">
+<div class="consigne"></div>
+<p class="message" role="status"></p>
+<div class="actions"><button type="button" class="secondaire" id="corriger">Correction</button><button type="button" class="principal" id="valider">Valider</button></div>
+<div id="choix"></div>
+</section>
+</main>
+<script src="moteur.js"></script>
+<script src="figures.js"></script>
+<script src="rapporteur.js"></script>
+<script src="instruments.js"></script>
+<script>
+(function () {
+  'use strict';
+  const MEP = window.MEP, geo = MEP.geo;
+  // ?exo=6G0s1ex1 : un exercice de prise en main.
+  const exo = /[?&]exo=(6G0s1ex[1-6])\b/.exec(location.search);
+  if (exo) {
+    while (document.body.firstChild) document.body.removeChild(document.body.firstChild);
+    MEP.charger('exercices/6eme/' + exo[1] + '.js');
+    return;
+  }
+  const P = function (nom, p, lettre) { return { type: 'point', nom: nom, p: p, lettre: lettre }; };
+  const situations = {
+    libre: {
+      titre: 'Feuille libre', consigne: 'Essaie tous les instruments.',
+      options: { outils: ['crayon', 'gomme', 'regle', 'equerre', 'rapporteur', 'requerre', 'compas'], modes: ['point', 'segment', 'demi-droite', 'droite', 'libre'], noms: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] },
+      verifier: function (r) { return r.objets.length + ' objet(s) sur la feuille.'; }, etapes: []
+    },
+    perpendiculaire: (function () {
+      const A = [330, 130], d = { type: 'droite', a: [120, 330], b: [620, 250], nom: '(d)', lettre: [260, -60] }, pied = geo.projete(A, d.a, d.b);
+      return {
+        titre: 'Perpendiculaire à l’équerre', consigne: 'Trace la droite perpendiculaire à (d) qui passe par A.',
+        options: { outils: ['crayon', 'gomme', 'regle', 'equerre'], modes: ['droite'], objets: [d, P('A', A)] },
+        verifier: function (r) {
+          const o = r.objets[r.objets.length - 1];
+          if (!o) return 'Il faut tracer une droite.';
+          if (!o.poses.equerre) return 'Il faut utiliser l’équerre.';
+          if (!geo.passePar(o, A)) return 'La droite ne passe pas par A.';
+          return geo.perpendiculaires(o, d) ? 'Bravo !' : 'La droite n’est pas perpendiculaire à (d).';
+        },
+        etapes: [
+          { texte: 'Un côté de l’angle droit de l’équerre va sur la droite (d).', cacher: ['regle'], instruments: { equerre: { x: 200, y: geo.projete([200, 317], d.a, d.b)[1], rotation: MEP.normaliser(geo.cap(d.a, d.b)) } } },
+          { texte: 'L’équerre glisse jusqu’à ce que l’autre côté passe par A.', instruments: { equerre: { x: pied[0], y: pied[1] } } },
+          { texte: 'On trace la droite le long de l’équerre.', objets: [{ type: 'droite', a: pied, b: A }] }
+        ]
+      };
+    })(),
+    triangle: (function () {
+      const A = [250, 330], B = [400, 330], CM = geo.CM, C = geo.intersections({ type: 'cercle', centre: A, rayon: 4 * CM }, { type: 'cercle', centre: B, rayon: 6 * CM }).sort(function (u, v) { return u[1] - v[1]; })[0];
+      return {
+        titre: 'Triangle au compas', consigne: 'Place le point C tel que AC = 4 cm et BC = 6 cm. Le segment [AB] mesure 5 cm.',
+        options: { outils: ['crayon', 'gomme', 'regle', 'compas'], modes: ['point', 'segment'], noms: ['C'], objets: [{ type: 'segment', a: A, b: B }, P('A', A, [-14, 14]), P('B', B, [14, 14])] },
+        verifier: function (r) {
+          const p = geo.pointNomme(r.objets, 'C');
+          if (!p) return 'Il faut placer le point C.';
+          if (!geo.longueurJuste(A, p.p, 4 * CM)) return 'La longueur AC est fausse.';
+          return geo.longueurJuste(B, p.p, 6 * CM) ? 'Bravo !' : 'La longueur BC est fausse.';
+        },
+        etapes: [
+          { texte: 'On prend un écartement de 4 cm sur la règle.', instruments: { regle: { x: 60, y: 50, rotation: 0 }, compas: { x: 60, y: 50, rotation: 0, ecart: 120 } } },
+          { texte: 'Arc de centre A et de rayon 4 cm.', objets: [{ type: 'arc', centre: A, rayon: 120, depart: -80, balayage: 60 }] },
+          { texte: 'On prend un écartement de 6 cm.', instruments: { compas: { x: 60, y: 50, rotation: 0, ecart: 180 } } },
+          { texte: 'Arc de centre B et de rayon 6 cm.', objets: [{ type: 'arc', centre: B, rayon: 180, depart: -110, balayage: -60 }] },
+          { texte: 'Le point C est à l’intersection des deux arcs.', cacher: ['compas', 'regle'], objets: [{ type: 'point', p: C, nom: 'C' }, { type: 'segment', a: A, b: C }, { type: 'segment', a: B, b: C }] }
+        ]
+      };
+    })(),
+    mediatrice: (function () {
+      const A = [270, 235], B = [430, 200], c = geo.cap(A, B), R = 110, I = geo.intersections({ type: 'cercle', centre: A, rayon: R }, { type: 'cercle', centre: B, rayon: R });
+      return {
+        titre: 'Médiatrice au compas', consigne: 'Trace la médiatrice du segment [AB].',
+        options: { outils: ['crayon', 'gomme', 'regle', 'compas'], modes: ['droite'], objets: [{ type: 'segment', a: A, b: B }, P('A', A, [-14, 14]), P('B', B, [14, 14])] },
+        verifier: function (r) {
+          const d = r.objets.filter(function (o) { return o.type === 'droite'; }), arcs = r.objets.filter(geo.estRond);
+          if (!d.length) return 'Il faut tracer la médiatrice du segment.';
+          const sur = function (p) { return arcs.some(function (o) { return geo.distance(o.centre, p) <= geo.TOL.centre; }); };
+          if (!sur(A) || !sur(B)) return 'Il faut utiliser le compas.';
+          return d.length === 1 && geo.estMediatrice(d[0], A, B) ? 'Bravo !' : 'Ce n’est pas la médiatrice.';
+        },
+        etapes: [
+          { texte: 'Arcs de centre A, avec un écartement plus grand que la moitié de AB.', instruments: { compas: { x: A[0], y: A[1], ecart: R, rotation: MEP.normaliser(c - 60) } }, objets: [{ type: 'arc', centre: A, rayon: R, depart: c - 65, balayage: 130 }] },
+          { texte: 'Même écartement, arcs de centre B.', instruments: { compas: { x: B[0], y: B[1], rotation: MEP.normaliser(c + 115) } }, objets: [{ type: 'arc', centre: B, rayon: R, depart: c + 115, balayage: 130 }] },
+          { texte: 'La droite qui passe par les deux intersections est la médiatrice de [AB].', cacher: ['compas'], objets: [{ type: 'droite', a: I[0], b: I[1] }] }
+        ]
+      };
+    })()
+  };
+  const nom = (/[?&]s=(\w+)/.exec(location.search) || [])[1], s = situations[nom] || situations.libre;
+  const message = document.querySelector('.message');
+  document.querySelector('.consigne').textContent = s.consigne;
+  const plan = window.plan = MEP.creerPlan(document.querySelector('.figure'), s.options);
+  document.getElementById('valider').addEventListener('click', function () { message.textContent = s.verifier(plan.lire()); });
+  document.getElementById('corriger').addEventListener('click', function () { if (s.etapes.length) { plan.animer(s.etapes); plan.bloquer(); } });
+  const liste = document.getElementById('choix');
+  [1, 2, 3, 4, 5, 6].forEach(function (i) { liste.append(MEP.html('p', {}, MEP.html('a', { href: '?exo=6G0s1ex' + i, 'class': 'secondaire lien-demo' }, 'Exercice 6G0s1ex' + i))); });
+  Object.keys(situations).forEach(function (k) { liste.append(MEP.html('p', {}, MEP.html('a', { href: '?s=' + k, 'class': 'secondaire lien-demo' }, situations[k].titre))); });
+})();
+</script>
+</body>
+</html>

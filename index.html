@@ -1,22 +1,46 @@
 <!DOCTYPE html>
-<!-- Copyright (C) 2026. Licence GNU GPL version 3 ou ultérieure. D’après Mathenpoche, association Sésamath, GNU GPL version 2 ou ultérieure. -->
+<!-- index.html — accueil, d'après catalogue.js
+     Copyright (C) 2026, d'après Mathenpoche (2005), association Sésamath. GNU GPL v3 ou ultérieure. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mathenpoche 6e — Angles</title>
+<title>Mathenpoche 6e</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>Mathenpoche 6e — Angles</h1></header>
-<div class="liste">
-<p>Dix questions par exercice. Rien n’est envoyé ni enregistré.</p>
-<ol>
-<li><a href="6G4s1ex4.html">Nommer un angle <small>Deux essais par question</small></a></li>
-<li><a href="6G4s2ex5.html">Mesure au degré près <small>Avec le rapporteur ; deux essais par question</small></a></li>
-<li><a href="6G4s3ex1.html">Aigu, droit ou obtus, avec la mesure <small>Un seul essai par question</small></a></li>
-</ol>
-<p><small>D’après Mathenpoche (association Sésamath, 2005, licence GNU GPL version 2 ou ultérieure). Cette réécriture : GNU GPL version 3 ou ultérieure.</small></p>
-</div>
+<main class="liste" id="liste"></main>
+<script src="moteur.js"></script>
+<script src="catalogue.js"></script>
+<script>
+(function () {
+  'use strict';
+  const h = MEP.html, c = window.CATALOGUE, liste = document.getElementById('liste');
+  const venu = location.hash.slice(1); // on revient au chapitre de l'exercice quitté
+  const compte = function (series) {
+    let n = 0, t = 0;
+    series.forEach(function (s) { s.exercices.forEach(function (e) { n += e[2]; t++; }); });
+    return n ? n + ' sur ' + t : 'à venir';
+  };
+  liste.append(h('h1', {}, 'Mathenpoche 6e'), h('p', {}, c.reecrits + ' exercices sur ' + c.total + ' sont réécrits. Les autres sont annoncés « à venir ».'));
+  c.parties.forEach(function (p) {
+    liste.append(h('h2', {}, p.titre));
+    p.chapitres.forEach(function (ch) {
+      const d = h('details', { id: ch.code }, [h('summary', {}, [ch.titre + ' ', h('span', { 'class': 'compte' }, '(' + compte(ch.series) + ')')]),
+        h('div', {}, [].concat.apply([], ch.series.map(function (s) {
+          return [h('h3', {}, s.titre), h('ul', {}, s.exercices.map(function (e) {
+            return e[2] ? h('li', {}, h('a', { href: 'exercice.html?id=' + e[0] }, e[1])) : h('li', { 'class': 'attente' }, e[1] + ' (à venir)');
+          }))];
+        })))]);
+      if (venu && venu.indexOf(ch.code + 's') === 0) d.open = true;
+      liste.append(d);
+      if (d.open) setTimeout(function () { d.scrollIntoView(); }, 0);
+    });
+  });
+  liste.append(h('p', { 'class': 'mode' }, 'D’après Mathenpoche, association Sésamath, logiciel libre (GNU GPL). Réécriture : GNU GPL version 3 ou ultérieure.'));
+})();
+</script>
+<noscript>JavaScript est nécessaire.</noscript>
 </body>
 </html>

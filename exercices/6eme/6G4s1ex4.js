@@ -42,6 +42,7 @@
     id: '6G4s1ex4',
     titre: 'Nommer un angle',
     essais: 2,
+    modules: ['figures'],
     messages: { notation: 'Notation incorrecte : le nom d’un angle s’écrit avec trois lettres.', faux: 'Faux !' },
     figures: FIGURES,
 
@@ -63,6 +64,8 @@
       return q.noms.indexOf(reponse) >= 0 ? 'juste' : 'faux';
     },
     solution: function (q) { return q.noms[0]; },
+    autresJustes: function (q) { return q.noms.slice(1); },
+    exemples: function (q) { const n = q.noms[0]; return [[n[1] + n[0] + n[2], 'faux'], [n.slice(0, 2), 'notation']]; },
     explication: function (q) {
       const phrase = ['Le sommet est ' + q.noms[0][1] + ' : sa lettre est au milieu. Réponses possibles : '];
       q.noms.forEach(function (n, i) { phrase.push(i ? ', ' : '', MEP.chapeau(n)); });

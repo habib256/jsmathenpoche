@@ -6,11 +6,15 @@ Projet indépendant : il n'est ni réalisé ni approuvé par Sésamath. Pour le 
 
 ## État
 
-**En cours, niveau 6e.** Trois exercices du chapitre « Angles » sont disponibles, sur 370 à réécrire :
+**En cours, niveau 6e.** 24 exercices sont disponibles, sur 370 à réécrire :
 
-- Nommer un angle ;
-- Mesurer un angle au degré près, avec un rapporteur à déplacer et à tourner au doigt ;
-- Reconnaître un angle aigu, droit ou obtus d'après sa mesure.
+- les instruments de géométrie : crayon, règle, équerre, rapporteur, règle-équerre et compas, à manipuler au doigt (6) ;
+- les angles (6) ;
+- les nombres entiers (7) ;
+- les opérations : calcul mental et addition posée (4) ;
+- les fractions (1).
+
+L'accueil liste tous les exercices et indique ceux qui sont prêts.
 
 Les tests ont été faits dans Chrome sur ordinateur, avec un tactile simulé. Aucun essai sur une vraie tablette n'a encore eu lieu.
 
@@ -24,13 +28,15 @@ python3 -m http.server 8792 --bind 127.0.0.1
 
 puis ouvrir <http://127.0.0.1:8792/>. Tout fonctionne sans Internet.
 
-Tests de logique : `node tests/logique.js`
+Tests : `node tests/logique.js` (Node) et `node tests/navigateur.mjs` (Chrome sans fenêtre).
+
+Pour écrire un exercice : [GUIDE.md](GUIDE.md) et [GUIDE-INSTRUMENTS.md](GUIDE-INSTRUMENTS.md). Les scripts de `outils/` lisent les fichiers Flash d'origine, qui ne sont pas dans ce dépôt.
 
 ## Principes
 
 - HTML, CSS et JavaScript natifs, sans bibliothèque, légers et utilisables au doigt.
 - Aucun compte, aucun suivi : rien n'est envoyé ni enregistré.
-- Le code d'origine sert de référence. Les écarts et les erreurs corrigées sont notés dans [NOTES.md](NOTES.md).
+- Le code d'origine sert de référence. Les écarts et les erreurs corrigées sont notés dans [LISEZMOI.md](LISEZMOI.md) et, exercice par exercice, dans [ecarts/](ecarts/).
 - Les aides animées d'origine sont remplacées par des aides fixes.
 
 ## Licence et crédits

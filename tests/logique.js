@@ -1,122 +1,92 @@
 /*
- * tests/logique.js — vérifications sans navigateur : node tests/logique.js
+ * tests/logique.js — contrôle de tout exercice sans navigateur
  * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
  * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
  * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
  * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
  * https://www.gnu.org/licenses/
  */
+// node tests/logique.js [6N1s1ex1 | 6N1s1 | 6N1] [--tirages=1000]
 'use strict';
 const assert = require('assert');
-const MEP = require('../moteur.js');
-require('../figures.js');
-require('../rapporteur.js');
-const nommer = require('../6G4s1ex4.js'), mesurer = require('../6G4s2ex5.js'), nature = require('../6G4s3ex1.js');
-const TIRAGES = 3000;
+const { MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier, fausse, estConstruction, construction, correction, avec } = require('./commun.js');
+const TIRAGES = Number((process.argv.find(a => /^--tirages=\d+$/.test(a)) || '=1000').split('=')[1]);
+const MOTS_BLESSANTS = /catastrophe|\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
 
-// Notations justes relevées dans l'ActionScript (numéros des points), figure par figure.
-const REFERENCE = [
-  ['213 312'], ['213 312'], ['213 214 312 412'], ['213 312 315 513', '425 524'],
-  ['213 214 312 412', '315 415 513 514'], ['213 214 312 412', '215 512'], ['213 215 312 512', '546 645'],
-  ['214 314 412 413', '324 423'], ['314 413 415 514', '354 453'], ['215 415 512 514', '325 523']
-];
-
-/* 1. Nommer un angle */
-let combinaisons = 0;
-const ecartAngle = function (a, b) { return Math.abs(((a - b + 540) % 360 + 360) % 360 - 180); };
-nommer.figures.forEach(function (f, k) {
-  assert.strictEqual(f.angles.length, REFERENCE[k].length);
-  f.angles.forEach(function (a, choix) {
-    const lettres = 'ABCDEF'.slice(0, f.points.length).split('');
-    const alea = { lettres: function () { return lettres; }, entier: function () { return choix; } };
-    const q = nommer.tirer(k + 1, alea);
-    const attendus = REFERENCE[k][choix].split(' ').map(function (n) { return n.split('').map(function (c) { return lettres[c - 1]; }).join(''); }).sort();
-    assert.deepStrictEqual(q.noms.slice().sort(), attendus, 'figure ' + (k + 1));
-    // Contrôle géométrique : toutes les suites de trois lettres, acceptées si et seulement si elles désignent l'angle.
-    const s = f.points[a[0] - 1], d1 = MEP.direction(s, f.points[a[1][0] - 1]), d2 = MEP.direction(s, f.points[a[2][0] - 1]);
-    lettres.forEach(function (x, i) { lettres.forEach(function (y, j) { lettres.forEach(function (z, l) {
-      let juste = j === a[0] - 1 && i !== j && l !== j;
-      if (juste) {
-        const u = MEP.direction(s, f.points[i]), v = MEP.direction(s, f.points[l]);
-        juste = ecartAngle(u, d1) < 1.5 && ecartAngle(v, d2) < 1.5 || ecartAngle(u, d2) < 1.5 && ecartAngle(v, d1) < 1.5;
-      }
-      assert.strictEqual(nommer.verifier(q, x + y + z), juste ? 'juste' : 'faux', 'figure ' + (k + 1) + ' ' + x + y + z);
-      combinaisons++;
-    }); }); });
-    assert(Math.abs(nommer.balayage(f, a)) > 15);
-    assert.strictEqual(nommer.verifier(q, ''), 'vide');
-    assert.strictEqual(nommer.verifier(q, 'AB'), 'notation');
-    assert.strictEqual(nommer.verifier(q, 'ABCD'), 'notation');
-  });
-});
-for (let g = 0; g < TIRAGES; g++) {
-  const q = nommer.tirer(g % 10 + 1, MEP.creerAlea(g));
-  assert.strictEqual(new Set(q.lettres).size, q.lettres.length);
-  q.noms.forEach(function (n) { assert.strictEqual(nommer.verifier(q, n), 'juste'); });
-}
-
-/* 2. Mesurer au degré près */
-const vues = new Set();
-for (let g = 0; g < TIRAGES; g++) {
-  const q = mesurer.tirer(g % 10 + 1, MEP.creerAlea(g)), m = q.mesure;
-  const rep = function (t, p) { return mesurer.verifier(q, { texte: t, position: p || q.sommet }); };
-  vues.add(m);
-  assert(Number.isInteger(m) && m >= 5 && m <= 180);
-  // Angle réel entre les deux côtés dessinés, et côtés dans l'image.
-  const bouts = [q.cote, q.cote + q.sens * m].map(function (d) { return MEP.polaire(q.sommet[0], q.sommet[1], 220, d); });
-  bouts.forEach(function (p) { assert(p[0] >= 0 && p[0] <= 460 && p[1] >= 0 && p[1] <= 330); });
-  const u = bouts.map(function (p) { return [p[0] - q.sommet[0], p[1] - q.sommet[1]]; });
-  const reel = Math.acos(Math.max(-1, Math.min(1, (u[0][0] * u[1][0] + u[0][1] * u[1][1]) / 48400))) * 180 / Math.PI;
-  assert(Math.abs(reel - m) < 1e-5, reel + ' au lieu de ' + m);
-  // Correction : un côté sur un zéro, l'autre sur la graduation m du même sens.
-  const r = mesurer.rotationJuste(q);
-  const lus = [q.cote, q.cote + q.sens * m].map(function (d) { return MEP.normaliser(r - d); }).sort(function (a, b) { return a - b; });
-  assert(lus[0] === 0 && lus[1] === m || lus[1] === 180 && lus[0] === 180 - m, JSON.stringify([q, r, lus]));
-  assert.strictEqual(rep(m + '°'), 'juste');
-  assert.strictEqual(rep('0' + m + '°'), 'juste');
-  if (m !== 90) assert.strictEqual(rep(180 - m + '°'), 'ligne');
-  assert.strictEqual(rep(m === 180 ? '179°' : m + 1 + '°'), m + 1 === 180 - m ? 'ligne' : 'faux');
-  assert.strictEqual(rep(String(m)), 'unite');
-  ['°', '°' + m, m + '°°', '1°2'].forEach(function (t) { assert.strictEqual(rep(t), 'ecriture'); });
-  assert.strictEqual(rep(''), 'vide');
-  // Erreur d'origine corrigée : un seul axe faux suffit.
-  assert.strictEqual(rep(m + '°', [q.sommet[0] + 30, q.sommet[1]]), 'place');
-  assert.strictEqual(rep(m + '°', [q.sommet[0], q.sommet[1] + 30]), 'place');
-}
-[5, 90, 180].forEach(function (m) { assert(vues.has(m), 'cas limite jamais tiré : ' + m); });
-assert.deepStrictEqual(MEP.aimanter([239, 256], [230, 265]), [230, 265]);
-assert.deepStrictEqual(MEP.aimanter([240, 265], [230, 265]), [240, 265]);
-
-/* 3. Aigu, droit, obtus */
-for (let g = 0; g < TIRAGES; g++) {
-  const n = g % 10 + 1, q = nature.tirer(n, MEP.creerAlea(g)), x = Number(q.texte.replace('°', '').replace(',', '.'));
-  assert(x > 0 && x < 180, 'mesure hors limites : ' + q.texte);
-  assert(/^\d+(,[1-9])?°$/.test(q.texte), q.texte);
-  const juste = x < 90 ? 'aigu' : x === 90 ? 'droit' : 'obtus';
-  if (n === 8) assert(x > 89 && x < 90);
-  if (n === 9) assert(x > 90 && x < 91);
-  if (n === 10) assert.strictEqual(x, 90);
-  ['aigu', 'droit', 'obtus'].forEach(function (r) { assert.strictEqual(nature.verifier(q, r), r === juste ? 'juste' : 'faux'); });
-  assert.strictEqual(nature.verifier(q, ''), 'vide');
-}
-
-/* 4. Déroulement commun : essais, score, un seul gain par question */
-[nommer, nature].forEach(function (exo) {
-  const p = MEP.creerPartie(exo, MEP.creerAlea(7));
-  let q, n = 0;
-  while ((q = p.suivante())) {
-    n++;
-    assert.strictEqual(p.valider('').type, 'vide');
-    if (n % 2) {
-      assert.strictEqual(p.valider('ZZZZ').type, exo.essais === 1 ? 'faux' : 'essai');
-      if (exo.essais === 2) assert.strictEqual(p.valider(n === 1 ? exo.solution(q) : 'Z').type, n === 1 ? 'juste' : 'faux');
-    } else assert.strictEqual(p.valider(exo.solution(q)).texte, 'Bravo !');
-    assert(p.close);
-    assert.strictEqual(p.valider(exo.solution(q)), null);
+function controler(id) {
+  const exo = charger(id), codes = {}, vues = new Set();
+  assert.strictEqual(exo.id, id, 'id');
+  assert(exo.titre && /^[A-ZÀ-Ý0-9«…]/.test(exo.titre), 'titre');
+  assert.strictEqual(typeof exo.aide, 'function', 'aide');
+  const batir = estConstruction(exo) ? construction(exo) : null; // échoue si les cas de test manquent
+  const outils = { exo, MEP, geo: MEP.geo, avec }, codesFaux = new Set();
+  const jeux = exo.parametres ? (require('../parametres.js'), exo.parametres.niveaux.map(n => MEP.valeursNiveau(exo, n.nom))
+    .concat(exo.parametres.reglages ? [r => r.min, r => r.max].map(f => MEP.parametresAdresse(exo, '?niveau=perso' + exo.parametres.reglages.map(r => '&' + r.nom + '=' + f(r)).join(''))) : [])) : [null];
+  let faites = 0, fausses = 0;
+  for (let g = 0; faites < TIRAGES; g++) {
+    const alea = MEP.creerAlea(g), partie = MEP.creerPartie(exo, alea, jeux[g % jeux.length]);
+    let q;
+    while ((q = partie.suivante())) {
+      faites++;
+      const ou = id + ', graine ' + g + ', question ' + partie.numero + ' : ', dire = r => ou + JSON.stringify(r) + ' ';
+      vues.add(JSON.stringify(q));
+      const juste = batir ? correction(exo, q, batir, outils) : bonne(exo, q), rien = batir ? '' : vide(juste);
+      assert.strictEqual(exo.verifier(q, juste), 'juste', dire(juste) + (batir ? 'correction animée refusée' : 'solution refusée'));
+      const codeVide = exo.verifier(q, rien);
+      if (!exo.reponseJuste && !batir) assert(estRemarque(exo, codeVide), ou + 'une réponse vide coûte un essai (' + codeVide + ')');
+      const essayer = (r, attendu) => {
+        const code = exo.verifier(q, r);
+        if (attendu) assert.strictEqual(code, attendu, dire(r) + 'verdict');
+        else assert.notStrictEqual(code, 'juste', dire(r) + 'réponse fausse acceptée');
+        codes[code] = (codes[code] || 0) + 1;
+        if (code === 'juste') return;
+        fausses++;
+        const m = estRemarque(exo, code) ? (exo.remarques || {})[code] : (exo.messages || {})[code];
+        assert(m !== undefined || code === 'vide' || code === 'faux', ou + 'code sans message : ' + code);
+        const t = typeof m === 'function' ? m(q, r) : m || '';
+        assert(!/undefined|NaN|null/.test(t), ou + t);
+      };
+      let cas = [];
+      if (batir) {
+        cas = batir.cas(q, juste, Object.assign({ numero: partie.numero, alea: alea }, outils));
+        assert(Array.isArray(cas) && cas.every(c => Array.isArray(c) && typeof c[1] === 'string'), ou + 'cas() doit renvoyer [[réponse, code attendu], …]');
+        assert(cas.some(c => c[1] === 'juste' && JSON.stringify(c[0]) !== JSON.stringify(juste)), ou + 'aucune construction juste autre que la correction');
+        const f = cas.filter(c => c[1] !== 'juste' && !estRemarque(exo, c[1]));
+        assert(f.length, ou + 'aucune construction fausse');
+        f.forEach(c => codesFaux.add(c[1]));
+        cas.forEach(c => essayer(c[0], c[1]));
+        assert(estRemarque(exo, exo.verifier(q, rien)), ou + 'une réponse vide coûte un essai');
+        const intact = correction(exo, q, Object.assign({}, batir, { reponse: null }), outils);
+        intact.gestes = 0; intact.objets = [];
+        const sansGeste = exo.verifier(q, batir.reponse ? batir.reponse(intact, q, outils) : intact);
+        assert(estRemarque(exo, sansGeste), ou + 'valider sans avoir rien fait (gestes : 0) coûte un essai (' + sansGeste + ')');
+      } else modifier(exo, q).forEach(r => essayer(r));
+      (exo.exemples ? exo.exemples(q) : []).forEach(e => essayer(e[0], e[1]));
+      // Textes montrés à l'élève.
+      const elements = {}, champ = n => elements[n] || (elements[n] = document.createElement('span'));
+      const c = exo.consigne(q, champ), textes = [texte(typeof c === 'string' ? c.replace(/\{\w+\}/g, '') : c), texte(exo.explication(q))];
+      textes.forEach(t => {
+        assert(t.trim().length > 3 || Object.keys(elements).length, ou + 'texte vide');
+        assert(!/undefined|NaN|\[object|null/.test(t), ou + t);
+        assert(!/\d\.\d/.test(t), ou + 'point décimal : ' + t);
+        assert(!MOTS_BLESSANTS.test(t), ou + 'mot blessant : ' + t);
+      });
+      // La partie avance : une fois sur deux, on se trompe jusqu'au bout.
+      if ((g + partie.numero) % 2) partie.valider(juste);
+      else { const f = batir ? cas.find(c => c[1] !== 'juste' && !estRemarque(exo, c[1]))[0] : fausse(exo, q); assert(f !== undefined, ou + 'aucune réponse fausse trouvée : ajoute-la à exemples'); for (let i = 0; i < (exo.essais || 1); i++) partie.valider(f); }
+      assert(partie.close, ou + 'question non close');
+    }
+    assert(partie.terminee && partie.score >= 0 && partie.score <= partie.points, id + ' : score ' + partie.score);
   }
-  assert.strictEqual(n, 10);
-  assert.strictEqual(p.score, exo.essais === 2 ? 6 : 5);
-  assert.strictEqual(p.premieresErreurs, 5);
+  if (batir) assert(codesFaux.size >= 2, 'plusieurs constructions fausses sont exigées, avec au moins deux codes différents (trouvé : ' + [...codesFaux].join(', ') + ')');
+  Object.keys(exo.messages || {}).forEach(k => { if (!codes[k] && k !== 'faux') console.log('  attention, ' + id + ' : le message « ' + k + ' » n\'est jamais sorti (ajoute un cas à ' + (batir ? 'cas()' : 'exemples') + ')'); });
+  return faites + ' questions, ' + vues.size + ' différentes, ' + fausses + ' réponses fausses ou incomplètes' + (batir ? ', corrections animées acceptées' : '');
+}
+
+let echecs = 0;
+choisir(process.argv.slice(2)).forEach(id => {
+  try { console.log(id + ' : ' + controler(id)); }
+  catch (e) { echecs++; console.error('ÉCHEC ' + id + ' : ' + (e.code === 'ERR_ASSERTION' ? e.message : e.stack)); }
 });
-for (let s = 0; s <= 10; s++) assert.strictEqual(MEP.appreciation(s).length, 2);
-console.log('Logique : tout est juste. ' + TIRAGES + ' tirages par exercice, ' + combinaisons + ' notations contrôlées par la géométrie.');
+console.log(echecs ? echecs + ' exercice(s) en échec' : 'Logique : OK');
+process.exitCode = echecs ? 1 : 0;

@@ -23,6 +23,7 @@
     id: '6G4s2ex5',
     titre: 'Mesure au degré près',
     essais: 2,
+    modules: ['rapporteur'],
     messages: {
       place: 'Le rapporteur est mal placé !',
       unite: 'Tu as oublié l’unité de mesure !',
@@ -45,6 +46,12 @@
       return n === q.mesure ? 'juste' : n === 180 - q.mesure ? 'ligne' : 'faux';
     },
     solution: function (q) { return q.mesure + '°'; },
+    // Pour les tests : la réponse complète, avec la position du rapporteur (voir tests/gestes/6G4s2ex5.mjs).
+    reponseJuste: function (q) { return { texte: q.mesure + '°', position: q.sommet }; },
+    exemples: function (q) {
+      const r = function (texte, position) { return { texte: texte, position: position || q.sommet }; }, m = q.mesure;
+      return [[r(''), 'vide'], [r(m + '°', [q.sommet[0] + 1, q.sommet[1]]), 'place'], [r(String(m)), 'unite'], [r('°' + m), 'ecriture'], [r(m + 1 + '°'), m + 1 === 180 - m ? 'ligne' : 'faux'], [r(180 - m + '°'), m === 90 ? 'juste' : 'ligne']];
+    },
     explication: function (q) {
       return 'Un côté passe par le zéro ; sur la même ligne de graduation, l’autre côté passe par ' + q.mesure + '. L’angle mesure ' + q.mesure + '°.';
     },

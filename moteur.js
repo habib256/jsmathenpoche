@@ -1,5 +1,5 @@
 /*
- * moteur.js — déroulement commun des exercices
+ * moteur.js — déroulement commun des exercices (contrat décrit dans GUIDE.md)
  * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
  * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
  * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
@@ -9,8 +9,15 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP = racine.MEP || {};
-  const NB_QUESTIONS = 10;
+  const NAVIGATEUR = typeof document !== 'undefined' && !!document.defaultView;
   const BLANC = String.fromCharCode(160);
+
+  // Composant de réponse -> fichier à charger. MEP.saisies reçoit les fabriques.
+  const FICHIERS = { pave: 'champs', champs: 'champs', choix: 'choix', cases: 'choix', etiquettes: 'etiquettes' };
+  const OUTILS = { calculatrice: 'calculatrice', tableau: 'tableau' };
+  const REQUIS = { calculatrice: ['nombres'], tableau: ['champs'], operation: ['champs'], rapporteur: ['figures'], instruments: ['rapporteur'] };
+  MEP.saisies = MEP.saisies || {};
+  MEP.outils = MEP.outils || {};
 
   /* ---------- Tirage aléatoire ---------- */
 
@@ -25,53 +32,72 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
     const entier = function (min, max) { return min + Math.floor(suivant() * (max - min + 1)); };
+    const parmi = function (n, liste) { // n éléments différents, dans un ordre au hasard
+      const reste = liste.slice(), pris = [];
+      while (pris.length < n && reste.length) pris.push(reste.splice(entier(0, reste.length - 1), 1)[0]);
+      return pris;
+    };
     return {
       entier: entier, // bornes comprises
       signe: function () { return entier(0, 1) ? 1 : -1; },
-      lettres: function (n) { // n majuscules différentes
-        const reste = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-        const prises = [];
-        while (prises.length < n) prises.push(reste.splice(entier(0, reste.length - 1), 1)[0]);
-        return prises;
-      }
+      un: function (liste) { return liste[entier(0, liste.length - 1)]; },
+      parmi: parmi,
+      melange: function (liste) { return parmi(liste.length, liste); },
+      lettres: function (n) { return parmi(n, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); } // n majuscules différentes
     };
   };
 
   /* ---------- Règles de la partie (sans affichage, testées avec Node) ---------- */
 
-  // exo.tirer(numero, alea) renvoie la question ;
-  // exo.verifier(question, reponse) renvoie 'vide', 'juste' ou le code d'une erreur.
-  MEP.creerPartie = function (exo, alea) {
-    const p = { total: NB_QUESTIONS, numero: 0, score: 0, premieresErreurs: 0, terminee: false };
+  const appel = function (v, a, b, c) { return typeof v === 'function' ? v(a, b, c) : v; };
+
+  // exo.tirer(numero, alea, contexte) renvoie la question ;
+  // exo.verifier(question, reponse) renvoie 'vide', 'juste', le code d'une remarque
+  // (exo.remarques : l'essai n'est pas compté) ou celui d'une erreur (exo.messages).
+  MEP.creerPartie = function (exo, alea, parametres) {
+    const p = { total: appel(exo.questions, parametres) || 10, numero: 0, score: 0, premieresErreurs: 0, terminee: false,
+      parametres: parametres || null, precedentes: [], meilleur: null, cumul: 0 };
+    p.points = exo.points ? exo.total : p.total; // note maximale
+    if (exo.preparer) p.serie = exo.preparer(alea, p.parametres);
     p.suivante = function () {
       if (p.numero === p.total) { p.terminee = true; return null; }
+      if (p.question) p.precedentes.push(p.question);
       p.numero++;
       p.erreurs = 0;
       p.close = false;
-      p.question = exo.tirer(p.numero, alea);
+      p.question = exo.tirer(p.numero, alea, p);
       return p.question;
     };
-    p.valider = function (reponse) {
+    // options : horsDelai (temps écoulé), dixiemes (temps mis, en dixièmes de seconde)
+    p.valider = function (reponse, options) {
       if (p.close) return null;
-      const code = exo.verifier(p.question, reponse);
-      if (code === 'vide') return { type: 'vide', texte: 'Il faut donner une réponse !' };
+      const o = options || {}, code = exo.verifier(p.question, reponse), remarques = exo.remarques || {};
+      const remarque = code === 'vide' || code in remarques;
+      if (remarque && !o.horsDelai) {
+        return { type: 'remarque', code: code, texte: appel(remarques[code], p.question, reponse) || 'Il faut donner une réponse !' };
+      }
       let retour;
       if (code === 'juste') {
-        p.score++;
+        p.score += exo.points ? exo.total : 1;
         p.close = true;
+        if (o.dixiemes !== undefined) {
+          p.meilleur = p.meilleur === null ? o.dixiemes : Math.min(p.meilleur, o.dixiemes);
+          p.cumul += o.dixiemes;
+        }
         retour = { type: 'juste', texte: p.erreurs ? 'Bien ! Tu as corrigé ton erreur !' : 'Bravo !' };
       } else {
         p.erreurs++;
         if (p.erreurs === 1) p.premieresErreurs++;
-        p.close = p.erreurs >= exo.essais;
-        const cause = (exo.messages && exo.messages[code]) || 'Faux !';
+        p.close = p.erreurs >= (exo.essais || 1) || !!o.horsDelai;
+        if (p.close && exo.points) p.score += exo.points(p.question, reponse);
+        const cause = o.horsDelai ? 'Trop tard !' : appel((exo.messages || {})[code], p.question, reponse) || 'Faux !';
         retour = p.close
           ? { type: 'faux', texte: cause + ' Regarde bien la correction.' }
           : { type: 'essai', texte: cause + ' Encore un essai ! Utilise l’aide !' };
       }
       retour.code = code;
       MEP.sortieScore({
-        exercice: exo.id, question: p.numero, total: p.total, score: p.score,
+        exercice: exo.id, question: p.numero, total: p.points, score: p.score,
         premieresErreurs: p.premieresErreurs, questionClose: p.close,
         termine: p.close && p.numero === p.total
       });
@@ -83,26 +109,29 @@
   // SEUL point de sortie du score : l'équivalent de commphp() dans l'original.
   // Simple événement local : rien n'est envoyé ni enregistré.
   MEP.sortieScore = function (etat) {
-    if (typeof document === 'undefined') return;
+    if (!NAVIGATEUR) return;
     document.dispatchEvent(new CustomEvent('mathenpoche:score', { detail: etat }));
   };
 
-  MEP.appreciation = function (score) {
-    const recommence = 'Je te conseille de recommencer cet exercice.';
-    if (score === 10) return ['Félicitations ! Aucune faute !', 'Tu peux choisir un autre exercice.'];
-    if (score === 9) return ['Très bon travail ! Une étourderie sans doute !', 'Tu peux choisir un autre exercice.'];
-    if (score === 8) return ['Satisfaisant ! Deux fautes tout de même !', 'Tu peux recommencer cet exercice afin d’améliorer ton score.'];
-    if (score === 7) return ['Correct ! Tu peux obtenir un bien meilleur score !', recommence];
-    if (score > 4) return ['Moyen ! Il reste trop de fautes.', recommence];
-    if (score > 1) return ['Insuffisant ! Il y a beaucoup de fautes.', 'Relis l’aide, puis recommence cet exercice.'];
-    if (score === 1) return ['Très insuffisant ! Une seule réponse correcte.', 'Relis l’aide, puis recommence cet exercice.'];
-    return ['Aucune réponse juste cette fois-ci.', 'Relis l’aide, puis recommence cet exercice : tu peux progresser.'];
+  // Sens des appréciations d'origine (sur 5 et sur 10), étendu à toute note maximale.
+  MEP.appreciation = function (score, total) {
+    const t = total || 10, fautes = t - score, sur10 = score * 10 / t;
+    const recommence = 'Je te conseille de recommencer cet exercice.', relis = 'Relis l’aide, puis recommence cet exercice.';
+    if (!fautes) return ['Félicitations ! Aucune faute !', 'Tu peux choisir un autre exercice.'];
+    if (!score) return ['Aucune réponse juste cette fois-ci.', 'Relis l’aide, puis recommence cet exercice : tu peux progresser.'];
+    if (fautes === 1 && t > 3) return [(t > 5 ? 'Très bon' : 'Bon') + ' travail ! Une étourderie sans doute !', 'Tu peux choisir un autre exercice.'];
+    if (sur10 >= 8 || t === 5 && score === 3) return [(t === 5 ? 'Correct !' : 'Satisfaisant !') + (fautes === 2 ? ' Deux fautes tout de même !' : ' Quelques fautes tout de même !'),
+      'Tu peux recommencer cet exercice afin d’améliorer ton score.'];
+    if (sur10 >= 7) return ['Correct ! Tu peux obtenir un bien meilleur score !', recommence];
+    if (sur10 >= 5) return ['Moyen ! Il reste trop de fautes.', recommence];
+    if (score === 1) return ['Très insuffisant ! Une seule réponse correcte.', relis];
+    return ['Insuffisant ! ' + (t === 5 ? 'Tu peux obtenir un bien meilleur score !' : 'Il y a beaucoup de fautes.'), relis];
   };
 
   /* ---------- Outils d'affichage ---------- */
 
-  // Espace insécable devant ! ? : ; et » pour ne pas couper la ligne à cet endroit.
-  const typographie = function (t) { return t.replace(/ ([!?:;»])/g, BLANC + '$1'); };
+  // Espace insécable devant ! ? : ; » et après « pour ne pas couper la ligne à cet endroit.
+  const typographie = MEP.typographie = function (t) { return t.replace(/ ([!?:;»])/g, BLANC + '$1').replace(/« /g, '«' + BLANC); };
 
   MEP.html = function (balise, attributs, contenu) {
     const e = document.createElement(balise);
@@ -114,7 +143,7 @@
     return e;
   };
   const h = MEP.html;
-  const vider = function (e) { while (e.firstChild) e.removeChild(e.firstChild); };
+  const vider = MEP.vider = function (e) { while (e.firstChild) e.removeChild(e.firstChild); };
 
   // Nom d'un angle surmonté de son chapeau.
   MEP.chapeau = function (nom) {
@@ -123,80 +152,104 @@
     return s;
   };
 
-  /* ---------- Les deux façons de répondre ---------- */
+  // Fraction affichée ; haut et bas : textes, ou champs à compléter.
+  MEP.fraction = function (haut, bas) {
+    return h('span', { 'class': 'fraction' }, [h('span', { 'class': 'num' }, haut), h('span', { 'class': 'den' }, bas)]);
+  };
 
-  // Pavé de touches dans la page : le clavier virtuel de la tablette ne s'ouvre pas.
-  // options : touches(question), accepte (expression régulière d'un caractère),
-  //           majuscules, max, montrer(texte) -> nœud ou texte
-  function creerPave(options, question, zone) {
-    let valeur = '';
-    const champ = h('output', { 'class': 'champ', 'aria-live': 'polite', 'aria-label': 'Ta réponse' });
-    const rafraichir = function () {
-      vider(champ);
-      champ.append(options.montrer ? options.montrer(valeur) : valeur || BLANC);
-    };
-    const ajouter = function (c) { if (valeur.length < options.max) { valeur += c; rafraichir(); } };
-    const enlever = function () { valeur = valeur.slice(0, -1); rafraichir(); };
-    const pave = h('div', { 'class': 'pave', role: 'group', 'aria-label': 'Touches de réponse' },
-      options.touches(question).map(function (t) {
-        return h('button', { type: 'button', 'class': 'touche', clic: function () { ajouter(t); } }, t);
-      }).concat([
-        h('button', { type: 'button', 'class': 'touche large', clic: enlever }, 'Effacer'),
-        h('button', { type: 'button', 'class': 'touche large', clic: function () { valeur = ''; rafraichir(); } }, 'Tout effacer')
-      ]));
-    zone.consigne.append(' ', champ);
-    zone.reponse.append(pave);
-    rafraichir();
-    return {
-      lire: function () { return valeur; },
-      clavier: function (e) {
-        const c = options.majuscules ? e.key.toUpperCase() : e.key;
-        if (e.key === 'Backspace') enlever();
-        else if (c.length === 1 && options.accepte.test(c)) ajouter(c);
-        else return false;
-        return true;
-      },
-      corriger: function (bonne) {
-        valeur = bonne;
-        rafraichir();
-        champ.classList.add('corrige');
-      },
-      bloquer: function () { pave.hidden = true; }
-    };
-  }
+  /* ---------- Chargement ---------- */
 
-  // Choix unique. options : choix = [[valeur, libellé], ...]
-  function creerChoix(options, question, zone) {
-    const entrees = {};
-    const groupe = h('div', { 'class': 'choix', role: 'radiogroup', 'aria-label': 'Ta réponse' },
-      options.choix.map(function (c) {
-        entrees[c[0]] = h('input', { type: 'radio', name: 'choix', value: c[0] });
-        return h('label', {}, [entrees[c[0]], h('span', {}, c[1])]);
-      }));
-    zone.reponse.append(groupe);
-    const cles = Object.keys(entrees);
-    return {
-      lire: function () { return cles.filter(function (c) { return entrees[c].checked; })[0] || ''; },
-      clavier: function () { return false; },
-      corriger: function (bonne) {
-        entrees[bonne].parentNode.classList.add('corrige');
-        entrees[bonne].parentNode.append(h('strong', {}, '✓ bonne réponse'));
-      },
-      bloquer: function () { cles.forEach(function (c) { entrees[c].disabled = true; }); }
+  const charges = {};
+  MEP.charger = function (fichier) { // une seule fois par fichier
+    if (!charges[fichier]) charges[fichier] = new Promise(function (ok, ko) {
+      const s = document.createElement('script');
+      s.onload = ok;
+      s.onerror = function () { ko(new Error(fichier)); };
+      s.src = fichier;
+      document.head.append(s);
+    });
+    return charges[fichier];
+  };
+
+  // Les fichiers dont l'exercice a besoin, dépendances d'abord.
+  MEP.modulesDe = function (exo) {
+    const noms = [];
+    const ajouter = function (n) { (REQUIS[n] || []).forEach(ajouter); if (noms.indexOf(n) < 0) noms.push(n); };
+    (exo.modules || []).forEach(ajouter);
+    if (typeof exo.saisie !== 'function') [].concat(exo.saisie || []).forEach(function (s) { ajouter(FICHIERS[s.type]); });
+    (exo.outils || []).forEach(function (o) { ajouter(OUTILS[o]); });
+    if (exo.duree) ajouter('chrono');
+    if (exo.parametres) ajouter('parametres');
+    return noms;
+  };
+
+  // Page unique : exercice.html?id=6G4s1ex4
+  MEP.ouvrirPage = function (dossier) {
+    const m = /[?&]id=([^&]*)/.exec(location.search), id = m ? m[1] : '';
+    const refuser = function (texte) {
+      document.body.append(h('main', { 'class': 'liste' }, [h('h1', {}, 'Mathenpoche'), h('p', { role: 'alert' }, texte), h('a', { href: 'index.html', 'class': 'lien' }, 'Choisir un exercice')]));
     };
-  }
+    if (!/^[3-6][A-Z]\d{1,2}s\d{1,2}ex\d{1,2}$/.test(id)) { refuser('Cette adresse ne désigne pas un exercice.'); return; }
+    MEP.charger((dossier || 'exercices/') + id[0] + 'eme/' + id + '.js').catch(function () { refuser('L’exercice ' + id + ' n’est pas encore réécrit.'); });
+  };
 
   /* ---------- Déroulement à l'écran ---------- */
 
-  // Un exercice fournit : id, titre, essais, messages, tirer, verifier, solution(question),
-  // explication(question), consigne(question), saisie {type: 'pave' | 'choix', ...},
-  // aide(zone) et, s'il y a une figure, figure(question, zone) qui peut renvoyer
-  // { lire(texte) -> réponse complète, corriger(), bloquer() }.
+  // Réunit les composants de réponse d'une question ; chacun range ses valeurs sous un nom.
+  function creerSaisie(definitions, q, changer) {
+    const composants = [].concat(definitions || []).map(function (d) {
+      if (!MEP.saisies[d.type]) throw new Error('Composant de réponse non chargé : ' + d.type + ' (à citer dans « modules »)');
+      return MEP.saisies[d.type](d, q, changer);
+    });
+    const elements = {}, places = {};
+    composants.forEach(function (c) { Object.keys(c.elements).forEach(function (n) { elements[n] = { noeud: c.elements[n], ou: c.ou }; }); });
+    const noms = Object.keys(elements), seul = noms.length === 1 && noms[0] === 'reponse';
+    const chacun = function (f) { composants.forEach(f); };
+    return {
+      champ: function (nom) {
+        if (!elements[nom]) throw new Error('Champ inconnu : ' + nom);
+        places[nom] = true;
+        return elements[nom].noeud;
+      },
+      installer: function (zone) { // ce que l'exercice n'a pas placé lui-même
+        noms.forEach(function (n) { if (!places[n]) zone[elements[n].ou].append(' ', elements[n].noeud); });
+        chacun(function (c) { if (c.bloc) zone.reponse.append(c.bloc); });
+      },
+      lire: function () {
+        const r = {};
+        chacun(function (c) { const v = c.lire(); Object.keys(v).forEach(function (n) { r[n] = v[n]; }); });
+        return seul ? r.reponse : r;
+      },
+      clavier: function (e) { return composants.some(function (c) { return c.clavier(e); }); },
+      corriger: function (bonne) { chacun(function (c) { c.corriger(seul ? { reponse: bonne } : bonne); }); },
+      marquer: function (fautes) { chacun(function (c) { if (c.marquer) c.marquer(fautes); }); },
+      bloquer: function () { chacun(function (c) { c.bloquer(); }); }
+    };
+  }
+  MEP.creerSaisie = creerSaisie;
+
+  // Texte où {nom} est remplacé par le champ de ce nom.
+  function remplir(texte, champ) {
+    return texte.split(/\{(\w+)\}/).map(function (t, i) { return i % 2 ? champ(t) : t; }).filter(function (t) { return t !== ''; });
+  }
+
   MEP.lancer = function (exo) {
+    Promise.all((exo.styles || []).map(function (s) {
+      return new Promise(function (ok) {
+        const l = h('link', { rel: 'stylesheet', href: s + '.css' });
+        l.onload = l.onerror = ok;
+        document.head.append(l);
+      });
+    }).concat(MEP.modulesDe(exo).reduce(function (avant, m) { // l'un après l'autre : un module peut en utiliser un autre
+      return avant.then(function () { return MEP.charger(m + '.js'); });
+    }, Promise.resolve()))).then(function () { demarrer(exo); });
+  };
+
+  function demarrer(exo) {
     const m = /[?&]graine=(\d+)/.exec(location.search);
     const alea = MEP.creerAlea(m ? Number(m[1]) : undefined);
     const bouton = function (texte, classe, clic) { return h('button', { type: 'button', 'class': classe, clic: clic }, texte); };
-    let partie, saisie, figure;
+    let partie, saisie, figure, chrono, parametres, outil, retour, dernierCode;
 
     const numero = h('span', { 'class': 'numero' });
     const score = h('span', { 'class': 'score' });
@@ -205,65 +258,144 @@
       consigne: h('div', { 'class': 'consigne' }),
       reponse: h('div', { 'class': 'reponse' })
     };
+    const zoneChrono = h('div', { 'class': 'chrono' });
+    const zoneOutil = h('section', { 'class': 'figure outil', hidden: '' });
+    const barre = h('div', { 'class': 'barre-outils' });
     const message = h('p', { 'class': 'message', role: 'status' });
-    const valider = bouton('Valider', 'principal', soumettre);
+    const valider = bouton('Valider', 'principal', function () { soumettre(); });
     const suite = bouton('Suite', 'principal', avancer);
     const recommencer = bouton('Recommencer', 'principal', commencer);
-    const aide = bouton('Aide', 'secondaire', ouvrirAide);
+    const regler = bouton('Changer de niveau', 'secondaire', choisirParametres);
+    const aide = bouton('Aide', 'secondaire', function () { ouvrirVoile('Aide', exo.aide, aide); });
     const panneau = h('section', { 'class': 'panneau', 'aria-label': 'Question' },
-      [zone.consigne, zone.reponse, message, h('div', { 'class': 'actions' }, [aide, valider, suite, recommencer])]);
-    const principal = h('main', {}, [zone.figure, panneau]);
-    const fermer = bouton('Fermer l’aide', 'principal', fermerAide);
-    const boite = h('div', { 'class': 'boite', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Aide' }, h('h2', {}, 'Aide'));
+      [barre, zoneChrono, zone.consigne, zone.reponse, message, h('div', { 'class': 'actions' }, [aide, valider, suite, regler, recommencer])]);
+    const principal = h('main', {}, [zone.figure, zoneOutil, panneau]);
+    const fermer = bouton('Fermer', 'principal', fermerVoile);
+    const boite = h('div', { 'class': 'boite', role: 'dialog', 'aria-modal': 'true' });
     const voile = h('div', { 'class': 'voile', hidden: '' }, boite);
-    exo.aide(boite);
-    boite.append(fermer);
     document.title = exo.titre + ' — Mathenpoche';
     document.body.append(h('header', {}, [
-      h('a', { href: 'index.html', 'class': 'retour' }, 'Exercices'), h('h1', {}, exo.titre), numero, score
+      h('a', { href: 'index.html#' + exo.id, 'class': 'retour' }, 'Exercices'), h('h1', {}, exo.titre), numero, score
     ]), principal, voile);
 
-    function ouvrirAide() { voile.hidden = false; fermer.focus(); }
-    function fermerAide() { voile.hidden = true; aide.focus(); }
-    function dire(type, texte) { message.className = 'message ' + type; vider(message); [].concat(texte).forEach(function (t) { message.append(typeof t === 'string' ? typographie(t) : t); }); }
-    function afficherScore() { score.textContent = partie.score + ' sur ' + (partie.close ? partie.numero : partie.numero - 1); }
+    if (exo.regles) {
+      const b = bouton('Consignes', 'secondaire', function () { ouvrirVoile('Consignes', exo.regles, b); });
+      barre.append(b);
+    }
+    (exo.outils || []).forEach(function (nom) {
+      const o = MEP.outils[nom];
+      const b = bouton(o.titre, 'secondaire', function () { basculerOutil(o, b); });
+      b.setAttribute('aria-pressed', 'false');
+      barre.append(b);
+    });
+
+    function ouvrirVoile(titre, remplirBoite, bouton) {
+      vider(boite);
+      boite.setAttribute('aria-label', titre);
+      boite.append(h('h2', {}, titre));
+      remplirBoite(boite, { question: partie && partie.question, code: dernierCode });
+      boite.append(fermer);
+      retour = bouton;
+      voile.hidden = false;
+      voile.scrollTop = 0;
+      if (chrono) chrono.pause(true);
+      fermer.focus();
+    }
+    function fermerVoile() { voile.hidden = true; if (chrono) chrono.pause(false); retour.focus(); }
+    function basculerOutil(o, b) { // un seul outil ouvert à la fois
+      const memeOutil = outil && outil.nom === o;
+      fermerOutil();
+      if (memeOutil) return;
+      const croix = bouton('Fermer', 'secondaire fermer', fermerOutil);
+      zoneOutil.append(h('h2', {}, o.titre), croix);
+      outil = { nom: o, bouton: b, clavier: o.creer(zoneOutil, exo, partie.question) || function () { return false; }, actif: true };
+      zoneOutil.hidden = false;
+      b.setAttribute('aria-pressed', 'true');
+      disposer();
+    }
+    function fermerOutil() {
+      if (!outil) return;
+      outil.bouton.setAttribute('aria-pressed', 'false');
+      vider(zoneOutil);
+      zoneOutil.hidden = true;
+      outil = null;
+      disposer();
+    }
+    function disposer() { principal.className = !zone.figure.hidden || !zoneOutil.hidden ? 'avec-figure' : exo.large ? 'tres-large' : ''; }
+    function dire(type, texte) {
+      message.className = 'message ' + type;
+      vider(message);
+      [].concat(texte).forEach(function (t) { message.append(typeof t === 'string' ? typographie(t) : t); });
+    }
+    // Une remarque (« Il faut donner une réponse ! ») s'efface dès que l'élève agit.
+    function changer() { if (message.classList.contains('remarque')) dire('', ''); }
+    function afficherScore() {
+      score.textContent = partie.score + ' sur ' + (exo.points ? partie.points : partie.close ? partie.numero : partie.numero - 1);
+      if (exo.points) score.hidden = !partie.close; // une seule validation : le score n'a de sens qu'à la fin
+    }
+    function choisirParametres() {
+      nettoyer();
+      [aide, valider, suite, recommencer, regler, barre].forEach(function (b) { b.hidden = true; });
+      numero.textContent = 'Réglages';
+      score.hidden = true;
+      MEP.choisirParametres(exo, zone.consigne, function (p) { parametres = p; score.hidden = false; commencer(); });
+    }
     function commencer() {
-      partie = MEP.creerPartie(exo, alea);
+      partie = MEP.creerPartie(exo, alea, parametres);
       avancer();
+    }
+    function nettoyer() {
+      if (chrono) chrono.arreter();
+      chrono = saisie = null;
+      figure = {};
+      dernierCode = undefined;
+      fermerOutil();
+      [zone.figure, zone.consigne, zone.reponse, zoneChrono].forEach(vider);
+      dire('', '');
+      zone.figure.hidden = true;
+      disposer();
     }
     function avancer() {
       const q = partie.suivante();
-      [zone.figure, zone.consigne, zone.reponse].forEach(vider);
-      dire('', '');
-      saisie = figure = null;
-      principal.className = exo.figure && q ? 'avec-figure' : '';
+      nettoyer();
       zone.figure.hidden = !exo.figure || !q;
-      valider.hidden = !q;
+      disposer();
+      valider.hidden = barre.hidden = !q;
       suite.hidden = true;
       recommencer.hidden = !!q;
+      regler.hidden = !!q || !exo.parametres;
       aide.hidden = !!q; // comme dans l'original, l'aide se montre après une erreur
       if (!q) { conclure(); return; }
-      numero.textContent = 'Question ' + partie.numero + ' sur ' + partie.total;
+      numero.textContent = partie.total > 1 ? 'Question ' + partie.numero + ' sur ' + partie.total : '';
       afficherScore();
-      zone.consigne.append(typographie(exo.consigne(q)));
-      saisie = (exo.saisie.type === 'choix' ? creerChoix : creerPave)(exo.saisie, q, zone);
-      figure = (exo.figure && exo.figure(q, zone.figure)) || {};
+      saisie = creerSaisie(appel(exo.saisie, q), q, changer);
+      const c = exo.consigne(q, saisie.champ);
+      [].concat(typeof c === 'string' ? remplir(c, saisie.champ) : c).forEach(function (t) { zone.consigne.append(typeof t === 'string' ? typographie(t) : t); });
+      figure = (exo.figure && exo.figure(q, zone.figure, saisie.champ)) || {};
+      saisie.installer(zone);
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       window.scrollTo(0, 0);
+      if (exo.duree) chrono = MEP.creerChrono(zoneChrono, appel(exo.duree, q, partie.parametres), function () { soumettre(true); });
     }
-    function soumettre() {
-      const texte = saisie.lire();
-      const retour = partie.valider(figure.lire ? figure.lire(texte) : texte);
-      if (!retour) return;
-      let texteMessage = [retour.texte];
-      if (retour.type === 'faux') {
-        saisie.corriger(exo.solution(partie.question));
+    function soumettre(horsDelai) {
+      if (partie.close || partie.terminee || !saisie) return;
+      const lu = saisie.lire(), reponse = figure.lire ? figure.lire(lu) : lu;
+      const r = partie.valider(reponse, chrono ? { horsDelai: horsDelai === true, dixiemes: chrono.dixiemes() } : undefined);
+      if (!r) return;
+      const q = partie.question;
+      let texte = [r.texte];
+      if (r.type === 'faux') {
+        saisie.corriger(exo.solution(q));
         if (figure.corriger) figure.corriger();
-        texteMessage = texteMessage.concat(' ', exo.explication(partie.question)); // texte, ou liste de textes et de nœuds
-      }
-      dire(retour.type, texteMessage);
-      if (retour.type === 'essai' || retour.type === 'faux') aide.hidden = false;
+        texte = texte.concat(' ', exo.explication(q)); // texte, ou liste de textes et de nœuds
+      } else if (r.type === 'essai' && exo.fautes) saisie.marquer(exo.fautes(q, reponse));
+      dire(r.type, texte);
+      if (r.type === 'remarque') return;
+      dernierCode = r.code;
+      if (r.type !== 'juste') aide.hidden = false;
       if (!partie.close) return;
+      if (chrono) chrono.arreter();
+      if (!voile.hidden) fermerVoile();
       saisie.bloquer();
       if (figure.bloquer) figure.bloquer();
       afficherScore();
@@ -273,30 +405,51 @@
       suite.focus();
     }
     function conclure() {
-      const a = MEP.appreciation(partie.score);
+      const a = MEP.appreciation(partie.score, partie.points);
+      const secondes = function (d) { return Math.floor(d / 10) + ',' + d % 10 + ' s'; };
       numero.textContent = 'Exercice terminé';
-      zone.consigne.append(h('h2', {}, 'Mon appréciation'), h('p', { 'class': 'bilan' }, 'Score : ' + partie.score + ' sur ' + partie.total),
+      score.hidden = false;
+      zone.consigne.append(h('h2', {}, 'Mon appréciation'), h('p', { 'class': 'bilan' }, 'Score : ' + partie.score + ' sur ' + partie.points),
         h('p', {}, a[0]), h('p', {}, a[1]));
       if (exo.essais > 1) zone.consigne.append(h('p', {}, 'Nombre de premières erreurs : ' + partie.premieresErreurs));
+      if (partie.meilleur !== null) zone.consigne.append(h('p', {}, 'Meilleur temps : ' + secondes(partie.meilleur) + '. Temps cumulé des réponses justes : ' + secondes(partie.cumul) + '.'));
       recommencer.focus();
     }
+    zoneOutil.addEventListener('pointerdown', function () { if (outil) outil.actif = true; });
+    panneau.addEventListener('pointerdown', function () { if (outil) outil.actif = false; });
+    zone.figure.addEventListener('pointerdown', function () { if (outil) outil.actif = false; changer(); });
+    zone.reponse.addEventListener('change', changer);
+    zone.consigne.addEventListener('change', changer);
     document.addEventListener('keydown', function (e) {
       if (e.ctrlKey && !e.altKey || e.metaKey) return;
       if (!voile.hidden) {
-        if (e.key === 'Escape') fermerAide();
+        if (e.key === 'Escape') fermerVoile();
         if (e.key === 'Tab') { e.preventDefault(); fermer.focus(); }
         return;
       }
+      const t = e.target;
+      if (outil && outil.actif && t.tagName !== 'A' && (t.tagName !== 'BUTTON' || t.classList.contains('touche')) && outil.clavier(e)) { e.preventDefault(); return; }
       if (e.key === 'Enter') {
         // Entrée valide, sauf sur un lien ou un bouton d'action, qui gardent leur effet.
-        const t = e.target;
-        if (t.tagName === 'A' || t.tagName === 'BUTTON' && !t.classList.contains('touche')) return;
+        if (t.tagName === 'A' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' && !t.classList.contains('touche')) return;
         e.preventDefault();
-        if (!e.repeat && !partie.close && !partie.terminee) soumettre();
-      } else if (saisie && !partie.close && saisie.clavier(e)) e.preventDefault();
+        if (!e.repeat) soumettre();
+      } else if (saisie && !partie.close && t.tagName !== 'SELECT' && saisie.clavier(e)) e.preventDefault();
     });
-    commencer();
-  };
+    // ?niveau=… dans l'adresse saute l'écran de réglage (voir parametres.js).
+    if (exo.parametres && !(parametres = MEP.parametresAdresse(exo))) choisirParametres();
+    else if (exo.presentation) presenter();
+    else commencer();
+
+    // Écran de départ : pour un exercice chronométré, le temps ne part pas avant « Commencer ».
+    function presenter() {
+      nettoyer();
+      [aide, valider, suite, recommencer, regler, barre, score].forEach(function (b) { b.hidden = true; });
+      exo.presentation(zone.consigne);
+      const b = bouton('Commencer', 'principal', function () { score.hidden = false; commencer(); });
+      zone.consigne.append(h('div', { 'class': 'actions' }, b));
+    }
+  }
 
   if (typeof module !== 'undefined') module.exports = MEP;
 })(typeof window !== 'undefined' ? window : global);

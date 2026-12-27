@@ -28,6 +28,7 @@
     id: '6G4s3ex1',
     titre: 'Aigu, droit ou obtus, avec la mesure',
     essais: 1,
+    modules: ['figures'],
     tirer: function (numero, alea) {
       const d = tirerDixiemes(numero, alea);
       return { dixiemes: d, texte: String(d / 10).replace('.', ',') + '°', nature: d < 900 ? 'aigu' : d > 900 ? 'obtus' : 'droit' };

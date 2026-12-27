@@ -1,0 +1,137 @@
+/*
+ * tests/commun.js — ce que partagent les tests
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+'use strict';
+const fs = require('fs'), path = require('path');
+const JS = path.dirname(__dirname);
+
+// Document minimal : assez pour lire le texte de consigne() et explication() avec Node.
+class Noeud {
+  constructor(balise) {
+    this.balise = balise; this.enfants = []; this.attributs = {}; this.style = {};
+    const classes = new Set();
+    this.classList = { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c), toggle: () => {} };
+  }
+  append(...n) { this.enfants.push(...n); }
+  setAttribute(n, v) { this.attributs[n] = String(v); }
+  getAttribute(n) { return this.attributs[n]; }
+  addEventListener() {}
+  insertAdjacentHTML() {}
+  insertBefore(n) { this.enfants.push(n); }
+  querySelectorAll() { return []; }
+  get textContent() { return this.enfants.map(e => typeof e === 'string' ? e : e.textContent).join(''); }
+  set textContent(t) { this.enfants = [String(t)]; }
+}
+globalThis.document = globalThis.document || { createElement: b => new Noeud(b), createElementNS: (e, b) => new Noeud(b) };
+
+const MEP = require('../moteur.js');
+const texte = c => [].concat(c).map(t => typeof t === 'string' ? t : t.textContent).join('');
+
+function charger(id) {
+  const demo = /^demo\d$/.test(id);
+  const fichier = path.join(JS, demo ? 'tests/demos' : 'exercices/' + id[0] + 'eme', id + '.js');
+  if (!fs.existsSync(fichier)) throw new Error('Exercice absent : ' + fichier);
+  const source = fs.readFileSync(fichier, 'utf8');
+  // Les modules « communs » définissent des données utilisées dès la lecture de l'exercice.
+  (source.match(/exercices\/communs\/\w+/g) || []).forEach(m => require(path.join(JS, m + '.js')));
+  const exo = require(fichier);
+  MEP.modulesDe(exo).forEach(m => require(path.join(JS, m + '.js')));
+  return exo;
+}
+// Arguments : identifiants (6N1s1ex1), chapitre ou série (6N1, 6N1s1), ou rien pour tout.
+function choisir(args) {
+  const tous = fs.readdirSync(path.join(JS, 'exercices')).filter(d => /^\deme$/.test(d))
+    .reduce((l, d) => l.concat(fs.readdirSync(path.join(JS, 'exercices', d))), []).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3))
+    .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }))
+    .concat(fs.readdirSync(path.join(__dirname, 'demos')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)));
+  const voulus = args.filter(a => !a.startsWith('--'));
+  if (!voulus.length) return tous;
+  return voulus.reduce((l, v) => {
+    const t = tous.filter(id => id === v || id.startsWith(v) && /^(s|ex)/.test(id.slice(v.length)));
+    if (!t.length) throw new Error('Aucun exercice réécrit pour « ' + v + ' »');
+    return l.concat(t);
+  }, []);
+}
+const bonne = (exo, q) => exo.reponseJuste ? exo.reponseJuste(q) : exo.solution(q);
+const vide = r => Array.isArray(r) ? [] : r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).map(([k, v]) => [k, vide(v)])) : '';
+const estRemarque = (exo, code) => code === 'vide' || code in (exo.remarques || {});
+
+// Réponses fausses fabriquées à partir de la bonne : un champ modifié à la fois.
+function modifier(exo, q) {
+  const r = bonne(exo, q), defs = [].concat((typeof exo.saisie === 'function' ? exo.saisie(q) : exo.saisie) || []);
+  const autres = {};
+  const facultatifs = new Set();
+  let echange = false; // étiquettes à usage unique : prendre celle d'une autre place, c'est échanger
+  defs.forEach(d => {
+    const val = v => typeof v === 'function' ? v(q) : v;
+    if (d.type === 'choix' || d.type === 'cases') {
+      const g = val(d.groupes) || { reponse: {} };
+      Object.keys(g).forEach(n => { autres[n] = val(g[n].choix || d.choix).map(c => c[0]); });
+    } else if (d.type === 'etiquettes') {
+      echange = !d.plusieurs;
+      const c = val(d.cibles), e = val(d.etiquettes).map(x => x[0]);
+      (Array.isArray(c) ? c : Object.keys(c)).forEach(n => { autres[n] = e; });
+    } else {
+      const c = val(d.champs) || { reponse: {} };
+      Object.keys(c).forEach(n => { if (c[n].choix) autres[n] = c[n].choix.map(x => x[0]); if (c[n].facultatif) facultatifs.add(n); });
+    }
+  });
+  const change = (v, n) => {
+    if (Array.isArray(v)) return [autres[n].filter(x => !v.includes(x)).slice(0, 1).concat(v)];
+    if (autres[n]) return autres[n].filter(x => x !== v).slice(0, 2);
+    return [v.replace(/\d(?=\D*$)/, c => String((Number(c) + 1) % 10)), v + '7'].filter(x => x !== v);
+  };
+  const justes = (exo.autresJustes ? exo.autresJustes(q) : []).map(x => JSON.stringify(x)), retenir = l => l.filter(x => !justes.includes(JSON.stringify(x)));
+  if (typeof r === 'string' || Array.isArray(r)) return retenir(change(r, 'reponse'));
+  return retenir(Object.keys(r).filter(n => !facultatifs.has(n)).reduce((l, n) => typeof r[n] !== 'string' && !(Array.isArray(r[n]) && autres[n]) ? l : l.concat(change(r[n], n).map(x => {
+    const s = Object.assign({}, r, { [n]: x });
+    if (echange) Object.keys(r).forEach(m => { if (m !== n && r[m] === x) s[m] = r[n]; });
+    return s;
+  })), []));
+}
+// Une réponse fausse qui coûte un essai (et non une simple remarque).
+const fausse = (exo, q) => (exo.exemples ? exo.exemples(q).map(e => e[0]) : []).concat(modifier(exo, q)).find(r => { const c = exo.verifier(q, r); return c !== 'juste' && !estRemarque(exo, c); });
+/* ---------- Exercices de construction (instruments de géométrie) ---------- */
+
+const estConstruction = exo => MEP.modulesDe(exo).includes('instruments');
+// Fichier de l'exercice, sinon celui de sa série : 6G2s1ex3, puis 6G2s1.
+const trouver = (dossier, id, ext) => [id, id.replace(/ex\d+$/, '')].map(n => path.join(__dirname, dossier, n + ext)).find(f => fs.existsSync(f));
+function construction(exo) {
+  const f = trouver('constructions', exo.id, '.js');
+  if (!f) throw new Error('exercice de construction sans cas de test : écris tests/constructions/' + exo.id + '.js (voir GUIDE.md, « Constructions »)');
+  const m = require(f);
+  if (typeof m.cas !== 'function') throw new Error(f + ' : fonction cas(q, correction, outils) absente');
+  if (typeof exo.etapes !== 'function') throw new Error(exo.id + ' : fonction etapes(q) absente (étapes de la correction animée)');
+  return m;
+}
+const copie = v => JSON.parse(JSON.stringify(v));
+// Ce que l'élève aurait construit en suivant les étapes de la correction animée.
+function appliquer(plan, etapes) {
+  const r = copie(plan);
+  r.gestes = Math.max(1, r.gestes);
+  etapes.forEach(e => {
+    (e.cacher || []).forEach(n => { if (r.instruments[n]) r.instruments[n].visible = false; });
+    Object.keys(e.instruments || {}).forEach(n => { r.instruments[n] = Object.assign({}, r.instruments[n], copie(e.instruments[n]), { visible: true }); });
+    const poses = {};
+    Object.keys(r.instruments).forEach(n => { if (r.instruments[n].visible) poses[n] = copie(r.instruments[n]); });
+    copie(e.objets || []).forEach(o => r.objets.push(Object.assign({ bord: null, poses: copie(poses) }, o)));
+  });
+  return r;
+}
+function correction(exo, q, m, outils) {
+  const plan = appliquer(Object.assign({ gestes: 0, objets: [], instruments: {} }, copie(m.depart ? m.depart(q, outils) : {})), exo.etapes(q));
+  return m.reponse ? m.reponse(plan, q, outils) : plan;
+}
+// Copie d'une réponse où certaines poses d'instruments sont changées ; objets, s'il est donné, remplace les tracés.
+const avec = (plan, instruments, objets) => {
+  const r = copie(plan);
+  Object.keys(instruments || {}).forEach(n => { r.instruments[n] = Object.assign({}, r.instruments[n], instruments[n]); });
+  if (objets) r.objets = copie(objets);
+  return r;
+};
+module.exports = { estConstruction, trouver, construction, appliquer, correction, avec, fausse, JS, MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier };
