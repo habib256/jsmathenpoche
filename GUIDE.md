@@ -107,7 +107,7 @@ solution: q => q.op.solution,   saisie: q => q.op.saisie,
 figure: (q, zone, champ) => { zone.append(q.op.dessin(champ)); }   // à côté du pavé ; ou dans consigne
 ```
 
-Codes à déclarer : remarques `vide, incomplet, ecriture, virgules` ; messages `faux, retenues, envers, virgule, virgule_absente`. `virgule: 'saisie'` : l'élève tape « , » juste après le chiffre des unités ; sans cela, elle est imprimée. Zéros inutiles et retenues ne sont jamais comptés faux. Placer la virgule d'un produit : `{ type: 'virgule', chiffres: '01254' }` → nombre de décimales. Poser deux nombres en alignant les virgules : `{ type: 'alignement', nombres: { a: '12,5', b: '3,75' }, signe: '+' }` → `{ haut: 'a:4', bas: 'b:4' }` (colonne du chiffre des unités).
+Codes à déclarer : remarques `vide, incomplet, ecriture, virgules` ; messages `faux, retenues, envers, virgule, virgule_absente`. `virgule: 'saisie'` : l'élève tape « , » juste après le chiffre des unités ; sans cela, elle est imprimée. Zéros inutiles et retenues ne sont jamais comptés faux. Placer la virgule d'un produit : `{ type: 'virgule', chiffres: '01254' }` → nombre de décimales. Poser deux nombres en alignant les virgules : `{ type: 'alignement', nombres: { a: '12,5', b: '3,75' }, signe: '+' }` → `{ haut: 'a:4', bas: 'b:4' }` (colonne du chiffre des unités). Trois nombres `{ a, b, c }` → `{ haut, milieu, bas }` (`6N3s2ex1`).
 
 **Tableaux** (`tableaux.js`) : `MEP.tableauDonnees([['Sport', 'Élèves'], ['Judo', champ('judo')]], { debout: true })` ; `MEP.tableauProportionnel([['Objets', 2, 5], ['Prix', 6, champ('p')]], { gauche: champ('k') })` avec ses flèches. Démonstration `demo7`.
 
@@ -127,7 +127,7 @@ Aussi : `moins, divise (null si non décimal), euclide, compare, arrondi, tronqu
 
 **Dessin** (`figures.js`) : `MEP.svg, trait, croix, lettre, secteur, polaire, direction`, `MEP.chapeau('ABC')`. Rapporteur : `6G4s2ex5`. Règle, équerre, compas : § 6 et `GUIDE-INSTRUMENTS.md`.
 
-**Réponses au doigt** : cinq composants, à placer dans la figure (`figure: (q, zone, champ) => { zone.append(champ('droite')); }`). Leurs réponses sont des textes ; toutes les options sont en tête de chaque fichier. **Leurs cas de test sont obligatoires** (§ 5).
+**Réponses au doigt** : six composants, à placer dans la figure (`figure: (q, zone, champ) => { zone.append(champ('droite')); }`). Leurs réponses sont des textes ; toutes les options sont en tête de chaque fichier. **Leurs cas de test sont obligatoires** (§ 5).
 
 | Fichier, démonstration | Saisie (nom du champ à placer) | Réponse |
 |---|---|---|
@@ -136,9 +136,17 @@ Aussi : `moins, divise (null si non décimal), euclide, compare, arrondi, tronqu
 | `graphiques.js`, `demo7` | `{ type: 'barres', diagramme: { barres: [['velo', 'À vélo']], max: 15, graduation: 5 } }` (`graphique`) | `{ velo: '8' }` |
 | | `{ type: 'secteurs', diagramme: { parts: [['mer', 'Mer'], …], demi: true, unite: '%' }, pas: 5 }` (`graphique`) | `{ mer: '40', … }` |
 | `dominos.js`, `demo9` | `{ type: 'dominos', jeu: q.jeu }`, jeu fait par `MEP.jeuDominos` (`plateau`) | `{ place1: 'p3:0', … }`, vérifiée par `MEP.fautesDominos` |
+| `pieces.js`, `demo12` | `{ type: 'pieces', colonnes: 12, lignes: 8, droite: 3, pieces: { … }, une: true }` ou `MEP.tangram.saisie(q.figure)` (`pieces`) | `{ fleur: '5;3;2;0' }` : x, y, huitièmes de tour, retournée |
 
-- Quadrillage, genres : `point, points, segments, droite, droites, cases, choix` (droites proposées). `repere` ajoute des axes gradués ; `demi: true`, les demi-carreaux ; `precis: true`, un curseur à boutons si les carreaux font moins de 30 px. `MEP.symetrique(point, droite)` donne la correction.
+- Quadrillage, genres : `point, points, segments, droite, droites, cases, demis, choix` (droites proposées). `repere` ajoute des axes gradués ; `demi: true`, les demi-carreaux ; `precis: true`, un curseur à boutons si les carreaux font moins de 30 px. `MEP.symetrique(point, droite)` donne la correction.
 - Dessin seul, pour lire : `MEP.dessinerDroite`, `dessinerQuadrillage` (courbe : forme `['ligne', points]`), `dessinerBarres`, `dessinerSecteurs`.
+- **Demi-carreaux** (`demo11`) : dessiner, `MEP.formes([['demis', [[2, 1], [3, 1, 'bg']]]])` ; `hg hd bg bd` est le coin gardé. Colorier, `champs: { figure: { genre: 'demis', diagonales: '/' } }` ; pour une diagonale par case, `{ '2;3': '/', '4;1': '\\' }` (mets-en partout, sinon elles montrent la réponse). Aires **en demi-carreaux**, exactes : `MEP.aireDemis(r.figure) === 7` (3,5 carreaux) ; figure dont les sommets sont des nœuds : `MEP.airePolygone(points)`. Pour l'écrire : `MEP.decimal(7 * 5, 1).texte()`.
+- **Pièce à orienter et à placer** (`demo12`) : `pieces: { fleur: { dessin: function (g, pas) {…}, prise: [-.8, -2.2, 1.7, 2.3], depart: '13.6;5;0;0' } }`. Le dessin est fait autour de (0, 0), point qui se pose sur un nœud. Plusieurs pièces et `une: true` : l'élève en choisit une. `boutons: ['gauche', 'droite', 'retourner', 'basculer']`, ou `[]`. Bonne réponse : `MEP.symetriquePose(pose, MEP.ecrireDroite(a, b))`. Le dessin doit être différent dans ses huit positions, sinon plusieurs réponses se valent.
+- **Tangram** (`demo12`) : `q.figure = MEP.tangram.figure('voilier')` (noms : `MEP.tangram.noms`), `verifier: (q, r) => MEP.tangram.analyser(q.figure, r).code` (`vide, incomplet, dehors, dessus, juste`), `solution: q => q.figure.solution`. Toute disposition qui recouvre la silhouette est juste.
+- **Point placé librement** (`demo13`) : pas de composant à part, `MEP.creerPlan(zone, { outils: ['crayon', 'gomme'], modes: ['point'], noms: ['N'], actif: 'crayon', objets })`, puis `geo.distance(geo.pointNomme(plan.objets, 'N').p, but) <= 12`. C'est un exercice de construction (§ 6).
+- **Point choisi parmi plusieurs** : dessine les points nommés et donne leurs lettres en boutons, `{ type: 'choix', choix: [['A', 'A'], ['B', 'B'], …] }`.
+- **Codages** (segments égaux, angle droit) : `6G3s4ex5`. Une étiquette par symbole, `plusieurs: true`, une cible `{ classe: 'petite', etiquette }` par place possible, posée par `MEP.surFigure(svg, champ('m1'), x, y)`. Deux traits simples ou deux traits doubles sur les moitiés d'un segment veulent dire la même chose : accepte les deux. Écarte les cibles d'au moins 60 px à l'écran. Pour lire un codage et compléter une phrase : des étiquettes dans la phrase (`6G4s1ex1`).
+- **Clavier** : Entrée valide toujours, sauf pour poser le domino choisi sur une place libre ; Espace pose ou échange. Un composant ne doit pas garder Entrée pour lui quand la réponse est complète.
 - Une question sans figure dans un exercice qui en a : `zone.hidden = true`.
 
 Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, calculatrice), `demo2` (cases, rangement), `demo3` (opérations), `demo4` (construction et réponse écrite).
@@ -162,7 +170,7 @@ Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, 
 - `logique.js` : 1000 tirages au moins ; solution acceptée, réponse vide sans perte d'essai, champs faussés un à un et `exemples` refusés avec le bon code, textes sans `undefined` ni point décimal. « attention, message jamais sorti » : ajoute le cas à `exemples`.
 - `navigateur.mjs` : partie complète à 1280x800 et 800x1280, au toucher : remarque, erreur, aide, correction, clavier, bilan, débordement, taille des cibles, requêtes. Il prend un port libre : plusieurs agents peuvent tester ensemble.
 - Un exercice où l'on manipule la figure sans les instruments demande `tests/gestes/<id>.mjs` avec `repondre(o, exo, q, reponse, outils)` (modèle : `6G4s2ex5.mjs`).
-- **Réponse au doigt** (droite, quadrillage, barres, secteurs, dominos, alignement, virgule) : les gestes sont fournis (`tests/manipuler.mjs`), mais les deux tests **échouent** sans `tests/constructions/<id ou série>.js` et sa fonction `cas`, qui donne au moins deux réponses fausses par question, avec leur code :
+- **Réponse au doigt** (droite, quadrillage, barres, secteurs, dominos, pièces, alignement, virgule) : les gestes sont fournis (`tests/manipuler.mjs`), mais les deux tests **échouent** sans `tests/constructions/<id ou série>.js` et sa fonction `cas`, qui donne au moins deux réponses fausses par question, avec leur code :
 
   ```js
   module.exports = { cas: (q, juste, { MEP }) => [[{ A: String(q.rang + 1) }, 'voisine'], [{ A: '0' }, 'faux'], [{ A: '' }, 'vide']] };

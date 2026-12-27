@@ -218,6 +218,7 @@ main.tres-large { max-width: none; }
 .toucher { fill: transparent; }
 .legende { font-size: 18px; }
 .legende.petite { font-size: 15.5px; }
+.legende.petite.mini { font-size: 13px; }
 .a-droite { text-anchor: end; }
 .a-gauche { text-anchor: start; }
 .trait.epais { stroke-width: 3; }
@@ -283,9 +284,21 @@ main.tres-large { max-width: none; }
 .place.corrige .contour-piece { fill: #e6f5ea; }
 .jeton-piece { margin: 3px; padding: 4px; border: 2px solid #5d7389; background: #f4f7fa; touch-action: none; }
 .jeton-piece[aria-pressed="true"] { border-color: #d98200; background: #fff6e6; box-shadow: 0 0 0 2px #d98200; }
+.plan-pieces { fill: #fff; stroke: #5d7389; stroke-width: 2; }
+.silhouette { fill: #c3ccd6; stroke: #1c2733; stroke-width: 2.5; stroke-linejoin: round; }
+.prise-piece { fill: #fff; stroke: #9aa9b7; stroke-width: 1.5; stroke-dasharray: 5 5; }
+.piece[data-champ] .contour-piece { fill-opacity: .82; }
+.piece[data-champ] .prise-piece { fill-opacity: .3; }
+.piece.faute .contour-piece { stroke: #7f0a0d; stroke-width: 5; stroke-dasharray: 9 6; }
+.piece.bon .contour-piece, .piece.corrige .contour-piece { fill: #e6f5ea; stroke: #1d6b32; stroke-width: 4; stroke-dasharray: none; }
+.piece.refuse { opacity: .55; }
+.piece.refuse .contour-piece { fill: none; stroke: #7f0a0d; stroke-width: 3; stroke-dasharray: 5 6; }
 .petite-piece { display: block; width: 92px; }
 .petite-piece.triomino { width: 146px; }
 .feuilles { align-items: center; }
+.feuilles .touche { margin-right: 10px; }
+.rangee { display: flex; flex-wrap: wrap; }
+.rangee .commandes { margin-right: 20px; }
 .fantome-piece { box-shadow: none; }
 .fantome-piece .petite-piece { width: 100%; }
 .posee td.imprime { min-width: 0; text-align: right; white-space: nowrap; font-size: 26px; }
@@ -325,4 +338,4 @@ main.tres-large { max-width: none; }
 .fleche-tableau { width: 30px; height: 100%; max-height: 110px; }
 .fleche-tableau path { fill: none; stroke: #1f4e79; stroke-width: 3; }
 .fleche-tableau.inverse { transform: scaleX(-1); }
-@media (min-width: 900px) { .figure .surface > svg { max-height: calc(100vh - 230px); } }
+@media (min-width: 900px) { .figure .surface > svg { max-height: calc(100vh - 230px); } .figure [data-manipuler="dominos"] > svg { max-height: calc(100vh - 340px); } }

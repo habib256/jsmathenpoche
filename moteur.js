@@ -14,11 +14,11 @@
 
   // Composant de réponse -> fichier à charger. MEP.saisies reçoit les fabriques.
   const FICHIERS = { pave: 'champs', champs: 'champs', choix: 'choix', cases: 'choix', etiquettes: 'etiquettes',
-    virgule: 'operations-posees', alignement: 'operations-posees', droite: 'droite-graduee', quadrillage: 'quadrillage', barres: 'graphiques', secteurs: 'graphiques', dominos: 'dominos' };
+    virgule: 'operations-posees', alignement: 'operations-posees', droite: 'droite-graduee', quadrillage: 'quadrillage', barres: 'graphiques', secteurs: 'graphiques', dominos: 'dominos', pieces: 'pieces' };
   const OUTILS = MEP.FICHIERS_OUTILS = { calculatrice: 'calculatrice', tableau: 'tableau', 'tableau-decimaux': 'tableau-unites', 'conversion-longueurs': 'tableau-unites',
     'conversion-masses': 'tableau-unites', 'conversion-capacites': 'tableau-unites', 'conversion-aires': 'tableau-unites', 'conversion-volumes': 'tableau-unites' };
   const REQUIS = { calculatrice: ['nombres'], tableau: ['champs'], 'tableau-unites': ['champs'], operation: ['champs'], rapporteur: ['figures'], instruments: ['rapporteur'],
-    surface: ['figures'], 'operations-posees': ['nombres', 'operation', 'surface'], 'droite-graduee': ['surface'], quadrillage: ['surface'], graphiques: ['surface'], dominos: ['surface'], tableaux: ['champs', 'figures'] };
+    surface: ['figures'], 'operations-posees': ['nombres', 'operation', 'surface'], 'droite-graduee': ['surface'], quadrillage: ['surface'], graphiques: ['surface'], dominos: ['surface'], pieces: ['quadrillage'], tableaux: ['champs', 'figures'] };
   MEP.saisies = MEP.saisies || {};
   MEP.outils = MEP.outils || {};
 

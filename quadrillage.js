@@ -10,6 +10,8 @@
 //   champs   { nom: { genre, etiquette } } ; genres et valeurs :
 //     point      un point nommé : 'x;y'                    points     plusieurs : '1;2 3;4' (parColonne: true : un seul par colonne)
 //     segments   tracés de nœud à nœud, alignés réunis     droite     une droite passant par deux nœuds     droites   plusieurs
+//     demis      comme cases, mais une case partagée par une diagonale se colorie moitié par moitié : 'x;y', ou 'x;y;hg' (coin gardé : hg hd bg bd)
+//                diagonales: { '2;3': '/', '4;1': '\\' }, ou '/' pour toutes les cases ; MEP.aireDemis(texte) compte les demi-carreaux
 //     cases      cases coloriées (coin en haut à gauche)   choix      droites proposées à toucher : droites: { d1: [[2, 0], [2, 8]] } -> 'd1 d3'
 //   fond     fonction(groupe, place) : ce qui est imprimé ; place(x, y) -> [X, Y] ; MEP.formes l'écrit plus vite
 //   repere   { x: ['0', '1', …], y: [...], titreX, titreY } : axes gradués, y vers le haut (étiquettes : liste, ou { rang: texte })
@@ -29,6 +31,23 @@
     return liste.filter(function (v, i) { return liste.indexOf(v) === i; }).sort();
   };
   MEP.ecrirePoints = MEP.ecrireCases = function (points) { return trier(points.map(function (p) { return p[0] + ';' + p[1]; })).join(' '); };
+  // Demi-cases : [x, y, coin] ; deux moitiés d'une même case font une case entière.
+  const CONTRAIRE = { hg: 'bd', bd: 'hg', hd: 'bg', bg: 'hd' };
+  MEP.ecrireDemis = function (demis) {
+    const l = trier(demis.map(function (d) { return d.slice(0, d[2] ? 3 : 2).join(';'); })), r = [];
+    l.forEach(function (t) {
+      const d = t.split(';'), base = d[0] + ';' + d[1];
+      if (d[2] && l.indexOf(base) >= 0) return;
+      r.push(d[2] && l.indexOf(base + ';' + CONTRAIRE[d[2]]) >= 0 ? base : t);
+    });
+    return trier(r.filter(function (t) { const d = t.split(';'); return !d[2] || r.indexOf(d[0] + ';' + d[1]) < 0; })).join(' ');
+  };
+  MEP.lireDemis = function (texte) { return texte ? texte.split(' ').map(function (t) { const d = t.split(';'); return d[2] ? [Number(d[0]), Number(d[1]), d[2]] : [Number(d[0]), Number(d[1])]; }) : []; };
+  // Aires en demi-carreaux, toujours exactes : 7 veut dire 3 carreaux et demi.
+  MEP.aireDemis = function (texte) { return MEP.lireDemis(texte).reduce(function (s, d) { return s + (d[2] ? 1 : 2); }, 0); };
+  MEP.airePolygone = function (points) { // sommets sur les nœuds, dans l'ordre du contour
+    return Math.abs(points.reduce(function (s, p, i) { const q = points[(i + 1) % points.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0));
+  };
   MEP.lirePoints = function (texte) { return texte ? texte.split(' ').map(function (t) { return t.split(';').map(Number); }) : []; };
   // Droite ax + by = c, en demi-carreaux : 'a:b:c', avec a, b, c entiers sans diviseur commun.
   MEP.ecrireDroite = function (p, q) {
@@ -101,6 +120,13 @@
     }
     if (o.fond) o.fond(MEP.svg('g', { 'class': 'imprime-svg' }, svg), p);
   };
+  // Contour d'une case, ou de sa moitié, en unités du dessin ; bord : espace laissé tout autour.
+  const contourDemi = function (place, d, bord) {
+    const a = place(d[0], d[1]), b = place(d[0] + 1, d[1] + 1), k = bord || 0;
+    const x = [Math.min(a[0], b[0]) + k, Math.max(a[0], b[0]) - k], y = [Math.min(a[1], b[1]) + k, Math.max(a[1], b[1]) - k];
+    const coins = { hg: [x[0], y[0]], hd: [x[1], y[0]], bd: [x[1], y[1]], bg: [x[0], y[1]] }, ordre = ['hg', 'hd', 'bd', 'bg'];
+    return 'M' + ordre.filter(function (c) { return !d[2] || c !== CONTRAIRE[d[2]]; }).map(function (c) { return coins[c].join(' '); }).join('L') + 'Z';
+  };
   // Droite prolongée jusqu'aux bords du quadrillage : ses deux extrémités.
   const prolonger = function (texte, o) {
     const d = texte.split(':').map(Number), a = d[0], b = d[1], c = d[2] / 2, r = [];
@@ -113,7 +139,7 @@
     return r.slice(0, 2);
   };
   // Formes imprimées : fond: MEP.formes([['polygone', [[1, 1], [3, 1], [2, 4]]], ['segment', a, b], ['ligne', points],
-  //   ['axe', a, b, '(d)'], ['point', p, 'A'], ['cases', [[0, 0], [1, 0]]], ['texte', p, 'M']])
+  //   ['axe', a, b, '(d)'], ['point', p, 'A'], ['cases', [[0, 0], [1, 0]]], ['demis', [[2, 0, 'bg']]], ['texte', p, 'M']])
   MEP.formes = function (liste) {
     return function (parent, place) {
       const chemin = function (points) { return points.map(function (p) { return place(p[0], p[1]).join(' '); }).join('L'); };
@@ -122,6 +148,7 @@
         if (f[0] === 'segment') MEP.svg('path', { 'class': 'trait epais', d: 'M' + chemin([f[1], f[2]]) }, parent);
         if (f[0] === 'ligne') MEP.svg('path', { 'class': 'trait epais', d: 'M' + chemin(f[1]) }, parent);
         if (f[0] === 'cases') f[1].forEach(function (c) { MEP.svg('path', { 'class': 'coloriee', d: 'M' + chemin([c, [c[0] + 1, c[1]], [c[0] + 1, c[1] + 1], [c[0], c[1] + 1]]) + 'Z' }, parent); });
+        if (f[0] === 'demis') f[1].forEach(function (d) { MEP.svg('path', { 'class': 'coloriee', d: contourDemi(place, d) }, parent); });
         if (f[0] === 'axe') {
           MEP.svg('path', { 'class': 'axe', d: 'M' + chemin([f[1], f[2]]) }, parent);
           if (f[3]) { const p = place(f[1][0], f[1][1]); MEP.texteSvg(parent, p[0] + 18, p[1] + 12, f[3], 'lettre'); }
@@ -142,7 +169,7 @@
   const AIDES = {
     point: 'Touche le quadrillage, ou fais glisser le point.', points: 'Touche un nœud pour marquer un point ; touche-le encore pour l’enlever.',
     segments: 'Fais glisser le doigt d’un nœud à l’autre, ou touche les deux extrémités.', droite: 'Fais glisser le doigt entre deux nœuds de la droite, ou touche ces deux nœuds.',
-    droites: 'Fais glisser le doigt entre deux nœuds de la droite, ou touche ces deux nœuds.', cases: 'Touche une case pour la colorier ou l’effacer.', choix: 'Touche une droite pour la choisir ou non.'
+    droites: 'Fais glisser le doigt entre deux nœuds de la droite, ou touche ces deux nœuds.', cases: 'Touche une case pour la colorier ou l’effacer.', demis: 'Touche une case, ou une moitié de case, pour la colorier ou l’effacer.', choix: 'Touche une droite pour la choisir ou non.'
   };
   MEP.saisies.quadrillage = function (options, question, changer) {
     const valeur = function (v) { return typeof v === 'function' ? v(question) : v; };
@@ -156,7 +183,7 @@
 
     const ecrire = function (nom) {
       const e = etat[nom];
-      return { point: MEP.ecrirePoints, points: MEP.ecrirePoints, cases: MEP.ecrireCases, segments: MEP.ecrireSegments, droite: MEP.ecrireDroites, droites: MEP.ecrireDroites,
+      return { point: MEP.ecrirePoints, points: MEP.ecrirePoints, cases: MEP.ecrireCases, demis: MEP.ecrireDemis, segments: MEP.ecrireSegments, droite: MEP.ecrireDroites, droites: MEP.ecrireDroites,
         choix: function (l) { return trier(l).join(' '); } }[champs[nom].genre](e);
     };
     const chemin = function (a, b) { return 'M' + g.place(a[0], a[1]).join(' ') + 'L' + g.place(b[0], b[1]).join(' '); };
@@ -172,6 +199,11 @@
         const a = g.place(p[0], p[1]), b = g.place(p[0] + 1, p[1] + 1), x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]);
         MEP.svg('rect', { 'class': 'marque pleine', x: x + 2, y: y + 2, width: g.px - 4, height: g.py - 4 }, parent);
         MEP.svg('path', { 'class': 'hachure', d: 'M' + (x + 4) + ' ' + (y + g.py - 4) + 'L' + (x + g.px - 4) + ' ' + (y + 4) }, parent);
+      });
+      if (c.genre === 'demis') MEP.lireDemis(texte).forEach(function (d) {
+        MEP.svg('path', { 'class': 'marque pleine', d: contourDemi(g.place, d, 2) }, parent);
+        const a = g.place(d[0] + .5, d[1] + .5), k = { hg: [-1, -1], hd: [1, -1], bg: [-1, 1], bd: [1, 1] }[d[2]] || [0, 0], x = a[0] + k[0] * g.px / 6, y = a[1] + k[1] * g.py / 6, t = d[2] ? 5 : 14;
+        MEP.svg('path', { 'class': 'hachure', d: 'M' + (x - t) + ' ' + (y + t) + 'L' + (x + t) + ' ' + (y - t) }, parent);
       });
       if (c.genre === 'segments') MEP.lireSegments(texte).forEach(function (t) {
         MEP.svg('path', { 'class': 'marque', d: chemin(t[0], t[1]) }, parent);
@@ -213,7 +245,15 @@
       const q = g.inverse(p).map(Math.floor);
       return q[0] >= 0 && q[1] >= 0 && q[0] < options.colonnes && q[1] < options.lignes ? q : null;
     };
-    const pareil = function (a, b) { return a[0] === b[0] && a[1] === b[1]; };
+    const diagonale = function (c) { const d = champs[actif].diagonales; return typeof d === 'string' ? d : (d || {})[c[0] + ';' + c[1]]; };
+    const moitie = function (p) { // la case touchée, ou la moitié touchée si une diagonale la partage
+      const c = laCase(p), d = c && diagonale(c);
+      if (!d) return c;
+      const a = g.place(c[0], c[1]), b = g.place(c[0] + 1, c[1] + 1), x = (p[0] - Math.min(a[0], b[0])) / g.px, y = (p[1] - Math.min(a[1], b[1])) / g.py;
+      return c.concat(d === '/' ? x + y < 1 ? 'hg' : 'bd' : x > y ? 'hd' : 'bg');
+    };
+    const colorier = /^(cases|demis)$/;
+    const pareil = function (a, b) { return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; };
     const basculer = function (liste, v) {
       const reste = liste.filter(function (p) { return !pareil(p, v); });
       return reste.length < liste.length ? reste : liste.concat([v]);
@@ -263,6 +303,12 @@
         const a = g.place(d[1][0], d[1][1]), l = Math.hypot(a[0] - p[0], a[1] - p[1]);
         MEP.texteSvg(s.svg, p[0] + 26 * (a[0] - p[0]) / l + 14 * (a[1] - p[1]) / l, p[1] + 26 * (a[1] - p[1]) / l - 14 * (a[0] - p[0]) / l, id, 'legende');
       });
+      if (champs[nom].genre === 'demis' && champs[nom].diagonales) for (let x = 0; x < options.colonnes; x++) for (let y = 0; y < options.lignes; y++) {
+        const d = typeof champs[nom].diagonales === 'string' ? champs[nom].diagonales : champs[nom].diagonales[x + ';' + y];
+        if (!d) continue;
+        const a = g.place(x, y), b = g.place(x + 1, y + 1), x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]);
+        MEP.svg('path', { 'class': 'carreaux fort', d: d === '/' ? 'M' + x0 + ' ' + (y0 + g.py) + 'L' + (x0 + g.px) + ' ' + y0 : 'M' + x0 + ' ' + y0 + 'L' + (x0 + g.px) + ' ' + (y0 + g.py) }, s.svg);
+      }
       groupes[nom] = MEP.svg('g', { 'class': 'reponse-svg', 'data-champ': nom }, s.svg);
     });
     s.svg.append(apercu);
@@ -274,12 +320,12 @@
       premier = noeud(p);
       vise = premier;
       if (gomme || type === 'choix') return null;
-      if (type === 'cases') { // un glissé colorie, ou efface, toutes les cases traversées
-        const c = laCase(p);
+      if (colorier.test(type)) { // un glissé colorie, ou efface, toutes les cases traversées
+        const viser = type === 'demis' ? moitie : laCase, c = viser(p);
         if (!c) { peinture = null; return null; }
         const efface = etat.hasOwnProperty(actif) && etat[actif].some(function (x) { return pareil(x, c); });
         const peindre = peinture = function (q) {
-          const v = laCase(q);
+          const v = viser(q);
           if (v && etat[actif].some(function (x) { return pareil(x, v); }) === efface) modifier(actif, basculer(etat[actif], v));
         };
         let avant = null;
@@ -313,7 +359,7 @@
         if (i >= 0) modifier(actif, etat[actif].indexOf(ids[i]) >= 0 ? etat[actif].filter(function (x) { return x !== ids[i]; }) : etat[actif].concat(ids[i]));
         return;
       }
-      if (type === 'cases') { if (appui && peinture) peinture(p); return; }
+      if (colorier.test(type)) { if (appui && peinture) peinture(p); return; }
       if (/^points?$/.test(type)) { if (vise) placerPoint(vise); else montrer(); return; }
       if (!vise || !premier) { montrer(); return; }
       if (attente) relier(attente, vise);
@@ -323,7 +369,7 @@
 
     // Curseur : pour le clavier, et pour les boutons d'un quadrillage serré.
     const bougerCurseur = function (dx, dy) {
-      const n = genre() === 'cases' ? 1 : g.noeuds, sens = options.repere ? -1 : 1;
+      const n = colorier.test(genre()) ? 1 : g.noeuds, sens = options.repere ? -1 : 1;
       if (!curseur) curseur = g.borner(Math.floor(options.colonnes / 2), Math.floor(options.lignes / 2));
       else curseur = g.borner(curseur[0] + dx * n, curseur[1] + dy * n * sens);
       montrer();
@@ -333,6 +379,13 @@
       if (!curseur) { bougerCurseur(0, 0); return; }
       if (type === 'choix') return;
       if (type === 'cases') { if (curseur[0] < options.colonnes && curseur[1] < options.lignes) modifier(actif, basculer(etat[actif], curseur.slice())); }
+      else if (type === 'demis') { // rien, une moitié, l'autre, la case entière
+        if (curseur[0] >= options.colonnes || curseur[1] >= options.lignes) return;
+        const d = diagonale(curseur), m = (d ? [null, d === '/' ? 'hg' : 'hd', d === '/' ? 'bd' : 'bg'] : [null]), ici = function (e) { return e[0] === curseur[0] && e[1] === curseur[1]; };
+        const la = etat[actif].filter(ici), autres = etat[actif].filter(function (e) { return !ici(e); }), c = curseur.slice(0, 2);
+        const suite = !d ? la.length ? [] : [c] : !la.length ? [c.concat(m[1])] : la.length > 1 ? [] : la[0][2] === m[1] ? [c.concat(m[2])] : [c.concat(m[1]), c.concat(m[2])];
+        modifier(actif, autres.concat(suite));
+      }
       else if (/^points?$/.test(type)) placerPoint(curseur.slice());
       else if (attente) relier(attente, curseur.slice());
       else { attente = curseur.slice(); montrer(); }

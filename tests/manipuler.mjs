@@ -67,6 +67,11 @@ export const manipuler = {
         if (suivant(2)) await o.geste([[q[0] + 3, q[1] - 3]]); else await o.geste([[q[0] + 40 * dedans, q[1] + 30 * bas], [q[0] + 20 * dedans, q[1] + 20 * bas], [q[0] + 2, q[1] + 2]]); // visé en glissant
       }
       if (genre === 'cases') for (const p of points(r[n])) await o.geste([await en(p[0] + .5, p[1] + .5)]);
+      if (genre === 'demis') for (const t of r[n].split(' ')) { // milieu de la case, ou de la moitié
+        const [x, y, coin] = t.split(';'), k = coin ? .25 : 0;
+        if (coin) await o.geste([await en(Number(x) + .5 + (coin[1] === 'd' ? k : -k), Number(y) + .5 + (coin[0] === 'b' ? k : -k))]);
+        else for (const e of [-.25, .25]) { if ((await lire(o, n)).split(' ').includes(x + ';' + y)) break; await o.geste([await en(Number(x) + .5 + e, Number(y) + .5 + e)]); }
+      }
       if (genre === 'segments') for (const s of r[n].split(' ')) await relier(...s.split('_').map(p => p.split(';').map(Number)));
       if (genre === 'droite' || genre === 'droites') for (const e of r[n].split(' ')) {
         const [a, b, c] = e.split(':').map(Number), pas = d.demi ? .5 : 1, sur = [];
@@ -129,8 +134,31 @@ export const manipuler = {
     for (const p of places) assert.strictEqual(await lire(o, p), r[p], 'domino, ' + p);
   },
 
+  async pieces(o, r) {
+    const ids = Object.keys(r).filter(n => r[n]), lue = async n => ((await lire(o, n)) || '').split(';').map(Number);
+    const bonne = async n => { const a = await lue(n), b = r[n].split(';').map(Number); return a.length === 4 && Math.hypot(a[0] - b[0], a[1] - b[1]) < .1 && // loin de tout sommet, rien n'attire la pièce : le doigt vise à 4 px près
+      a[2] === b[2] && a[3] === b[3]; };
+    let faux = 0;
+    for (const n of Object.keys(r)) if (await lire(o, n) && !(r[n] && await bonne(n))) faux++;
+    if (faux) await o.appuyer('.commandes .touche', 'Tout effacer');
+    const noms = await o.eval("[...document.querySelectorAll('.commandes .touche')].map(b=>b.textContent)"), un = Object.keys(r).length === 1;
+    for (const n of ids) {
+      if (await bonne(n)) continue;
+      const [x, y, tour, miroir] = r[n].split(';').map(Number), pose = async () => (await o.eval(noeud('pieces') + '.pose(' + js(n) + ')')).split(';').map(Number);
+      const choisie = () => o.eval('document.querySelector(' + js('.piece[data-champ="' + n + '"]') + ').classList.contains("choisi")');
+      if (!un && !await choisie()) await o.geste([await prise(o, 'pieces', n)]);
+      assert(await choisie(), 'pièce ' + n + ' non choisie');
+      if ((await pose())[3] !== miroir) await o.appuyer('.commandes .touche', noms.includes('Retourner') ? 'Retourner' : 'Basculer');
+      for (let i = 0; i < 8 && (await pose())[2] !== tour; i++) await o.appuyer('.commandes .touche', noms.includes('Tourner à droite') && (!noms.includes('Tourner à gauche') || (tour - (await pose())[2] + 8) % 8 < 5) ? 'Tourner à droite' : 'Tourner à gauche');
+      await cadrer(o, 'pieces');
+      const a = await prise(o, 'pieces', n), b = await place(o, 'pieces', x, y);
+      if (suivant(2) || await o.eval('document.elementFromPoint(' + b.join() + ').closest(".piece")!==null')) await glisser(o, a, [b[0] + 4, b[1] - 3]); else await o.geste([[b[0] - 3, b[1] + 3]]);
+      assert(await bonne(n), 'pièce ' + n + ' : ' + await lire(o, n) + ' au lieu de ' + r[n]);
+    }
+  },
+
   async alignement(o, r) {
-    for (let passe = 0; passe < 3; passe++) for (const l of ['haut', 'bas']) {
+    for (let passe = 0; passe < 3; passe++) for (const l of Object.keys(r)) {
       if (!r[l] || await lire(o, l) === r[l]) continue;
       const [id, colonne] = r[l].split(':'), a = await prise(o, 'alignement', id), b = await place(o, 'alignement', l, Number(colonne));
       if (suivant(2) || await lire(o, l)) await glisser(o, a, [b[0] + 9, b[1] - 8]);

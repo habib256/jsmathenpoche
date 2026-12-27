@@ -6,7 +6,7 @@ Projet indépendant : il n'est ni réalisé ni approuvé par Sésamath. Pour le 
 
 ## État
 
-**En cours, niveau 6e.** 229 exercices sont disponibles, sur 370 à réécrire :
+**En cours, niveau 6e.** 332 exercices sont disponibles, sur 370 à réécrire :
 
 - prise en main de l'interface (5) ;
 - les instruments de géométrie : crayon, règle, équerre, rapporteur, règle-équerre et compas, à manipuler au doigt (6) ;
@@ -14,11 +14,15 @@ Projet indépendant : il n'est ni réalisé ni approuvé par Sésamath. Pour le 
 - droites parallèles et perpendiculaires (22, chapitre complet) ;
 - triangles et quadrilatères (20) ;
 - les angles (24, chapitre complet) ;
+- axes de symétrie, médiatrices et bissectrices (20, chapitre complet) ;
 - pavés droits, patrons et volumes (17, chapitre complet) ;
-- les nombres entiers et décimaux (28) ;
+- aires et périmètres (26, chapitre complet) ;
+- les nombres entiers et décimaux (35, chapitre complet) ;
 - opérations sur les entiers et divisibilité (38, chapitre complet) ;
-- opérations sur les décimaux (13) ;
-- les fractions et les pourcentages (27).
+- opérations sur les décimaux (34, chapitre complet) ;
+- les fractions et les pourcentages (31, chapitre complet) ;
+- proportionnalité (18, chapitre complet) ;
+- tableaux et graphiques (7, chapitre complet).
 
 L'accueil liste tous les exercices et indique ceux qui sont prêts.
 

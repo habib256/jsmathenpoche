@@ -1,0 +1,98 @@
+/*
+ * 6N5s2ex5.js — « Mesurer pour calculer des grandeurs réelles »
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+(function (racine) {
+  'use strict';
+  const MEP = racine.MEP;
+  const T = function (n) { return MEP.nb(n).texte(); };
+  // Rectangle : [x, y, largeur, hauteur, nom, rotation, décalage du nom depuis le milieu du premier côté], 30 unités pour 1 cm. Côté horizontal « h », vertical « v ».
+  const RECTANGLES = {
+    ferme: { ble: [269, 180, 129, 81, 'Blé'], mais: [398, 180, 141, 81, 'Maïs'], betterave: [164, 120, 210, 60, 'Betterave'], avoine: [374, 120, 165, 60, 'Avoine'], luzerne: [164, 180, 105, 81, 'Luzerne'] },
+    ecole: { dortoir: [160, 90, 60, 75, 'Dortoir', 0, [0, -16]], cantine: [220, 90, 117, 75, 'Cantine'], cour: [337, 90, 204, 108, 'Cour'], classe: [160, 165, 177, 99, 'Classe'], preau: [337, 198, 204, 66, 'Préau'] },
+    chemise: { buste: [100, 90, 90, 135, 'Buste'], manche: [270, 110, 132, 24, 'Manche', 12, [0, 58]], pochette: [500, 110, 18, 24, 'Pochette', 0, [62, 12]], col: [470, 210, 75, 24, 'Col', 0, [66, 12]] }
+  };
+  const VILLES = {
+    commune: { P: [269.23, 189.89, 'Le Port', [-48, 4]], H: [332.03, 125.42, 'Ville Haute', [0, -20]], E: [411.77, 169.41, 'Penhoët', [8, -22]], N: [544.74, 206.31, 'Saint-Nicolas', [66, -14]], L: [346.45, 246.92, 'La Boucle', [-34, 22]], V: [552.77, 286.05, 'Ville Basse', [58, 16]] },
+    region: { N: [219.33, 157.38, 'Port Nord', [-56, 0]], B: [403.64, 132.37, 'Boisville', [0, -22]], C: [355.33, 204.72, 'Centreville', [66, 14]], K: [534.27, 151.34, 'Campaville', [62, 0]], V: [494.9, 283.6, 'Basseville', [62, 6]], S: [226.52, 233.58, 'Port Sud', [-50, 6]] }
+  };
+  const ROUTES = {
+    commune: [['P', 'H', 150], ['P', 'E', 240], ['P', 'N', 460], ['P', 'L', 160], ['H', 'V', 455], ['E', 'N', 230], ['E', 'V', 305], ['L', 'V', 350]],
+    region: [['N', 'B', 12400], ['N', 'C', 9600], ['N', 'K', 21000], ['S', 'V', 18200], ['S', 'C', 8800], ['S', 'B', 13600], ['B', 'C', 5800], ['B', 'K', 8800], ['V', 'K', 9200]]
+  };
+  // reel : longueur réelle en centièmes de l'unité u ; k : centimètres dans l'unité
+  const PLANS = [
+    { plan: 'ferme', n: 2000, u: 'm', k: 100, titre: 'Voici le plan des champs d’un agriculteur', cotes: [['ble', 'h', 'la longueur réelle du champ de blé', 8600], ['mais', 'v', 'la largeur réelle du champ de maïs', 5400], ['betterave', 'h', 'la longueur réelle du champ de betteraves', 14000], ['avoine', 'v', 'la largeur réelle du champ d’avoine', 4000], ['luzerne', 'h', 'la longueur réelle du champ de luzerne', 7000]] },
+    { plan: 'ecole', n: 500, u: 'm', k: 100, titre: 'Voici le plan d’une école', cotes: [['preau', 'h', 'la longueur réelle du préau', 3400], ['dortoir', 'h', 'la largeur réelle du dortoir', 1000], ['cour', 'h', 'la longueur réelle de la cour', 3400], ['cantine', 'v', 'la largeur réelle de la cantine', 1250], ['classe', 'h', 'la longueur réelle de la classe', 2950]] },
+    { plan: 'chemise', n: 20, u: 'cm', k: 1, titre: 'Voici le patron d’une chemise, c’est-à-dire le plan des morceaux de tissu à couper', cotes: [['manche', 'h', 'la longueur réelle de la manche', 8800], ['manche', 'v', 'la largeur réelle de la manche', 1600], ['pochette', 'h', 'la largeur réelle de la pochette', 1200], ['pochette', 'v', 'la hauteur réelle de la pochette', 1600], ['buste', 'v', 'la hauteur réelle du buste', 9000], ['col', 'v', 'la hauteur réelle du col', 1600]] },
+    { plan: 'commune', n: 50000, u: 'km', k: 100000, titre: 'Voici la carte d’une commune' },
+    { plan: 'region', n: 2000000, u: 'km', k: 100000, titre: 'Voici la carte d’une région' }
+  ];
+  const coins = function (r) { // coins d'un rectangle, tourné autour du premier
+    const geo = MEP.geo, a = [r[0], r[1]], c = r[5] || 0, b = geo.polaire(a, r[2], c), d = geo.polaire(a, r[3], c + 90);
+    return [a, b, [b[0] + d[0] - a[0], b[1] + d[1] - a[1]], d];
+  };
+
+  const exo = {
+    id: '6N5s2ex5',
+    titre: 'Mesurer pour calculer des grandeurs réelles',
+    questions: 5,
+    essais: 2,
+    modules: ['nombres', 'champs', 'instruments', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes', 'exercices/communs/6N5mesurer'],
+    styles: ['instruments'],
+    outils: ['calculatrice'],
+    remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ton nombre est mal écrit ! Attention aux espaces !', zeros: 'Supprime les zéros inutiles !' },
+    messages: { faux: 'Faux !', voisin: 'Faux, mais tu es proche ! Place bien le zéro de la règle et mesure au millimètre près.' },
+    tirer: function (numero, alea) {
+      const s = PLANS[numero - 1];
+      if (s.cotes) {
+        const i = alea.entier(0, s.cotes.length - 1), c = s.cotes[i], p = coins(RECTANGLES[s.plan][c[0]]);
+        return { rang: numero - 1, a: p[0], b: p[c[1] === 'h' ? 1 : 3], quoi: c[2], reel: c[3] };
+      }
+      const r = alea.un(ROUTES[s.plan]), v = VILLES[s.plan], de = v[r[0]], a = v[r[1]];
+      return { rang: numero - 1, a: de.slice(0, 2), b: a.slice(0, 2), quoi: 'la distance réelle, en ligne droite, entre ' + de[2] + ' et ' + a[2], reel: r[2] };
+    },
+    reel: function (q) { return MEP.decimal(q.reel, 2); },
+    verifier: function (q, r) {
+      const code = MEP.mesurer.verifier(q, r, exo.reel(q)), s = PLANS[q.rang];
+      if (code !== 'faux') return code;
+      const ecart = MEP.nb(r.texte).moins(exo.reel(q)), mm = MEP.nb(s.n).divise(10 * s.k); // un millimètre du plan
+      return ecart.compare(mm) <= 0 && ecart.plus(mm).compare(0) >= 0 ? 'voisin' : 'faux';
+    },
+    solution: function (q) { return MEP.saisi(exo.reel(q)); },
+    etapes: function (q) { return MEP.mesurer.etapes(q); },
+    explication: function (q) {
+      const s = PLANS[q.rang], l = MEP.decimal(MEP.mesurer.millimetres(q), 1), un = MEP.nb(s.n).divise(s.k);
+      return MEP.problemes.blocs(['Sur le plan, on mesure ' + T(l) + ' cm. 1 cm sur le plan représente ' + T(s.n) + ' cm' + (s.u === 'cm' ? '' : ', donc ' + T(un) + ' ' + s.u) + '.', 'Distance réelle : ' + T(l) + ' × ' + T(un) + ' = ' + T(exo.reel(q)) + ', donc ' + T(exo.reel(q)) + ' ' + s.u + '.']);
+    },
+    consigne: function (q, champ) {
+      const s = PLANS[q.rang], p = MEP.problemes.p;
+      return [p([s.titre + ', à l’échelle ', MEP.fractions.fr(1, s.n), '.']), p('Utilise la règle pour trouver ' + q.quoi + '.'), p('Réponse : {reponse} ' + s.u, champ)];
+    },
+    saisie: { type: 'champs', touches: '1234567890, '.split(''), max: 8 },
+    figure: function (q, zone) {
+      const s = PLANS[q.rang], segment = MEP.mesurer.segment, objets = [];
+      if (s.cotes) Object.keys(RECTANGLES[s.plan]).forEach(function (n) {
+        const r = RECTANGLES[s.plan][n], p = coins(r); // le nom est porté par le premier côté, décalé vers le milieu du rectangle
+        p.forEach(function (c, i) { objets.push(segment(c, p[(i + 1) % 4], i ? '' : r[4], r[6] || [0, r[3] / 2])); });
+      });
+      else {
+        ROUTES[s.plan].forEach(function (r) { objets.push(segment(VILLES[s.plan][r[0]].slice(0, 2), VILLES[s.plan][r[1]].slice(0, 2))); });
+        Object.keys(VILLES[s.plan]).forEach(function (n) { const v = VILLES[s.plan][n]; objets.push({ type: 'point', p: v.slice(0, 2), nom: v[2], lettre: v[3] }); });
+      }
+      return MEP.mesurer.figure(exo, q, zone, objets);
+    },
+    regles: function (zone) { MEP.fractions.regles(zone); },
+    aide: function (zone) {
+      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      zone.append(p('Repère d’abord sur le plan la longueur demandée. La longueur d’un rectangle est son plus grand côté, la largeur est son plus petit côté.'), p('Pour mesurer, place le zéro de la règle sur une extrémité, puis tourne la règle pour que son bord gradué passe par l’autre extrémité.'),
+        p(['Exemple : à l’échelle ', MEP.fractions.fr(1, 300), ', on mesure 5 cm.']), liste(['1 cm sur le plan représente 300 cm, donc 3 m.', '5 × 3 = 15 : la distance réelle est 15 m.']), p('Rappel : 1 m = 100 cm et 1 km = 100 000 cm.'));
+    }
+  };
+
+  if (typeof module !== 'undefined') module.exports = exo; else MEP.lancer(exo);
+})(typeof window !== 'undefined' ? window : global);

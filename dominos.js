@@ -19,7 +19,7 @@
   'use strict';
   const MEP = racine.MEP = racine.MEP || {};
   MEP.saisies = MEP.saisies || {};
-  const PAGE = { domino: 12, triomino: 6 }; // pièces montrées à la fois dans la réserve
+  const PAGE = { domino: 12, triomino: 5 }; // pièces montrées à la fois dans la réserve
   const U = 52, S = 150, HS = S * Math.sqrt(3) / 2;
 
   /* ---------- Plateau et règles (sans affichage) ---------- */
@@ -42,6 +42,7 @@
     const k = retourne ? -1 : 1, f = function (p) { return [p[0] * k, p[1] * k]; }; // (0, 0) : centre du triangle
     const s = [[0, -2 * HS / 3], [S / 2, HS / 3], [-S / 2, HS / 3]].map(f);
     return { x: x, y: y, angle: retourne ? 180 : 0, faces: [[-S * .162, HS * .02], [S * .162, HS * .02], [0, HS * .2]].map(f),
+      textes: [[-S * .185, HS * .1], [S * .185, HS * .1], [0, HS * .245]].map(f), // écritures en ligne : plus écartées
       contour: 'M' + s.map(function (p) { return p.join(' '); }).join('L') + 'Z', milieu: '', demi: [S / 2, retourne ? HS / 3 : 2 * HS / 3, retourne ? 2 * HS / 3 : HS / 3] };
   };
   const places = function (forme, nombre, debut) {
@@ -121,10 +122,10 @@
       MEP.svg('path', { 'class': 'contour-piece', d: lieu.contour }, g);
       if (lieu.milieu) MEP.svg('path', { 'class': 'trait', d: lieu.milieu }, g);
       lieu.faces.forEach(function (f, k) {
-        const c = p.faces[(k - tours[id] + n) % n].contenu, place = MEP.svg('g', { transform: 'translate(' + f.join(' ') + ')', 'class': 'face' }, g);
+        const c = p.faces[(k - tours[id] + n) % n].contenu, enLigne = lieu.textes && !options.dessiner && !Array.isArray(c), place = MEP.svg('g', { transform: 'translate(' + (enLigne ? lieu.textes[k] : f).join(' ') + ')', 'class': 'face' }, g);
         if (options.dessiner && options.dessiner(place, c) !== false) return;
         const t = MEP.texteSvg(place, 0, 0, c, 'legende');
-        if (!Array.isArray(c) && String(c).length > 4) t.setAttribute('class', 'legende petite');
+        if (!Array.isArray(c) && String(c).length > 4) t.setAttribute('class', 'legende petite' + (String(c).length > 6 && !domino ? ' mini' : ''));
         if (Array.isArray(c) && !domino) place.setAttribute('transform', place.getAttribute('transform') + ' scale(.78)');
       });
       return g;
@@ -133,7 +134,8 @@
     const tournerPage = function (texte, nom, sens) { return h('button', { type: 'button', 'class': 'touche', 'aria-label': nom, clic: function () { page += sens; afficher(); } }, texte); };
     const numeroPage = h('span', { 'class': 'mode' }), feuilles = h('div', { 'class': 'commandes feuilles' }, [tournerPage('◄', 'Pièces précédentes', -1), numeroPage, tournerPage('►', 'Pièces suivantes', 1)]);
     const commandes = h('div', { 'class': 'commandes' });
-    const bloc = h('div', {}, [h('p', { 'class': 'mode' }, 'Fais glisser un ' + mot + ', ou touche-le puis touche sa place. Pour le retourner : touche-le, puis touche « Tourner ».'), commandes, feuilles, reserve]);
+    const bloc = h('div', {}, [h('p', { 'class': 'mode' }, 'Fais glisser un ' + mot + ', ou touche-le puis touche sa place. Pour le retourner : touche-le, puis touche « Tourner ».'), h('div', { 'class': 'rangee' }, [commandes, feuilles]), reserve]);
+    plateau.append(bloc); // sous le plateau : tout reste visible sur une tablette couchée
     const ouEst = function (id) { return Object.keys(pose).filter(function (p) { return pose[p] === id; })[0] || null; };
     const modele = domino ? placeDomino(U, U / 2, 0) : placeTriomino(S / 2, 2 * HS / 3, false);
     const petit = function (id) { // la pièce seule, pour la réserve et pour le doigt
@@ -249,7 +251,12 @@
       g.setAttribute('tabindex', 0);
       g.setAttribute('role', 'button');
       g.setAttribute('aria-label', 'Place ' + (i + 1));
-      g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && choisie && !bloque) { e.preventDefault(); e.stopPropagation(); poser(choisie, 'place' + i); } });
+      g.addEventListener('keydown', function (e) { // Espace pose ou échange ; Entrée ne pose que sur une place libre, sinon elle valide (moteur.js)
+        if (e.key !== ' ' && (e.key !== 'Enter' || pose['place' + i]) || !choisie || bloque) return;
+        e.preventDefault();
+        e.stopPropagation();
+        poser(choisie, 'place' + i);
+      });
     });
     svg.addEventListener('click', function (e) {
       if (bloque || !choisie || e.target.closest('.piece:not(.fixe)')) return; // une pièce touchée se choisit elle-même
@@ -260,7 +267,7 @@
     afficher();
     const lire = function () { const r = {}; for (let i = 1; i < jeu.nombre; i++) { const id = pose['place' + i]; r['place' + i] = id ? id + ':' + tours[id] : ''; } return r; };
     return {
-      elements: { plateau: plateau }, ou: 'consigne', bloc: bloc,
+      elements: { plateau: plateau }, ou: 'consigne',
       lire: lire,
       clavier: function () { return false; },
       marquer: function (fautes) { fautes.forEach(function (p) { if (/^place\d+$/.test(p)) groupes[Number(p.slice(5))].classList.add('faute'); }); },

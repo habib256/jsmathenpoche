@@ -9,7 +9,7 @@
 'use strict';
 const assert = require('assert');
 const { MEP, manipulation, casManipules, charger } = require('./commun.js');
-['nombres', 'champs', 'operation', 'figures', 'surface', 'operations-posees', 'droite-graduee', 'quadrillage', 'graphiques', 'dominos'].forEach(m => require('../' + m + '.js'));
+['nombres', 'champs', 'operation', 'figures', 'surface', 'operations-posees', 'droite-graduee', 'quadrillage', 'graphiques', 'dominos', 'pieces'].forEach(m => require('../' + m + '.js'));
 const alea = MEP.creerAlea(3), chiffre = (n, k) => Math.floor(n / Math.pow(10, k)) % 10;
 const analyse = (op, r) => MEP.analyserOperation(op, r).code;
 const nombre = (op, prefixe) => Object.keys(op.solution).filter(n => n.startsWith(prefixe) && /^\d+$/.test(n.slice(prefixe.length))).reduce((s, n) => s + Number((op.solution[n] || '0').replace(',', '')) * Math.pow(10, Number(n.slice(prefixe.length))), 0);
@@ -132,6 +132,50 @@ assert.deepStrictEqual(MEP.symetrique([1, 2], MEP.ecrireDroite([2.5, 0], [2.5, 8
 assert.deepStrictEqual(MEP.symetrique([1, 2], MEP.ecrireDroite([0, 0], [5, 5])), [2, 1]);
 assert.strictEqual(MEP.ecrireDroite([1, 1], [1, 1]), '');
 assert.strictEqual(MEP.ecrireSegments([[[0, 0], [2, 0]], [[3, 0], [4, 0]]]).split(' ').length, 2);
+
+/* Demi-cases : écriture unique, aire exacte, égale à celle du polygone. */
+for (let i = 0; i < 3000; i++) {
+  const coins = ['', 'hg', 'hd', 'bg', 'bd'], d = Array.from({ length: alea.entier(1, 8) }, () => [alea.entier(0, 2), alea.entier(0, 2), alea.un(coins)]), t = MEP.ecrireDemis(d);
+  assert.strictEqual(MEP.ecrireDemis(alea.melange(d)), t);
+  assert.strictEqual(MEP.ecrireDemis(MEP.lireDemis(t)), t);
+}
+assert.strictEqual(MEP.ecrireDemis([[2, 1, 'hg'], [2, 1, 'bd'], [0, 0, 'hd']]), '0;0;hd 2;1');
+assert.strictEqual(MEP.aireDemis('0;0;hd 2;1'), 3);
+assert.strictEqual(MEP.aireDemis(''), 0);
+assert.strictEqual(MEP.airePolygone([[0, 0], [3, 0], [0, 3]]), 9);
+assert.strictEqual(MEP.airePolygone([[0, 0], [0, 3], [3, 0]]), 9, 'sens du contour indifférent');
+assert.strictEqual(MEP.airePolygone([[1, 0], [2, 1], [1, 2], [0, 1]]), 4);
+
+/* Pièces : le symétrique d'une pose envoie chaque point de la pièce sur son symétrique. */
+const pointDe = (p, v) => { const a = p.tour * Math.PI / 4, x = p.miroir ? -v[0] : v[0]; return [p.x + Math.cos(a) * x - Math.sin(a) * v[1], p.y + Math.sin(a) * x + Math.cos(a) * v[1]]; };
+[[[5, 0], [5, 8]], [[0, 3], [9, 3]], [[0, 0], [6, 6]], [[0, 7], [7, 0]]].forEach(axe => {
+  const d = MEP.ecrireDroite(axe[0], axe[1]);
+  for (let t = 0; t < 8; t++) for (let m = 0; m < 2; m++) {
+    const pose = [2, 1, t, m].join(';'), image = MEP.symetriquePose(pose, d);
+    [[0, 0], [1, 0], [.3, -2]].forEach(v => { const a = MEP.symetrique(pointDe(MEP.lirePose(pose), v), d), b = pointDe(MEP.lirePose(image), v); assert(Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9, pose + ' / ' + d); });
+    assert.strictEqual(MEP.symetriquePose(image, d), pose);
+  }
+});
+
+/* Tangram : toute façon de recouvrir est acceptée, tout écart visible est refusé. */
+MEP.tangram.noms.forEach(n => [0, 1, 4].forEach(tour => {
+  const f = MEP.tangram.figure(n, tour), s = f.solution, code = o => MEP.tangram.analyser(f, Object.assign({}, s, o)).code, v = id => s[id].split(';').map(Number);
+  assert.strictEqual(f.triangles.length, 16, n + ' : aire de 8 unités');
+  assert.strictEqual(code({}), 'juste', n);
+  assert.strictEqual(code({ g1: s.g2, g2: s.g1, p1: s.p2, p2: s.p1 }), 'juste', n + ' : pièces identiques échangées');
+  const c = v('carre'); assert.strictEqual(code({ carre: [c[0], c[1], (c[2] + 2) % 8, 1 - c[3]].join(';') }), 'juste', n + ' : carré tourné');
+  assert.strictEqual(code({ carre: [c[0] + .02, c[1] - .02, c[2], c[3]].join(';') }), 'juste', n + ' : petit écart');
+  Object.keys(s).forEach(id => { const p = v(id); [[.15, 0], [0, .15], [-.15, 0]].forEach(e => assert.notStrictEqual(code({ [id]: [p[0] + e[0], p[1] + e[1], p[2], p[3]].join(';') }), 'juste', n + ', ' + id + ' décalé')); });
+  assert.strictEqual(code({ g1: s.g2 }), 'dessus');
+  assert.strictEqual(code({ p1: '0.2;0.2;0;0' }), 'dehors');
+  assert.strictEqual(code({ para: '' }), 'incomplet');
+  assert.strictEqual(MEP.tangram.analyser(f, {}).code, 'vide');
+}));
+{ // le grand carré, tourné d'un quart de tour : une autre solution complète
+  const f = MEP.tangram.figure('carre'), c = [3.5, 2.5], r = {};
+  Object.keys(f.solution).forEach(id => { const p = f.solution[id].split(';').map(Number); r[id] = [c[0] - (p[1] - c[1]), c[1] + (p[0] - c[0]), (p[2] + 2) % 8, p[3]].join(';'); });
+  assert.strictEqual(MEP.tangram.analyser(f, r).code, 'juste');
+}
 
 /* Dominos et triominos, pour toutes les tailles. */
 [['domino', 2, 20], ['triomino', 2, 14]].forEach(([forme, min, max]) => {

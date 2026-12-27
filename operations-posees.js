@@ -304,11 +304,13 @@
 
   // saisie : { type: 'alignement', nombres: { a: '12,5', b: '3,75' }, colonnes: 8, signe: '+' }
   // Réponse : { haut: 'a:4', bas: 'b:4' } : nombre et colonne (0 à gauche) de son chiffre des unités.
+  // Trois nombres : lignes haut, milieu, bas ; au-delà : haut, milieu1, milieu2…, bas.
   const COTE = 52;
   MEP.saisies.alignement = function (options, question, changer) {
     const valeur = function (v) { return typeof v === 'function' ? v(question) : v; };
     const nombres = valeur(options.nombres), noms = Object.keys(nombres), n = options.colonnes || 8, L = (n + 1) * COTE + 20;
-    const LIGNES = ['haut', 'bas'], X0 = COTE + 10, H = COTE * 4 + 34, reserve = COTE * 2 + 26;
+    const N = noms.length, LIGNES = noms.map(function (id, i) { return !i ? 'haut' : i === N - 1 ? 'bas' : 'milieu' + (N > 3 ? i : ''); });
+    const X0 = COTE + 10, reserve = COTE * N + 26, H = reserve + N * (COTE + 4);
     const s = MEP.surface('alignement', 'alignement', L, H, 'Opération à poser'), pose = {}, bandes = {}, unites = {}, longueur = {};
     let choisi = null;
     LIGNES.forEach(function (l, i) {
@@ -317,8 +319,8 @@
       const g = MEP.svg('g', { 'data-champ': l }, s.svg);
       pose[l + '-g'] = g;
     });
-    MEP.texteSvg(s.svg, COTE / 2 + 6, 10 + COTE * 1.5, valeur(options.signe) || '+', 'lettre');
-    MEP.svg('path', { 'class': 'trait', d: 'M8 ' + (12 + 2 * COTE) + 'H' + (X0 + n * COTE) }, s.svg);
+    MEP.texteSvg(s.svg, COTE / 2 + 6, 10 + COTE * (N - .5), valeur(options.signe) || '+', 'lettre');
+    MEP.svg('path', { 'class': 'trait', d: 'M8 ' + (12 + N * COTE) + 'H' + (X0 + n * COTE) }, s.svg);
     const placeDe = function (id) { return LIGNES.filter(function (l) { return pose[l] && pose[l].id === id; })[0]; };
     const origine = function (id) { // coin de la bande : au rang 0 de la réserve, ou dans la grille
       const l = placeDe(id);
@@ -342,7 +344,7 @@
     };
     const dessous = function (p) { // [ligne, colonne], ou null
       const l = Math.floor((p[1] - 10) / COTE), c = Math.floor((p[0] - X0) / COTE);
-      return l >= 0 && l < 2 && p[0] > 0 && p[0] < L ? [LIGNES[l], Math.max(0, Math.min(n - 1, c))] : null;
+      return l >= 0 && l < N && p[0] > 0 && p[0] < L ? [LIGNES[l], Math.max(0, Math.min(n - 1, c))] : null;
     };
     const fond = MEP.svg('rect', { 'class': 'toucher', width: L, height: H }, s.svg);
     s.glisser(fond, function () {}, function (p, appui, annule) {
