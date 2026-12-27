@@ -149,6 +149,10 @@ async function partieConstruction(exo, propre, nom, format, graine) {
       const depart = await o.etat();
       for (let i = 1; i <= (exo.essais || 1); i++) { await propre.rater(o, exo, q, outils); await valider(i === (exo.essais || 1) ? 'faux' : 'essai'); }
       await o.finCorrection();
+      const fin = exo.etapes(q).slice(-1)[0] || {}, ranger = fin.garder === undefined ? (fin.objets || []).length > 0 : !fin.garder;
+      const vus = await o.eval("[...document.querySelectorAll('.calque-instruments .instrument,[data-crayon]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible').length");
+      if (ranger) assert.strictEqual(vus, 0, ou + 'instruments à ranger à la fin de la correction');
+      else if (Object.keys(fin.instruments || {}).length) assert(vus > 0, ou + 'l’instrument de mesure doit rester affiché');
       await cadre('correction');
       await o.photo(nom + '-5-correction');
       const attendu = appliquer(Object.assign(depart, { objets: [] }), exo.etapes(q)), vu = (await o.etat()).instruments;

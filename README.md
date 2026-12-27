@@ -6,14 +6,15 @@ Projet indépendant : il n'est ni réalisé ni approuvé par Sésamath. Pour le 
 
 ## État
 
-**En cours, niveau 6e.** 332 exercices sont disponibles, sur 370 à réécrire :
+**Niveau 6e complet.** Les 370 exercices sont réécrits :
 
 - prise en main de l'interface (5) ;
 - les instruments de géométrie : crayon, règle, équerre, rapporteur, règle-équerre et compas, à manipuler au doigt (6) ;
 - droites, segments, demi-droites et cercles (29, chapitre complet) ;
 - droites parallèles et perpendiculaires (22, chapitre complet) ;
-- triangles et quadrilatères (20) ;
+- triangles et quadrilatères (35, chapitre complet) ;
 - les angles (24, chapitre complet) ;
+- symétrie axiale (23, chapitre complet) ;
 - axes de symétrie, médiatrices et bissectrices (20, chapitre complet) ;
 - pavés droits, patrons et volumes (17, chapitre complet) ;
 - aires et périmètres (26, chapitre complet) ;
@@ -24,7 +25,7 @@ Projet indépendant : il n'est ni réalisé ni approuvé par Sésamath. Pour le 
 - proportionnalité (18, chapitre complet) ;
 - tableaux et graphiques (7, chapitre complet).
 
-L'accueil liste tous les exercices et indique ceux qui sont prêts.
+L'accueil liste tous les exercices.
 
 Les tests ont été faits dans Chrome sur ordinateur, avec un tactile simulé. Aucun essai sur une vraie tablette n'a encore eu lieu.
 

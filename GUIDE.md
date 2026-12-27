@@ -184,6 +184,7 @@ Lis d'abord `GUIDE-INSTRUMENTS.md` : plan de travail, unités, vérifications g�
 - Déclare `modules: ['instruments'], styles: ['instruments']` ; `figures` et `rapporteur` suivent seuls. `saisie: []` s'il n'y a rien à écrire.
 - **`MEP.geo` s'appelle dans les fonctions, jamais au premier niveau du fichier** : `const geo = MEP.geo` en tête de fichier vaut `undefined`.
 - `etapes(q)` est **obligatoire** : les étapes de la correction animée. `figure` renvoie `corriger: function () { plan.animer(exo.etapes(q)); }`. Si `verifier` regarde `bord` (instrument suivi par le crayon), mets `bord` dans les objets des étapes.
+- À la fin de la correction, les instruments et le crayon sont **rangés si la dernière étape a tracé quelque chose** (`objets` non vide). Si elle ne trace rien (mesure, pose), l'instrument reste affiché. Pour décider autrement : `garder: true` ou `garder: false` dans la dernière étape.
 - `verifier` renvoie `'vide'` si `gestes === 0`.
 
 Les tests **échouent** s'il manque l'un de ces deux fichiers. Un fichier au nom de la série (`6G2s1.js`) sert à tous ses exercices.

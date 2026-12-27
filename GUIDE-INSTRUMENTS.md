@@ -47,7 +47,7 @@ Origine d’un instrument (x, y) : zéro de la règle, coin de l’angle droit d
 
 - `lire()` : `{ gestes, objets, instruments }`, copie sans lien avec l’écran. `gestes === 0` : l’élève n’a rien fait, renvoyer `'vide'`.
   Chaque trait garde `bord` (instrument suivi par le crayon, ou `null`) et `poses` (instruments visibles au moment du tracé) : de quoi répondre « Tu dois utiliser l’équerre », comme l’original.
-- `animer(etapes)` : correction. `etapes = [{ texte, cacher: ['regle'], instruments: { equerre: { x, y, rotation } }, objets: [...] }]`. À chaque étape les instruments se déplacent, puis les objets se tracent. Un arc est tracé par le compas s’il est visible. L’élève peut revoir ou aller à la fin. Mouvement réduit : tout s’affiche d’un coup.
+- `animer(etapes)` : correction. `etapes = [{ texte, cacher: ['regle'], instruments: { equerre: { x, y, rotation } }, objets: [...] }]`. À chaque étape les instruments se déplacent, puis les objets se tracent. Un arc est tracé par le compas s’il est visible. L’élève peut revoir ou aller à la fin. Mouvement réduit : tout s’affiche d’un coup. À la fin, les instruments sont rangés si la dernière étape a tracé quelque chose ; sinon ils restent (mesure). `garder: true` ou `false` dans la dernière étape décide autrement.
 - `bloquer()`, `poser(nom, pose)`, `ranger(nom)`, `tracer(objet)`.
 
 ## 5. Vérifier (`MEP.geo`)

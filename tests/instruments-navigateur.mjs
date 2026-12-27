@@ -173,6 +173,9 @@ const finCorrection = async o => {
   assert.strictEqual(await o.eval("document.querySelector('.plan').getAttribute('data-correction')"), 'finie');
 };
 
+// Instruments et crayon vus à l'écran.
+const vus = o => o.eval("[...document.querySelectorAll('.calque-instruments .instrument,[data-crayon]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible').length");
+
 /* ---------- Perpendiculaire à l'équerre ---------- */
 async function perpendiculaire(format, tactile) {
   const o = await ouvrir(PAGE + '?s=perpendiculaire', format, tactile);
@@ -216,6 +219,8 @@ async function perpendiculaire(format, tactile) {
   assert.strictEqual((await o.etat()).objets.length, 0, 'gomme');
   await o.appuyer('#corriger');
   await finCorrection(o);
+  assert.strictEqual(await vus(o), 0, 'instruments rangés à la fin');
+  assert((await o.etat()).instruments.equerre.visible, 'lire() garde les poses de la fin');
   await o.photo('perpendiculaire-3-correction');
   await o.fermer();
   assert(haut);
@@ -244,6 +249,7 @@ async function casse(format, tactile) {
   await o.appuyer('#corriger');
   await finCorrection(o);
   assert.strictEqual(await nombres(), '4 5 6 7 8 9 10 11 12 13 14 cm');
+  assert.strictEqual(await vus(o), 1, 'mesure : la règle reste affichée');
   await o.photo('casse-2-correction');
   await o.fermer();
   console.log('OK règle cassée', o.nom);
@@ -293,11 +299,17 @@ async function triangle(format, tactile) {
   assert(s.length === 2 && geo.estSegment(s[0], A, C) && geo.estSegment(s[1], B, C), 'côtés du triangle ' + JSON.stringify([s, C]));
   await o.appuyer('#corriger');
   await finCorrection(o);
+  assert.strictEqual(await vus(o), 0, 'construction : instruments rangés à la fin');
   await o.photo('triangle-5-correction');
   await o.appuyer('.plan-reglages button', 'Revoir la correction');
   assert.strictEqual(await o.eval("document.querySelector('.plan').getAttribute('data-correction')"), 'encours');
+  assert(await vus(o) > 0, 'instruments de retour pour revoir la correction');
+  await finCorrection(o);
+  assert.strictEqual(await vus(o), 0, 'rangés après avoir revu la correction');
+  await o.appuyer('.plan-reglages button', 'Revoir la correction');
   await o.appuyer('.plan-reglages button', 'Aller à la fin');
   await finCorrection(o);
+  assert.strictEqual(await vus(o), 0, 'rangés par « Aller à la fin »');
   await o.fermer();
   console.log('OK triangle', o.nom);
 }

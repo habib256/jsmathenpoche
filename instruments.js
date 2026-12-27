@@ -1079,7 +1079,13 @@
 
     /* ---------- Correction animée ----------
      * etapes : [{ texte, cacher: ['regle'], instruments: { regle: { x, y, rotation } }, objets: [ … ] }].
-     * Chaque étape amène les instruments, puis trace ses objets en trait épais. */
+     * Chaque étape amène les instruments, puis trace ses objets en trait épais.
+     * À la fin, les instruments sont rangés si la dernière étape a tracé quelque chose : la figure reste lisible.
+     * Sinon l'instrument montre une mesure ou une pose : il reste. garder: true ou false, dans la dernière étape, décide autrement.
+     * lire() donne toujours les poses de la fin : seul l'affichage change. */
+    const cacherInstruments = function (oui) {
+      [calque.instruments, calque.crayon, loupe].forEach(function (c) { if (oui) c.setAttribute('display', 'none'); else c.removeAttribute('display'); });
+    };
     const boutonsAnim = function (etapes) {
       while (reglages.firstChild) reglages.removeChild(reglages.firstChild);
       const b = function (t, f) { reglages.append(h('button', { type: 'button', 'class': 'touche', clic: f }, t)); };
@@ -1129,6 +1135,8 @@
         while (calque.correction.firstChild) calque.correction.removeChild(calque.correction.firstChild);
         boutonsAnim(etapes);
         cadre.setAttribute('data-correction', 'encours');
+        cacherInstruments(false);
+        const derniere = etapes[etapes.length - 1] || {}, ranger = derniere.garder === undefined ? (derniere.objets || []).length > 0 : !derniere.garder;
         const tracer = function (liste, i, suite) {
           if (i >= liste.length) { suite(); return; }
           const o = Object.assign({}, liste[i]);
@@ -1148,7 +1156,7 @@
           }, function () { tracer(liste, i + 1, suite); });
         };
         const jouer = function (i) {
-          if (i >= etapes.length) { cadre.setAttribute('data-correction', 'finie'); return; }
+          if (i >= etapes.length) { cacherInstruments(ranger); cadre.setAttribute('data-correction', 'finie'); return; }
           const s = etapes[i], mouvements = [];
           dire(calme ? etapes.map(function (e) { return e.texte; }).join(' ') : (etapes.length > 1 ? 'Étape ' + (i + 1) + ' sur ' + etapes.length + ' : ' : '') + s.texte);
           (s.cacher || []).forEach(function (n) { if (inst[n]) { inst[n].visible = false; montrer(n); } });
@@ -1164,7 +1172,7 @@
           });
           interpoler(calme || !mouvements.length ? 0 : 900, jeton, function (k) { mouvements.forEach(function (f) { f(k); }); }, function () {
             tracer(s.objets || [], 0, function () {
-              if (i === etapes.length - 1 || calme) { jouer(i + 1); return; }
+              if (calme || i === etapes.length - 1 && !ranger) { jouer(i + 1); return; }
               setTimeout(function () { if (jeton === suiteAnim && cadre.isConnected) jouer(i + 1); }, 1400);
             });
           });

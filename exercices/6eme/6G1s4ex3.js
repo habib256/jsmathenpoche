@@ -50,7 +50,7 @@
     etapes: function (q) {
       const k = exo.cercle(q), n = q.noms[q.cercles.length - 1], t = MEP.decimal(exo.mm(q), 1).texte(), x = k.c[0] - (q.rayon ? 0 : k.r);
       return [{ texte: q.rayon ? 'Le zéro est sur le centre ' + n + '. Le bord de la règle coupe le cercle à la graduation ' + t + '.' : 'Le zéro est sur le cercle et le bord de la règle passe par le centre ' + n + '. De l’autre côté, on lit ' + t + '.',
-        instruments: { regle: { x: x, y: k.c[1], rotation: 0 } }, objets: [{ type: 'segment', a: [x, k.c[1]], b: [k.c[0] + k.r, k.c[1]] }] }];
+        instruments: { regle: { x: x, y: k.c[1], rotation: 0 } }, objets: [{ type: 'segment', a: [x, k.c[1]], b: [k.c[0] + k.r, k.c[1]] }], garder: true }]; // la règle montre la mesure
     },
     explication: function (q) { return MEP.g1.riche((q.rayon ? 'Le rayon' : 'Le diamètre') + ' du cercle (C' + q.cercles.length + ') mesure ' + MEP.decimal(exo.mm(q), 1).texte() + ' cm.' + (q.rayon ? '' : ' C’est le double du rayon.')); },
     consigne: function (q, champ) { return MEP.g1.riche('Mesure le ' + (q.rayon ? 'rayon' : 'diamètre') + ' du cercle (C' + q.cercles.length + ') : ').concat(champ('reponse'), ' cm (réponse au millimètre près)'); },
