@@ -47,7 +47,8 @@
             const n = q.restantes.length;
             return [MEP.html('p', {}, 'La figure 2 devrait être la symétrique de la figure 1 par rapport à la droite (d), mais il reste ' + NOMBRES[n] + '.'),
               MEP.html('p', {}, n > 1 ? 'Touche une des ' + NOMBRES[n] + ' de la figure 2, puis valide.' : 'Touche cette erreur sur la figure 2, puis valide.'),
-              MEP.html('p', { 'class': 'mode' }, 'Si un dessin a été oublié, touche l’endroit où il devrait être.')];
+              MEP.html('p', { 'class': 'mode' }, 'Si un dessin a été oublié, touche l’endroit où il devrait être.'),
+              MEP.html('p', { 'class': 'mode' }, 'Au clavier : Tab pour aller sur la figure 2, les flèches, Espace pour choisir, Entrée pour valider.')];
           },
           saisie: [],
           figure: function (q, zone) {
@@ -57,10 +58,7 @@
             g5.dessinerScene(dessin, q.scene, q.restantes);
             const entourer = function (p, couleur, tirets, r) { MEP.svg('circle', { cx: p[0], cy: p[1], r: r, fill: 'none', stroke: couleur, 'stroke-width': 4, 'stroke-dasharray': tirets }, marques); };
             const vider = function (n) { while (n.firstChild) n.removeChild(n.firstChild); };
-            svg.addEventListener('click', function (e) {
-              if (bloque) return;
-              const m = svg.getScreenCTM(), p = [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d];
-              if (p[0] <= L / 2) return; // seule la figure 2 se touche
+            const choisir = function (p) { // p : endroit touché, ou zone choisie au clavier
               let mieux = PORTEE, ou = p;
               choix = 'rien';
               g5.scenes[q.scene].objets.forEach(function (o, i) {
@@ -68,6 +66,49 @@
               });
               vider(marques);
               entourer(ou, '#1f4e79', '8 5', 36);
+            };
+            svg.addEventListener('click', function (e) {
+              if (bloque) return;
+              const m = svg.getScreenCTM(), p = [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d];
+              if (p[0] <= L / 2) return; // seule la figure 2 se touche
+              choisir(p);
+              zones.forEach(function (z) { z.noeud.setAttribute('aria-selected', 'false'); });
+            });
+            // Clavier : la figure 2 est une liste de zones. Leurs noms ne disent que leur place ; le doigt et la souris passent au travers.
+            svg.setAttribute('role', 'group');
+            const liste = MEP.svg('g', { role: 'listbox', tabindex: 0, 'data-champ': 'zone', 'aria-label': 'Figure 2. Flèches pour changer de zone, Espace pour choisir, Entrée pour valider.', 'pointer-events': 'none', style: 'outline:none' }, svg);
+            const zones = [], repere = MEP.svg('g', { visibility: 'hidden', 'pointer-events': 'none', 'aria-hidden': 'true' }, svg);
+            [['#1c2733', 9], ['#ffb02e', 5]].forEach(function (t) { MEP.svg('rect', { rx: 6, fill: 'none', stroke: t[0], 'stroke-width': t[1] }, repere); });
+            const rangees = g5.zonesScene(q.scene);
+            rangees.forEach(function (r, i) { r.forEach(function (p, j) { zones.push({ p: p, rangee: i, noeud: MEP.svg('circle', { id: 'zone-' + (zones.length + 1), role: 'option', 'aria-selected': 'false', cx: p[0], cy: p[1], r: 26, fill: 'none', 'aria-label': 'rangée ' + (i + 1) + ', place ' + (j + 1) + ' sur ' + r.length }, liste) }); }); });
+            let ici = 0;
+            const aller = function (i) {
+              ici = Math.max(0, Math.min(zones.length - 1, i));
+              // Un carré autour du rond du choix, coupé au bord de la feuille : les deux repères restent visibles ensemble.
+              const p = zones[ici].p, x = Math.max(L / 2 + 6, p[0] - 45), y = Math.max(6, p[1] - 45);
+              [].forEach.call(repere.childNodes, function (n) { n.setAttribute('x', x); n.setAttribute('y', y); n.setAttribute('width', Math.min(L - 6, p[0] + 45) - x); n.setAttribute('height', Math.min(H - 6, p[1] + 45) - y); });
+              liste.setAttribute('aria-activedescendant', zones[ici].noeud.id);
+            };
+            // Haut et bas : la zone la plus proche, à la verticale, dans la rangée voisine.
+            const sauter = function (sens) {
+              const x = zones[ici].p[0], r = zones[ici].rangee + sens;
+              let mieux = ici, ecart = 1e9;
+              zones.forEach(function (z, i) { const d = Math.abs(z.p[0] - x); if (z.rangee === r && d < ecart) { ecart = d; mieux = i; } });
+              aller(mieux);
+            };
+            const TOUCHES = { ArrowRight: function () { aller(ici + 1); }, ArrowLeft: function () { aller(ici - 1); }, ArrowDown: function () { sauter(1); }, ArrowUp: function () { sauter(-1); }, Home: function () { aller(0); }, End: function () { aller(zones.length - 1); },
+              ' ': function () {
+                choisir(zones[ici].p);
+                zones.forEach(function (z, i) { z.noeud.setAttribute('aria-selected', String(i === ici)); });
+                svg.dispatchEvent(new Event('pointerdown', { bubbles: true })); // comme un appui : la remarque affichée s'efface
+              } };
+            aller(0);
+            liste.addEventListener('focus', function () { repere.setAttribute('visibility', 'visible'); });
+            liste.addEventListener('blur', function () { repere.setAttribute('visibility', 'hidden'); });
+            liste.addEventListener('keydown', function (e) {
+              if (bloque || e.ctrlKey || e.metaKey || e.altKey || !TOUCHES[e.key]) return; // Entrée remonte jusqu'à la page, qui valide
+              e.preventDefault();
+              TOUCHES[e.key]();
             });
             return {
               lire: function () { return { zone: choix }; },
@@ -79,6 +120,8 @@
               },
               bloquer: function () {
                 bloque = true;
+                liste.removeAttribute('tabindex');
+                repere.setAttribute('visibility', 'hidden');
                 if (q.restantes.indexOf(Number(choix)) >= 0 && choix !== '') { vider(dessin); g5.dessinerScene(dessin, q.scene, q.restantes.filter(function (i) { return i !== Number(choix); })); }
               }
             };

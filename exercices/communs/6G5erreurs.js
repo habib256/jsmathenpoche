@@ -65,6 +65,26 @@
     const o = SCENES[scene].objets[i], d = faux && o[5] === 'decale' ? [o[6], o[7]] : [0, 0];
     return [2 * AXE - o[2] - d[0], o[3] + d[1]];
   };
+  // Zones parcourues au clavier dans la figure 2, rangées de haut en bas, puis de gauche à droite. Elles ne dépendent que du dessin, jamais des
+  // erreurs tirées : la bonne place de chaque objet, la place de ceux qui peuvent être décalés, et des endroits où il n'y a jamais rien.
+  const ZONES = 17, RANGEE = 60;
+  g5.zonesScene = function (scene) {
+    const l = [];
+    SCENES[scene].objets.forEach(function (o, i) { l.push(g5.centreObjet(scene, i, false)); if (o[5] === 'decale') l.push(g5.centreObjet(scene, i, true)); });
+    while (l.length < ZONES) { // l'endroit le plus éloigné des autres zones
+      let mieux = null, loin = 0;
+      for (let y = 35; y <= 385; y += 10) for (let x = AXE + 40; x <= 2 * AXE - 40; x += 10) {
+        const d = Math.min.apply(null, l.map(function (p) { return g5.dist(p, [x, y]); }));
+        if (d > loin) { loin = d; mieux = [x, y]; }
+      }
+      l.push(mieux);
+    }
+    l.sort(function (a, b) { return a[1] - b[1]; });
+    const rangees = [];
+    l.forEach(function (p) { const r = rangees[rangees.length - 1]; if (r && p[1] - r[0][1] < RANGEE) r.push(p); else rangees.push([p]); });
+    rangees.forEach(function (r) { r.sort(function (a, b) { return a[0] - b[0]; }); });
+    return rangees;
+  };
   const forme = function (f, parent) { MEP.svg('path', { d: f[1], fill: f[0], stroke: '#1c2733', 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }, parent); };
   const poser = function (o, erreur, parent) {
     const g = MEP.svg('g', {}, parent), decale = erreur === 'decale' ? [o[6], o[7]] : [0, 0], k = o[4] * (erreur === 'taille' ? o[6] : 1);

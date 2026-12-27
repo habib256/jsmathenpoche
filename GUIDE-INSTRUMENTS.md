@@ -39,7 +39,7 @@ Feuille de 720 × 420 unités, y vers le bas, **30 unités = 1 cm** (échelle de
 | `aimants` | distances à changer (`{ point: 5 }`) ou `false` pour tout couper |
 | `largeur`, `hauteur`, `changement(lu)` | taille de la feuille ; fonction appelée après chaque action |
 
-Objets : `{ type: 'point', p, nom }`, `{ type: 'segment' | 'demi-droite' | 'droite', a, b, nom }`, `{ type: 'arc', centre, rayon, depart, balayage }`, `{ type: 'cercle', centre, rayon }`, `{ type: 'libre', points }`. `lettre: [dx, dy]` décale le nom.
+Objets : `{ type: 'point', p, nom }`, `{ type: 'segment' | 'demi-droite' | 'droite', a, b, nom }`, `{ type: 'arc', centre, rayon, depart, balayage }`, `{ type: 'cercle', centre, rayon }`, `{ type: 'libre', points }`. `lettre: [dx, dy]` décale le nom. Pendant la correction, `MEP.placerNoms` (`figures.js`) écarte tous les noms (donnés, de l’élève, de la correction) des traits, des arcs, des croix, des bords et les uns des autres ; un nom bien placé ne bouge pas, un nom sans place libre passe au-dessus avec un contour blanc. Contrôle : `node tests/lettres.mjs 6G3s6ex8 --details`.
 
 Origine d’un instrument (x, y) : zéro de la règle, coin de l’angle droit de l’équerre, centre du rapporteur, milieu de la règle-équerre, pointe du compas. Le compas a en plus `ecart` (la mine est dans la direction `rotation`), la règle-équerre `glisse` (de -185 à 185).
 

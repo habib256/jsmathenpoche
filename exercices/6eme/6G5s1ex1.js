@@ -17,7 +17,7 @@
         const exo = g5.placerLibre({
           id: '6G5s1ex1',
           titre: 'La cible',
-          messages: Object.assign({}, g5.MESSAGES, { presque: 'Tu es tout près : la cible ne recouvre pas encore le point !', faux: 'Tu es bien trop loin !', distance: 'La cible est dans la bonne direction, mais pas à la bonne distance de l’axe !', perp: 'La cible est à la bonne distance de l’axe, mais pas sur la perpendiculaire à l’axe !' }),
+          messages: Object.assign({}, { cote: g5.MESSAGES.cote, presque: 'Tu es tout près : la cible ne recouvre pas encore le point !', faux: 'Tu es bien trop loin !', distance: 'La cible est dans la bonne direction, mais pas à la bonne distance de l’axe !', perp: 'La cible est à la bonne distance de l’axe, mais pas sur la perpendiculaire à l’axe !' }),
           // Axes vertical, horizontal, oblique (45°) ; la cible rétrécit : rayon 40, puis 27,5, puis 15.
           tirer: function (numero, alea) {
             const c = CAPS[numero - 1], q = g5.tirerPlacer(alea, c === 45 ? 45 * alea.signe() : c, 0, 0);

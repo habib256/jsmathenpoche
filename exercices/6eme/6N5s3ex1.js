@@ -25,7 +25,7 @@
       dire: function (q) {
         const c = grille(q).colonnes, l = liens(q);
         return ['On compare chaque colonne à la colonne complète.'].concat(trous.map(function (t) {
-          const i = t[1] - 1, k = l[i - 1], su = t[0] === 'a' ? 1 : 0, calcul = function (r) { return T(c[0][r]) + (Array.isArray(k) ? ' ÷ ' + T(k[1]) : ' × ' + T(k)) + ' = ' + T(c[i][r]); };
+          const i = t[1] - 1, k = l[i - 1], su = t[0] === 'a' ? 1 : 0, ecrire = function (r) { return prix === 'ab'[r] ? MEP.problemes.prix : T; }, calcul = function (r) { return ecrire(r)(c[0][r]) + (Array.isArray(k) ? ' ÷ ' + T(k[1]) : ' × ' + T(k)) + ' = ' + ecrire(r)(c[i][r]); };
           return lignes[su] + ' : ' + calcul(su) + '. On fait la même opération pour l’autre grandeur. ' + lignes[1 - su] + ' : ' + calcul(1 - su) + '.';
         }));
       }
@@ -67,8 +67,8 @@
       const p = MEP.problemes.p, liste = MEP.problemes.liste;
       zone.append(p('Exemple : 4 kg de fruits coûtent 9 €. Combien coûtent 12 kg ? Quelle masse peut-on acheter avec 4,50 € ?'), p('Étape 1 : on place les quatre nombres de l’énoncé.'),
         MEP.tableauDonnees([['Masse (kg)', '4', '12', '?'], ['Prix (€)', '9', '?', '4,50']], { entetes: 'colonne' }),
-        p('Étape 2 : on compare chaque colonne à la colonne complète. On fait la même opération sur les deux lignes.'), liste(['12 = 4 × 3, donc le prix est 9 × 3 = 27, donc 27 €.', '4,5 = 9 ÷ 2, donc la masse est 4 ÷ 2 = 2, donc 2 kg.']),
-        p('On peut aussi ajouter deux colonnes : pour 12 + 2 = 14 kg, on paie 27 + 4,5 = 31,5, donc 31,50 €.'), p('Si tu valides quand seuls les quatre nombres de l’énoncé sont écrits, on te dit s’ils sont bien placés.'));
+        p('Étape 2 : on compare chaque colonne à la colonne complète. On fait la même opération sur les deux lignes.'), liste(['12 = 4 × 3, donc le prix est 9 × 3 = 27, donc 27 €.', '4,50 = 9 ÷ 2, donc la masse est 4 ÷ 2 = 2, donc 2 kg.']),
+        p('On peut aussi ajouter deux colonnes : pour 12 + 2 = 14 kg, on paie 27 + 4,50 = 31,50, donc 31,50 €.'), p('Si tu valides quand seuls les quatre nombres de l’énoncé sont écrits, on te dit s’ils sont bien placés.'));
     }
   };
 

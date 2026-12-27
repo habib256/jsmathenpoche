@@ -55,6 +55,9 @@
       const lu = F.lire(reponse), code = lu.code === 'zeros' && /^(0|[1-9][\d ]*),\d0$/.test(reponse.trim()) ? '' : lu.code;
       return code || (lu.valeur.egale(attendu) ? 'juste' : 'faux');
     },
+    // Un prix décimal s'écrit avec deux chiffres au moins après la virgule : 6,30 ; un prix entier reste entier : 6.
+    prix: function (n) { const v = MEP.nb(n); return v.decimales ? v.texte(2) : v.texte(); },
+    saisirPrix: function (n) { return F.prix(n).split(String.fromCharCode(160)).join(' '); },
     exemplesNombre: function (attendu) {
       const n = MEP.nb(attendu), t = MEP.saisi(n), e = [[MEP.saisi(n.plus(1)), 'faux']];
       if (/ /.test(t)) e.push([t.replace(/ /g, ''), 'ecriture']); else e.push([(/^\d{3}(,|$)/.test(t) ? '0 ' : '0') + t, 'zeros']);

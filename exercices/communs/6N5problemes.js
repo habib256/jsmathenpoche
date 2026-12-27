@@ -20,9 +20,13 @@
   const MEP = racine.MEP;
   const BLANC = String.fromCharCode(160);
 
+  // Réponse comparable : 6,30 et 6,3 sont le même prix.
+  const sansZeros = function (r) { return JSON.stringify(r).replace(/(,\d*[1-9])0+(?=")/g, '$1'); };
+
   const P = MEP.problemes = {
     T: function (n) { return MEP.nb(n).texte(); },
-    euros: function (n) { const v = MEP.nb(n), t = v.texte(); return (/,/.test(t) ? v.texte(2) : t) + BLANC + '€'; }, // 1,5 -> « 1,50 € »
+    prix: function (n) { return MEP.fractions.prix(n); }, // 1,5 -> « 1,50 »
+    euros: function (n) { return P.prix(n) + BLANC + '€'; }, // 1,5 -> « 1,50 € »
     // « 12 km » ne se coupe pas en fin de ligne.
     coller: function (t) { return t.replace(/(\d|\}) (?=(€|%|cm|mm|km|kg|g|L|cL|m|min|h|s|ha|cm²|cm³|mm³)(?![\wÀ-ÿ²³]))/g, '$1' + BLANC); },
     duree: function (min) { // 135 -> « 2 h 15 min »
@@ -64,7 +68,7 @@
       if (pb.grille) return P.solutionGrille(pb.grille(q));
       const rep = pb.reponses(q), noms = Object.keys(rep), s = {};
       noms.forEach(function (n) {
-        if (rep[n][2] === 'fraction') { s[n + 'n'] = MEP.saisi(rep[n][0]); s[n + 'd'] = MEP.saisi(rep[n][3]); } else s[n] = MEP.saisi(rep[n][0]);
+        if (rep[n][2] === 'fraction') { s[n + 'n'] = MEP.saisi(rep[n][0]); s[n + 'd'] = MEP.saisi(rep[n][3]); } else s[n] = rep[n][2] === 'prix' ? MEP.fractions.saisirPrix(rep[n][0]) : MEP.saisi(rep[n][0]);
       });
       return noms.length === 1 && noms[0] === 'reponse' ? s.reponse : s;
     },
@@ -98,7 +102,7 @@
     },
     solutionGrille: function (g, ordre) {
       const s = {};
-      P.CASES.forEach(function (c) { s[c] = MEP.saisi(g.colonnes[(ordre || P.ORDRES[0])[c[1] - 1]][c[0] === 'a' ? 0 : 1]); });
+      P.CASES.forEach(function (c) { s[c] = (g.prix === c[0] ? MEP.fractions.saisirPrix : MEP.saisi)(g.colonnes[(ordre || P.ORDRES[0])[c[1] - 1]][c[0] === 'a' ? 0 : 1]); });
       return s;
     },
     tableauGrille: function (g, champ) {
@@ -147,7 +151,7 @@
         Object.keys(rep).forEach(function (n) { v[n] = MEP.lireNombre(r[n]).valeur; });
         return pb.juger(q, v);
       }
-      const piege = /^e\d$/.test(code) && pb.pieges ? pb.pieges(q).filter(function (x) { return JSON.stringify(x[0]) === JSON.stringify(r); })[0] : null;
+      const piege = /^e\d$/.test(code) && pb.pieges ? pb.pieges(q).filter(function (x) { return sansZeros(x[0]) === sansZeros(r); })[0] : null;
       return piege ? piege[1] : code === 'e1' && seul ? 'faux' : code;
     },
     exemples: function (exo, q) {

@@ -20,12 +20,12 @@
       tirer: tirer, enonce: enonce,
       grille: function (q) { return { lignes: lignes, colonnes: colonnes(q), trous: trous, prix: prix }; },
       dire: function (q) {
-        const c = colonnes(q), k = coef(q), bas = sens === 'bas';
+        const c = colonnes(q), k = coef(q), bas = sens === 'bas', X = prix === 'a' ? MEP.problemes.prix : T, Y = prix === 'b' ? MEP.problemes.prix : T;
         const lignesDire = trous.map(function (t) {
-          const v = c[t[1] - 1], x = T(v[0]), y = T(v[1]), multiplie = t[0] === 'b' === bas;
+          const v = c[t[1] - 1], x = X(v[0]), y = Y(v[1]), multiplie = t[0] === 'b' === bas;
           return lignes[t[0] === 'a' ? 0 : 1] + ' : ' + (t[0] === 'a' ? y : x) + (multiplie ? ' × ' : ' ÷ ') + T(k) + ' = ' + (t[0] === 'a' ? x : y) + '.';
         });
-        const u = T(c[0][0]), w = T(c[0][1]);
+        const u = X(c[0][0]), w = Y(c[0][1]);
         return ['On cherche le coefficient avec la colonne complète : ' + (bas ? w + ' ÷ ' + u : u + ' ÷ ' + w) + ' = ' + T(k) + '. On passe de la ' + (bas ? 'première ligne à la seconde' : 'seconde ligne à la première') + ' en multipliant par ' + T(k) + ', et dans l’autre sens en divisant par ' + T(k) + '.'].concat(lignesDire);
       }
     };

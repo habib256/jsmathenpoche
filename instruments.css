@@ -26,9 +26,10 @@
 .calque-traces .trace { stroke: #0b4f9e; stroke-width: 2; }
 .calque-cours .trace { stroke: #0b4f9e; stroke-width: 2; stroke-dasharray: 7 4; }
 .calque-correction .trace { stroke: #1d6b32; stroke-width: 4; }
-.plan.en-correction .calque-traces { opacity: .4; }
+.plan.en-correction .calque-traces .trace { opacity: .4; }
 .plan-feuille .lettre { font-size: 20px; }
 .calque-correction .lettre { fill: #1d6b32; }
+.plan.en-correction .calque-traces .lettre { font-weight: normal; fill: #3a6ea5; }
 .instrument { cursor: move; }
 .plan-feuille[data-actif="crayon"] .instrument, .plan-feuille[data-actif="gomme"] .instrument { pointer-events: none; }
 .plan-feuille[data-actif="crayon"] .poignee, .plan-feuille[data-actif="gomme"] .poignee, .plan.bloque .poignee, .plan.en-correction .poignee { display: none; }

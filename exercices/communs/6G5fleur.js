@@ -39,11 +39,14 @@
   g5.fondFleur = function (q) {
     const grand = function (p) { return [p[0] * PAS, p[1] * PAS]; }, boite = function (pose) { const k = g5.coinsFleur(pose).map(grand), x = k.map(function (p) { return p[0]; }), y = k.map(function (p) { return p[1]; }); return [Math.min.apply(null, x), Math.min.apply(null, y), Math.max.apply(null, x), Math.max.apply(null, y)]; };
     const m = MEP.lirePose(q.modele), n = g5.noms({ L: C * PAS, H: R * PAS, points: [{ p: grand([m.x, m.y]), nom: 'fleur 1  ' }], droites: [{ a: grand(q.axe[0]), b: grand(q.axe[1]), nom: '(d)' }], boites: [boite(q.modele), boite(q.bonne)] });
-    const petit = function (p) { return [p[0] / PAS, p[1] / PAS]; }, nomFleur = petit(n.points[0]), formes = MEP.formes([['axe', q.axe[0], q.axe[1]], ['texte', petit(n.droites[0]), '(d)'], ['texte', [Math.max(.9, Math.min(C - .9, nomFleur[0])), nomFleur[1]], 'fleur 1']]);
+    const petit = function (p) { return [p[0] / PAS, p[1] / PAS]; }, nomFleur = petit(n.points[0]), formes = MEP.formes([['axe', q.axe[0], q.axe[1]], ['texte', petit(n.droites[0]), '(d)']]), nomme = MEP.formes([['texte', [Math.max(.9, Math.min(C - .9, nomFleur[0])), nomFleur[1]], 'fleur 1']]);
     return function (g, place) {
       const p = place(m.x, m.y);
       formes(g, place);
       g5.fleur(MEP.svg('g', { transform: 'translate(' + p.join(' ') + ') rotate(' + 45 * m.tour + ') scale(' + (m.miroir ? -1 : 1) + ' 1)' }, g), PAS);
+      const nom = MEP.svg('g', { 'class': 'halo-nom' }, g); // le nom passe au-dessus des traits, avec un halo blanc
+      nomme(nom, place);
+      Array.prototype.forEach.call(nom.querySelectorAll('text'), function (t) { t.classList.add('halo-blanc'); });
     };
   };
   const posee = function (r) { return Object.keys(r).map(function (n) { return r[n]; }).filter(Boolean)[0]; };

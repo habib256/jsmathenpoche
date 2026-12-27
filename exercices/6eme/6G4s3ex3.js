@@ -23,7 +23,7 @@
     preparer: function (alea) { return alea.melange(['aigu', 'droit', 'obtus'].concat(alea.melange(['aigu', 'droit', 'obtus']).slice(0, 2))); },
     tirer: function (numero, alea, partie) {
       const n = partie.serie[numero - 1];
-      return { cote: alea.signe() * alea.entier(5, 170), sens: alea.signe(), mesure: n === 'aigu' ? alea.entier(80, 84) : n === 'droit' ? 90 : alea.entier(91, 94) };
+      return { cote: alea.signe() * alea.entier(5, 170), sens: alea.signe(), mesure: n === 'aigu' ? alea.entier(81, 85) : n === 'droit' ? 90 : alea.entier(95, 99) };
     },
     verifier: function (q, r) {
       const E = MEP.angleEquerre;

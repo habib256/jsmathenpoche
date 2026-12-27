@@ -14,6 +14,8 @@
   const part = function (p, n) { return MEP.decimal(p * n, 2); }; // p % de n
   const entier = function (p, n) { return p * n % 100 === 0; };
   const calcul = function (p, n) { return p + ' % de ' + T(n) + ' : ' + p + ' × ' + T(n) + ' ÷ 100 = ' + part(p, n).texte(); };
+  const prix = function (n) { return MEP.fractions.prix(n); }; // 6,3 -> 6,30
+  const calculPrix = function (p, n) { return p + ' % de ' + T(n) + ' : ' + p + ' × ' + T(n) + ' ÷ 100 = ' + prix(part(p, n)); };
   const tirage = function (f, si) { return MEP.fractions.jusqua(f, si); };
 
   // Un problème par question. partie : résultat intermédiaire souvent donné à la place de la réponse.
@@ -21,7 +23,7 @@
     {
       tirer: function (alea) { return tirage(function () { return { p: alea.un([10, 15, 20]), n: alea.entier(360, 1219) }; }, function (t) { return entier(t.p, t.n); }); },
       texte: function (q) { return ['Pour chaque téléviseur vendu, un vendeur perçoit ' + q.p + ' % du prix.', 'Quelle somme perçoit-il pour un téléviseur qui coûte ' + T(q.n) + ' € ?']; }, unite: '€',
-      reponse: function (q) { return part(q.p, q.n); }, dire: function (q) { return calcul(q.p, q.n) + '. Il perçoit ' + part(q.p, q.n).texte() + ' €.'; }
+      reponse: function (q) { return part(q.p, q.n); }, dire: function (q) { return calculPrix(q.p, q.n) + '. Il perçoit ' + prix(part(q.p, q.n)) + ' €.'; }
     },
     {
       tirer: function (alea) { return { p: alea.entier(2, 9), n: 100 * alea.entier(20, 98) }; },
@@ -63,15 +65,15 @@
       partie: function (q) { return MEP.decimal(q.n * q.p, 4); },
       reponse: function (q) { return MEP.decimal(q.n * (100 + q.p), 4); },
       dire: function (q) {
-        const a = MEP.decimal(q.n, 2).texte(), h = MEP.decimal(q.n * q.p, 4).texte();
-        return 'Augmentation : ' + q.p + ' % de ' + a + ', c’est ' + q.p + ' × ' + a + ' ÷ 100 = ' + h + '. Nouveau prix : ' + a + ' + ' + h + ' = ' + MEP.decimal(q.n * (100 + q.p), 4).texte() + ' €.';
+        const a = prix(MEP.decimal(q.n, 2)), h = prix(MEP.decimal(q.n * q.p, 4));
+        return 'Augmentation : ' + q.p + ' % de ' + a + ', c’est ' + q.p + ' × ' + a + ' ÷ 100 = ' + h + '. Nouveau prix : ' + a + ' + ' + h + ' = ' + prix(MEP.decimal(q.n * (100 + q.p), 4)) + ' €.';
       }
     },
     {
       tirer: function (alea) { return tirage(function () { return { p: 5 * alea.entier(1, 12), n: alea.entier(38, 150) }; }, function (t) { return entier(t.p, t.n); }); },
       texte: function (q) { return ['Un magasin affiche : « Remise de ' + q.p + ' % sur tous les articles ». Une paire de chaussures coûtait ' + q.n + ' € avant la remise.', 'Quel est son nouveau prix ?']; }, unite: '€',
       partie: function (q) { return part(q.p, q.n); },
-      reponse: function (q) { return part(100 - q.p, q.n); }, dire: function (q) { return 'Remise : ' + calcul(q.p, q.n) + '. Nouveau prix : ' + q.n + ' − ' + part(q.p, q.n).texte() + ' = ' + part(100 - q.p, q.n).texte() + ' €.'; }
+      reponse: function (q) { return part(100 - q.p, q.n); }, dire: function (q) { return 'Remise : ' + calculPrix(q.p, q.n) + '. Nouveau prix : ' + q.n + ' − ' + prix(part(q.p, q.n)) + ' = ' + prix(part(100 - q.p, q.n)) + ' €.'; }
     },
     { // n élèves ; p1 % sans réponse, p2 % de réponses fausses
       tirer: function (alea) {
@@ -103,7 +105,7 @@
       const p = exo.probleme(q), code = MEP.fractions[p.unite === '€' ? 'verifierPrix' : 'verifierNombre'](r, p.reponse(q));
       return code === 'faux' && p.partie && MEP.nb(r).egale(p.partie(q)) ? 'partie' : code;
     },
-    solution: function (q) { return MEP.saisi(exo.probleme(q).reponse(q)); },
+    solution: function (q) { const p = exo.probleme(q); return p.unite === '€' ? MEP.fractions.saisirPrix(p.reponse(q)) : MEP.saisi(p.reponse(q)); },
     explication: function (q) { return MEP.fractions.coller(exo.probleme(q).dire(q)); },
     consigne: function (q, champ) { const p = exo.probleme(q); return [].concat(p.texte(q)).map(MEP.fractions.p).concat(MEP.fractions.p(['Réponse : ', champ('reponse'), ' ' + p.unite])); },
     exemples: function (q) {

@@ -80,9 +80,9 @@
     },
     consigne: function (q, champ) {
       const h = MEP.html, p = function (t) { return h('p', {}, t); };
-      if (q.type === 'face') return [p('La face opposée à la face ' + exo.nomFace(q, q.donne) + ' est la face : '), champ('reponse')];
+      if (q.type === 'face') return [p('La face opposée à la face ' + exo.nomFace(q, q.donne) + ' est la face :'), champ('reponse')];
       const genre = /para/i.test(q.type) ? 'parallèle' : 'perpendiculaire', nom = exo.nom(q, q.donne);
-      if (!plusieurs(q)) return [p('Une arête ' + genre + ' à l’arête ' + nom + ' est l’arête : '), champ('reponse')];
+      if (!plusieurs(q)) return [p('Une arête ' + genre + ' à l’arête ' + nom + ' est l’arête :'), champ('reponse')];
       return [p('Désigne toutes les ' + (genre === 'parallèle' ? 'autres ' : '') + 'arêtes ' + genre + 's à l’arête ' + nom + '.'), h('p', { 'class': 'mode' }, 'Touche les arêtes sur la figure, ou coche leurs noms.'), champ('reponse')];
     },
     saisie: function (q) {

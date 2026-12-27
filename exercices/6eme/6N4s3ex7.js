@@ -50,7 +50,7 @@
     consigne: function (q, champ) {
       const F = MEP.fractions, s = SITUATIONS[q.situation], de = /^[aeiouyéh]/.test(q.objet) ? 'd’' : 'de ';
       const part = q.num === 1 ? 'Un ' + F.nommer(q.den) + ' ' : F.fr(q.num, q.den);
-      return [F.p(s.texte(F.texte(q.tout || q.total), F.texte(q.total))), F.p([part, ' ' + s.de + ' sont des ' + q.objet + '.']),
+      return [F.p(s.texte(F.texte(q.tout || q.total), F.texte(q.total))), F.p([part, (q.num === 1 ? '' : ' ') + s.de + ' sont des ' + q.objet + '.']),
         F.p('Combien y a-t-il ' + de + q.objet + ' ?'), F.p([champ('reponse'), ' ' + q.objet])];
     },
     saisie: { type: 'champs', touches: '1234567890 '.split(''), max: 7 },

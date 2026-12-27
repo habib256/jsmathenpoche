@@ -14,6 +14,8 @@
   const part = function (p, n) { return MEP.decimal(p * n, 2); }; // p % de n
   const entier = function (p, n) { return p * n % 100 === 0; };
   const calcul = function (p, n) { return p + ' % de ' + T(n) + ' : ' + p + ' × ' + T(n) + ' ÷ 100 = ' + part(p, n).texte(); };
+  const prix = function (n) { return MEP.fractions.prix(n); }; // 6,3 -> 6,30
+  const calculPrix = function (p, n) { return p + ' % de ' + T(n) + ' : ' + p + ' × ' + T(n) + ' ÷ 100 = ' + prix(part(p, n)); };
   const tirage = function (f, si) { return MEP.fractions.jusqua(f, si); };
 
   // Un problème par question. partie : résultat intermédiaire souvent donné à la place de la réponse.
@@ -23,13 +25,13 @@
       texte: function (q) { return ['Dans un restaurant, le plat du jour coûte ' + MEP.decimal(q.n, 1).texte(2) + ' €. Son prix augmente de ' + q.p + ' % samedi.', 'Quel sera le nouveau prix du plat du jour ?']; }, unite: '€',
       partie: function (q) { return MEP.decimal(q.p * q.n, 3); },
       reponse: function (q) { return MEP.decimal((100 + q.p) * q.n, 3); },
-      dire: function (q) { const a = MEP.decimal(q.n, 1).texte(), h = MEP.decimal(q.p * q.n, 3).texte(); return 'Augmentation : ' + q.p + ' × ' + a + ' ÷ 100 = ' + h + '. Nouveau prix : ' + a + ' + ' + h + ' = ' + MEP.decimal((100 + q.p) * q.n, 3).texte() + ' €.'; }
+      dire: function (q) { const a = prix(MEP.decimal(q.n, 1)), h = prix(MEP.decimal(q.p * q.n, 3)); return 'Augmentation : ' + q.p + ' × ' + a + ' ÷ 100 = ' + h + '. Nouveau prix : ' + a + ' + ' + h + ' = ' + prix(MEP.decimal((100 + q.p) * q.n, 3)) + ' €.'; }
     },
     {
       tirer: function (alea) { return tirage(function () { return { n: alea.entier(35, 84), p: alea.un([20, 30, 40]) }; }, function (t) { return entier(t.p, t.n); }); },
       texte: function (q) { return ['Un magasin affiche : « Remise de ' + q.p + ' % sur tous les articles ». Katia choisit une paire de chaussures qui coûtait ' + q.n + ' € avant la remise.', 'Quel est son nouveau prix ?']; }, unite: '€',
       partie: function (q) { return part(q.p, q.n); },
-      reponse: function (q) { return part(100 - q.p, q.n); }, dire: function (q) { return 'Remise : ' + calcul(q.p, q.n) + '. Nouveau prix : ' + q.n + ' − ' + part(q.p, q.n).texte() + ' = ' + part(100 - q.p, q.n).texte() + ' €.'; }
+      reponse: function (q) { return part(100 - q.p, q.n); }, dire: function (q) { return 'Remise : ' + calculPrix(q.p, q.n) + '. Nouveau prix : ' + q.n + ' − ' + prix(part(q.p, q.n)) + ' = ' + prix(part(100 - q.p, q.n)) + ' €.'; }
     },
     { // tout : nombre d'élèves, donnée inutile
       tirer: function (alea) { return tirage(function () { return { n: alea.entier(400, 499), tout: alea.entier(700, 799), p: alea.entier(15, 29) }; }, function (t) { return entier(t.p, t.n); }); },
@@ -72,7 +74,7 @@
       const p = exo.probleme(q), code = MEP.fractions[p.unite === '€' ? 'verifierPrix' : 'verifierNombre'](r, p.reponse(q));
       return code === 'faux' && p.partie && MEP.nb(r).egale(p.partie(q)) ? 'partie' : code;
     },
-    solution: function (q) { return MEP.saisi(exo.probleme(q).reponse(q)); },
+    solution: function (q) { const p = exo.probleme(q); return p.unite === '€' ? MEP.fractions.saisirPrix(p.reponse(q)) : MEP.saisi(p.reponse(q)); },
     explication: function (q) { return MEP.fractions.coller(exo.probleme(q).dire(q)); },
     consigne: function (q, champ) { const p = exo.probleme(q); return [].concat(p.texte(q)).map(MEP.fractions.p).concat(MEP.fractions.p(['Réponse : ', champ('reponse'), ' ' + p.unite])); },
     exemples: function (q) {
@@ -84,7 +86,7 @@
     aide: function (zone) {
       const F = MEP.fractions;
       zone.append(F.p('Trois exemples :'), F.liste([
-        'Une augmentation. Un livre coûte 12 € et son prix augmente de 5 %. 5 % de 12 : 5 × 12 ÷ 100 = 0,6. Nouveau prix : 12 + 0,6 = 12,6, soit 12,60 €. Pour une remise, on soustrait.',
+        'Une augmentation. Un livre coûte 12 € et son prix augmente de 5 %. 5 % de 12 : 5 × 12 ÷ 100 = 0,60. Nouveau prix : 12 + 0,60 = 12,60 €. Pour une remise, on soustrait.',
         'Un pourcentage d’une partie. Sur 200 livres, 40 % sont des romans et 25 % de ces romans sont policiers. Romans : 40 × 200 ÷ 100 = 80. Romans policiers : 25 × 80 ÷ 100 = 20.',
         'Retrouver le total. 30 % d’un groupe, c’est 12 personnes. 10 %, c’est 12 ÷ 3 = 4 personnes. 100 %, c’est 10 × 4 = 40 personnes.']),
         F.p('Cherche toujours de quoi on prend le pourcentage. Un énoncé peut contenir un nombre qui ne sert pas.'));

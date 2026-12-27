@@ -35,7 +35,13 @@
     fautes: function (q, r) { return MEP.fautesDominos(q.jeu, r); },
     solution: function (q) { return q.jeu.solution; },
     explication: function () { return 'Le contour seul va avec un périmètre, la figure coloriée avec une aire. Chaque figure touche sa formule.'; },
-    consigne: function () { return [MEP.html('p', {}, 'Place les dominos : chaque figure doit toucher sa formule. Le premier est déjà placé.'), MEP.html('p', {}, 'Contour seul : on cherche le périmètre. Figure coloriée : on cherche l’aire.')]; },
+    // Le trapèze (figure ou formule) ou le parallélogramme est dans le jeu : leur aire ne s'apprend pas en 6e.
+    approfondi: function (q) { return /trapeze|parallelogramme|\(B \+ b\)/.test(JSON.stringify(q.jeu)); },
+    consigne: function (q) {
+      const p = function (t, c) { return MEP.html('p', c ? { 'class': c } : {}, t); };
+      return [p('Place les dominos : chaque figure doit toucher sa formule. Le premier est déjà placé.'), p('Contour seul : on cherche le périmètre. Figure coloriée : on cherche l’aire.')]
+        .concat(exo.approfondi(q) ? p('Approfondissement : ce jeu contient une figure dont l’aire ne s’apprend pas en 6e.', 'mode') : []);
+    },
     // Dessins dans un carré de 52 sur 52 : [contour, coloriée, traits, lettres [x, y, texte]]
     DESSINS: {
       equilateral: ['M0 -20L16 7L-16 7Z', 0, 'M-11 -8l6 3M11 -8l-6 3M0 4v6', [[0, 17, 'c']]],

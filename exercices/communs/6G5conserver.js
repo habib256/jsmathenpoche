@@ -102,6 +102,52 @@
     MEP.lettre(n.droites[0][0], n.droites[0][1], '(d)', svg);
     return svg;
   };
+  // Correction : chaque réponse barrée se range à côté de sa case, là où rien n'est dessiné (ni trait, ni nom, ni mesure, ni autre case).
+  g5.rangerBarrees = function (svg, q) {
+    const cadre = svg.parentNode, barrees = [].map.call(cadre.querySelectorAll('.ancienne'), function (s) {
+      const e = s.parentNode, c = e.querySelector('.champ');
+      s.style.cssText = 'position:static;display:block;margin:0';
+      return { champ: c, pose: MEP.surFigure(svg, s, 0, 0), s: s };
+    });
+    const ranger = function () {
+      const m = svg.getScreenCTM();
+      if (!m || !m.a) return;
+      const place = function (e) { const r = e.getBoundingClientRect(); return [(r.left - m.e) / m.a, (r.top - m.f) / m.d, (r.right - m.e) / m.a, (r.bottom - m.f) / m.d]; };
+      const champs = [].slice.call(cadre.querySelectorAll('.champ')), occupe = champs.map(place).concat([].map.call(svg.querySelectorAll('text'), place));
+      const traits = [q.points, q.images].reduce(function (l, t) { return l.concat(COTES.map(function (c) { return [t[c[0]], t[c[1]]]; })); }, [g5.bouts(q.axes[0], L, H)]);
+      const dans = function (p, t) { const s = COTES.map(function (c) { return g5.cote(p, { a: t[c[0]], b: t[c[1]] }) > 0; }); return s[0] === s[1] && s[1] === s[2]; };
+      const vers = function (b, c) { return Math.hypot(Math.max(0, b[0] - c[2], c[0] - b[2]), Math.max(0, b[1] - c[3], c[1] - b[3])); };
+      barrees.forEach(function (x) {
+        const t = place(x.s), d = [t[2] - t[0], t[3] - t[1]], c = place(x.champ), autres = champs.filter(function (e) { return e !== x.champ; }).map(place);
+        const libre = function (p, proche) {
+          const b = boite(p, d), large = [b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3];
+          return b[0] > 2 && b[1] > 2 && b[2] < L - 2 && b[3] < H - 2 && occupe.every(function (o) { return separees(b, o, 3); }) && !traits.some(function (s) { return coupe(large, s[0], s[1]); })
+            && !dans(p, q.points) && !dans(p, q.images) && (!proche || autres.every(function (o) { return vers(b, o) > vers(b, c); }));
+        };
+        let ou = null;
+        // D'abord plus près de sa case que des autres ; s'il n'y a pas la place (plusieurs réponses barrées), au plus près.
+        [true, false].forEach(function (proche) { for (let e = 4; e <= 120 && !ou; e += 4) {
+          const l = [], X = (c[2] - c[0] + d[0]) / 2 + e, Y = (c[3] - c[1] + d[1]) / 2 + e, o = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
+          for (let k = 0; k <= 10; k++) [k / 10, -k / 10].forEach(function (f) { l.push([o[0] + X, o[1] + f * Y], [o[0] - X, o[1] + f * Y], [o[0] + f * X, o[1] + Y], [o[0] + f * X, o[1] - Y]); });
+          ou = l.filter(function (p) { return libre(p, proche); })[0] || null;
+          if (ou) x.pose.setAttribute('data-libre', proche ? 'proche' : 'loin');
+        } });
+        if (!ou) { // petit écran très chargé : l'endroit libre le plus proche de toute la feuille
+          const l = [], o = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
+          for (let i = 0; i <= L; i += 5) for (let j = 0; j <= H; j += 5) l.push([i, j]);
+          l.sort(function (a, b) { return g5.dist(a, o) - g5.dist(b, o); });
+          ou = l.filter(function (p) { return libre(p, false); })[0] || null;
+          x.pose.setAttribute('data-libre', ou ? 'loin' : 'non');
+        }
+        x.pose.setAttribute('data-x', ou ? ou[0] : (c[0] + c[2]) / 2);
+        x.pose.setAttribute('data-y', ou ? ou[1] : c[3] + d[1] / 2);
+        if (ou) occupe.push(boite(ou, d));
+      });
+      cadre.placer();
+    };
+    ranger();
+    if (barrees.length) window.addEventListener('resize', ranger);
+  };
   // Aide : toujours la même figure, avec d'autres noms.
   g5.aideConserver = function (zone, longueurs, angles) {
     const axe = { a: [450, 250], b: [440, 450], nom: '(d)' }, points = [[120, 400], [330, 330], [200, 110]], q = { points: points, images: points.map(function (p) { return g5.arrondi(g5.sym(p, axe)); }), axes: [axe], noms: ['R', 'S', 'T'], nomsImages: ['R’', 'S’', 'T’'] };

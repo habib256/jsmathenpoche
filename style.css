@@ -60,6 +60,9 @@ button:focus, a:focus, input:focus, select:focus, .cible:focus { outline: 3px so
 .arc { fill: none; stroke: #8a4b00; stroke-width: 2; }
 text { text-anchor: middle; fill: #1c2733; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
 .lettre { font-size: 22px; font-weight: bold; }
+.halo-blanc { paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.reponse-svg.corrige .lettre { fill: #1d6b32; }
+.reponse-svg.refuse .lettre { fill: #7f0a0d; font-weight: normal; }
 .cotes { pointer-events: none; }
 .cotes .trait { stroke-width: 1.3; stroke-linecap: butt; }
 .corps { fill: #bcd9f2; fill-opacity: .42; stroke: #1f4e79; stroke-width: 1; }

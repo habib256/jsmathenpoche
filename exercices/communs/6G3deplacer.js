@@ -13,16 +13,19 @@
   const h = MEP.html;
   const PORTEE = 40; // on prend le point rond le plus proche du doigt
 
+  const rayonNom = function (n, mobiles) { return mobiles.indexOf(n) < 0 ? 20 : 27; };
+  const VIRAGE = 8; // un nom glisse autour de son point, d'au plus 8° par image : il ne saute pas
   // Place d'une lettre autour de son point : loin des traits et des autres points, plutôt vers l'extérieur.
-  const degager = function (n, P, lignes, centre, mobiles) {
-    const p = P[n], r = mobiles.indexOf(n) < 0 ? 20 : 27, dehors = MEP.direction(centre, p);
-    let choix = null, mieux = -1e9;
+  // avant : direction visée jusqu'ici, gardée tant qu'une autre n'est pas nettement meilleure. Renvoie une direction, en degrés.
+  const degager = function (n, P, lignes, centre, mobiles, avant) {
+    const p = P[n], r = rayonNom(n, mobiles), dehors = MEP.direction(centre, p);
+    let choix = 0, mieux = -1e9;
     for (let c = 0; c < 360; c += 15) {
       const m = MEP.polaire(p[0], p[1], r, c);
       const libre = Math.min.apply(null, lignes.map(function (l) { return MEP.geo.distanceObjet({ type: 'segment', a: l[0], b: l[1] }, m); })
         .concat(Object.keys(P).map(function (k) { return k === n ? 99 : G.distance(P[k], m) - (mobiles.indexOf(k) < 0 ? 4 : 12); })));
-      const note = Math.min(libre, 14) + 3 * Math.cos((c - dehors) * Math.PI / 180) - (m[0] < 14 || m[0] > 706 || m[1] < 14 || m[1] > 406 ? 30 : 0);
-      if (note > mieux) { mieux = note; choix = [m[0] - p[0], m[1] - p[1]]; }
+      const note = Math.min(libre, 14) + 3 * Math.cos((c - dehors) * Math.PI / 180) - (m[0] < 14 || m[0] > 706 || m[1] < 14 || m[1] > 406 ? 30 : 0) + (c === avant ? 3 : 0);
+      if (note > mieux) { mieux = note; choix = c; }
     }
     return choix;
   };
@@ -37,7 +40,8 @@
     const plan = MEP.creerPlan(zone, { outils: [], modes: [] }), svg = plan.svg, cadre = plan.element, vus = {};
     const reglages = cadre.querySelector('.plan-reglages'), conseil = cadre.querySelector('.plan-conseil'), mesures = h('p', { style: 'margin:4px 6px;min-height:28px;font-size:18px;line-height:1.5' });
     const dessin = MEP.svg('g', {}, svg), prises = {};
-    let etat = JSON.parse(JSON.stringify(o.etat)), gestes = 0, choisi = o.mobiles[0], bloque = false, corrige = false;
+    let etat = JSON.parse(JSON.stringify(o.etat)), gestes = 0, choisi = o.mobiles[0], bloque = false, corrige = false, image = 0;
+    const tour = {}; // nom -> { but, cap } : direction visée, direction affichée
     cadre.querySelector('.plan-barre').hidden = true;
     cadre.insertBefore(mesures, svg);
     const dire = function (n) { return (o.noms || {})[n] || 'le point ' + n; };
@@ -54,14 +58,26 @@
       const centre = f.centre || G.centre(f.polygones[0].split('').map(function (n) { return P[n]; })), lettres = {};
       const lignes = [].concat.apply([], f.polygones.map(function (n) { return n.split('').map(function (k, i) { return [P[k], P[n[(i + 1) % n.length]]]; }); }))
         .concat((f.segments || []).concat(f.tirets || []).map(function (s) { return [P[s[0]], P[s[1]]]; }), (f.droites || []).map(function (d) { const c = MEP.direction(d[0], d[1]); return [MEP.polaire(d[0][0], d[0][1], -900, c), MEP.polaire(d[0][0], d[0][1], 900, c)]; }));
-      Object.keys(P).forEach(function (n) { lettres[n] = f.lettres && f.lettres[n] !== undefined ? f.lettres[n] : degager(n, P, lignes, centre, o.mobiles); });
+      Object.keys(P).forEach(function (n) { 
+        if (f.lettres && f.lettres[n] !== undefined) { lettres[n] = f.lettres[n]; return; }
+        const t = tour[n] || (tour[n] = {}), but = t.but = degager(n, P, lignes, centre, o.mobiles, t.but);
+        const reste = t.cap === undefined || bloque ? 0 : MEP.geo.ecartAngle(t.cap, but);
+        t.cap = Math.abs(reste) <= VIRAGE ? but : t.cap + (reste < 0 ? -VIRAGE : VIRAGE);
+        if (t.cap !== but && !image) image = window.requestAnimationFrame(function () { image = 0; if (cadre.isConnected && !bloque) afficher(); });
+        lettres[n] = MEP.polaire(0, 0, rayonNom(n, o.mobiles), t.cap);
+      });
       G.dessiner(dessin, Object.assign({ points: P, centre: centre }, f, { lettres: lettres }));
-      (f.textes || []).forEach(function (t) { G.ecrire(t[0], t[1], dessin); });
+      (f.textes || []).forEach(function (t) { G.ecrire([Math.max(24, Math.min(696, t[0][0])), Math.max(14, Math.min(406, t[0][1]))], t[1], dessin); }); // jamais coupé par le bord
       (f.croix || []).forEach(function (n) { MEP.croix(P[n][0], P[n][1], dessin); });
       o.mobiles.forEach(function (n) {
         prises[n].setAttribute('transform', 'translate(' + P[n].map(function (v) { return v.toFixed(2); }).join(' ') + ')');
         prises[n].lastChild.setAttribute('stroke-width', n === choisi && !bloque ? 5 : 2);
       });
+      if (corrige) { // la figure ne bouge plus : les ronds disparaissent et chaque nom va du côté le plus libre
+        o.mobiles.forEach(function (n) { prises[n].setAttribute('display', 'none'); });
+        [].forEach.call(dessin.querySelectorAll('.lettre'), function (t) { if (P[t.textContent]) t.setAttribute('data-ancre', P[t.textContent].join(' ')); });
+        MEP.placerNoms(svg, { exclure: '.calque-instruments,.calque-crayon,.plan-loupe,.toucher', dessus: MEP.svg('g', {}, dessin) });
+      }
       MEP.vider(mesures);
       (o.mesures ? o.mesures(P) : []).forEach(function (t) { // largeur fixe : la feuille ne doit pas bouger sous le doigt
         mesures.append(h('span', { style: 'display:inline-block;white-space:nowrap;width:' + (t.indexOf('angle') ? 7 : 8.6) + 'em' }, t));

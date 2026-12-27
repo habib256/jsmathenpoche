@@ -125,7 +125,7 @@ MEP.quotient(6, 4).egale(MEP.quotient(3, 2))          // fractions exactes
 
 Aussi : `moins, divise (null si non décimal), euclide, compare, arrondi, tronque, chiffre(rang), MEP.saisi(n)` (comme l'élève le tape), `MEP.enLettres(n)`.
 
-**Dessin** (`figures.js`) : `MEP.svg, trait, croix, lettre, secteur, polaire, direction`, `MEP.chapeau('ABC')`. Rapporteur : `6G4s2ex5`. Règle, équerre, compas : § 6 et `GUIDE-INSTRUMENTS.md`.
+**Dessin** (`figures.js`) : `MEP.svg, trait, croix, lettre, secteur, polaire, direction`, `MEP.chapeau('ABC')`. À la correction, `MEP.placerNoms` écarte les noms des points des traits (feuille d’instruments et quadrillage, rien à écrire) ; contrôle : `node tests/lettres.mjs <id>`. Rapporteur : `6G4s2ex5`. Règle, équerre, compas : § 6 et `GUIDE-INSTRUMENTS.md`.
 
 **Réponses au doigt** : six composants, à placer dans la figure (`figure: (q, zone, champ) => { zone.append(champ('droite')); }`). Leurs réponses sont des textes ; toutes les options sont en tête de chaque fichier. **Leurs cas de test sont obligatoires** (§ 5).
 

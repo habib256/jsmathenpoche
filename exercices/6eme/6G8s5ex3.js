@@ -71,6 +71,7 @@
     },
     consigne: function (q, champ) {
       const A = MEP.aires, l = [A.p((q.regle ? 'Mesure les longueurs utiles avec la règle, puis calcule' : 'Calcule') + ' l’aire de ' + exo.noms[q.forme] + '.')];
+      if (/losange|trapeze|parallelogramme/.test(q.forme)) l.push(A.p('Approfondissement : l’aire de cette figure ne s’apprend pas en 6e.', 'mode'));
       if (q.regle) l.push(A.p('Les longueurs utiles sont des nombres entiers de centimètres.', 'mode'));
       return l.concat(A.p(['Aire : ', champ('reponse'), ' cm²']));
     },

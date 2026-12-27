@@ -462,8 +462,8 @@
       MEP.svg('path', { 'class': 'trace', d: cheminArc(o) }, g);
     } else MEP.svg('path', { 'class': 'trace', d: chemin(o.points) }, g);
     if (o.nom) {
-      const l = o.lettre || [12, -14];
-      MEP.svg('text', { 'class': 'lettre', x: ancre[0] + l[0], y: ancre[1] + l[1], dy: '.35em' }, g, o.nom);
+      const l = o.lettre || [12, -14], t = MEP.svg('text', { 'class': 'lettre', x: ancre[0] + l[0], y: ancre[1] + l[1], dy: '.35em' }, g, o.nom);
+      if (estLigne(o)) t.setAttribute('data-ligne', o.a.concat(o.b).join(' ')); else t.setAttribute('data-ancre', ancre.join(' ')); // voir MEP.placerNoms
     }
     return g;
   };
@@ -540,7 +540,7 @@
     const idScene = 'plan-scene-' + numero;
     const scene = svg('g', { id: idScene }, racineSvg);
     const calque = {};
-    ['donnees', 'empreintes', 'traces', 'correction', 'cours', 'instruments', 'crayon'].forEach(function (n) { calque[n] = svg('g', { 'class': 'calque-' + n }, scene); });
+    ['donnees', 'empreintes', 'traces', 'correction', 'noms', 'cours', 'instruments', 'crayon'].forEach(function (n) { calque[n] = svg('g', { 'class': 'calque-' + n }, scene); });
     donnees.forEach(function (o) { MEP.dessinerObjet(o, calque.donnees); });
 
     /* ---------- État des instruments ---------- */
@@ -1086,6 +1086,31 @@
     const cacherInstruments = function (oui) {
       [calque.instruments, calque.crayon, loupe].forEach(function (c) { if (oui) c.setAttribute('display', 'none'); else c.removeAttribute('display'); });
     };
+    /* Place des noms, calculée une fois au départ de la correction, avec tout ce qu'elle va tracer : aucun nom ne saute ensuite.
+     * Les noms donnés, ceux de l'élève et ceux de la correction s'écartent des traits et les uns des autres. */
+    let remettreNoms = null, placesNoms = [];
+    const preparerNoms = function (etapes) {
+      const objets = etapes.reduce(function (l, s) { return l.concat(s.objets || []); }, []);
+      const textes = objets.map(function (o) { return MEP.dessinerObjet(o, calque.correction).querySelector('text'); });
+      remettreNoms = MEP.placerNoms(racineSvg, { exclure: '.calque-empreintes,.calque-cours,.calque-instruments,.calque-crayon,.plan-loupe', dessus: calque.noms });
+      placesNoms = textes.map(function (t) {
+        if (!t) return null;
+        const halo = t.parentNode === calque.noms;
+        if (halo) calque.noms.removeChild(t);
+        return { x: t.getAttribute('x'), y: t.getAttribute('y'), style: halo ? t.getAttribute('style') : null };
+      });
+      while (calque.correction.firstChild) calque.correction.removeChild(calque.correction.firstChild);
+    };
+    const placerNom = function (g, place, fini) {
+      const t = g.querySelector('text');
+      if (!t || !place) return;
+      t.setAttribute('x', place.x);
+      t.setAttribute('y', place.y);
+      if (!fini || place.style === null) return;
+      t.setAttribute('style', place.style);
+      t.classList.add('halo-blanc');
+      calque.noms.append(t);
+    };
     const boutonsAnim = function (etapes) {
       while (reglages.firstChild) reglages.removeChild(reglages.firstChild);
       const b = function (t, f) { reglages.append(h('button', { type: 'button', 'class': 'touche', clic: f }, t)); };
@@ -1132,14 +1157,17 @@
         cadre.classList.add('en-correction');
         if (!initial) initial = JSON.stringify(inst);
         else { const e = JSON.parse(initial); Object.keys(e).forEach(function (n) { Object.assign(inst[n], e[n]); montrer(n); }); }
-        while (calque.correction.firstChild) calque.correction.removeChild(calque.correction.firstChild);
+        if (remettreNoms) remettreNoms();
+        [calque.correction, calque.noms].forEach(function (c) { while (c.firstChild) c.removeChild(c.firstChild); });
+        preparerNoms(etapes);
+        let rangObjet = 0;
         boutonsAnim(etapes);
         cadre.setAttribute('data-correction', 'encours');
         cacherInstruments(false);
         const derniere = etapes[etapes.length - 1] || {}, ranger = derniere.garder === undefined ? (derniere.objets || []).length > 0 : !derniere.garder;
         const tracer = function (liste, i, suite) {
           if (i >= liste.length) { suite(); return; }
-          const o = Object.assign({}, liste[i]);
+          const o = Object.assign({}, liste[i]), place = placesNoms[rangObjet++];
           let g = null;
           interpoler(calme || o.type === 'point' ? 0 : 900, jeton, function (k) {
             const v = Object.assign({}, o);
@@ -1153,6 +1181,7 @@
             }
             if (g) g.parentNode.removeChild(g);
             g = MEP.dessinerObjet(v, calque.correction);
+            placerNom(g, place, k === 1);
           }, function () { tracer(liste, i + 1, suite); });
         };
         const jouer = function (i) {

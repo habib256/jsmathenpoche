@@ -47,11 +47,11 @@
         return JSON.stringify(o) === JSON.stringify(s) ? [] : [[o, 'inverse']];
       },
       dire: function (q) {
-        const v = nombres(q), x = T(v.x), y = T(v.y), t = [];
+        const v = nombres(q), x = (prix === 0 ? MEP.problemes.prix : T)(v.x), y = (prix === 1 ? MEP.problemes.prix : T)(v.y), t = [];
         const sens = function (n, de, a, ou) {
           if (!v[n]) return;
           const c = v[n];
-          t.push(cle(c) ? [ou + ', on cherche le nombre qui, multiplié par ' + de + ', donne ' + a + '. C’est le quotient de ' + a + ' par ' + de + ' : ', MEP.fractions.fr(a, de), '.'] : ou + ', on multiplie par ' + T(c) + ' : ' + de + ' × ' + T(c) + ' = ' + a + '.');
+          t.push(cle(c) ? [ou + ', on cherche le nombre qui, multiplié par ' + de + ', donne ' + a + '. C’est le quotient de ' + a + ' par ' + de + ' : ', MEP.fractions.fr(T(a), T(de)), '.'] : ou + ', on multiplie par ' + T(c) + ' : ' + de + ' × ' + T(c) + ' = ' + a + '.');
         };
         sens('k', x, y, 'De la première ligne à la seconde');
         sens('m', y, x, 'De la seconde ligne à la première');

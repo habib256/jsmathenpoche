@@ -39,12 +39,15 @@
         const nommer = function (q, t) { return t.replace(/\[([A-F])\]/g, function (m, p) { return q.lettres[p]; }); };
         // Le symétrique d'un point est aussi son image : les deux mots se valent dans la phrase 9.
         const convient = function (q, place, id) { return id === PHRASES[q.phrase][1][place] || q.phrase === 8 && place === 'a' && id === 'symetrique'; };
+        // Phrases 4 et 7 : « le segment image par rapport à la droite (d) » ne se dit pas ; l'idée est bonne, donc simple remarque.
+        const parRapport = function (q) { return q.phrase === 3 || q.phrase === 6; };
         const exo = {
           id: '6G5s1ex5',
           titre: 'Vocabulaire',
           essais: 2,
           modules: ['figures', 'etiquettes', 'exercices/communs/6G5', 'exercices/communs/6G5placer'],
-          remarques: { vide: 'Place une étiquette dans chaque espace vide !', incomplet: 'Ta réponse est incomplète !' },
+          remarques: { vide: 'Place une étiquette dans chaque espace vide !', incomplet: 'Ta réponse est incomplète !',
+            image: 'On dit « image par la symétrie d’axe (d) ». Ici, la phrase dit « par rapport à la droite (d) » : quel autre mot convient ?' },
           messages: { une: 'Une erreur !', deux: 'Deux erreurs !', trois: 'Trois erreurs !' },
           tirer: function (numero, alea) {
             const l = alea.lettres(5);
@@ -53,6 +56,7 @@
           verifier: function (q, r) {
             const places = Object.keys(PHRASES[q.phrase][1]), vides = places.filter(function (p) { return !r[p]; }).length;
             if (vides) return vides === places.length ? 'vide' : 'incomplet';
+            if (parRapport(q) && r.a === 'image') return 'image';
             return ['juste', 'une', 'deux', 'trois'][places.filter(function (p) { return !convient(q, p, r[p]); }).length];
           },
           fautes: function (q, r) { return Object.keys(r).filter(function (p) { return !convient(q, p, r[p]); }); },
@@ -75,7 +79,7 @@
             p.forEach(function (n) { faux[n] = a[n] === 'milieu' ? 'image' : 'milieu'; });
             un[p[0]] = faux[p[0]];
             manque[p[0]] = '';
-            return [[faux, ['une', 'deux', 'trois'][p.length - 1]], [un, 'une'], [manque, p.length > 1 ? 'incomplet' : 'vide']];
+            return [[faux, ['une', 'deux', 'trois'][p.length - 1]], [un, 'une'], [manque, p.length > 1 ? 'incomplet' : 'vide']].concat(parRapport(q) ? [[{ a: 'image' }, 'image']] : []);
           },
           figure: function (q, zone) {
             const l = q.lettres, axe = { a: [360, 0], b: [360, 100], nom: '(d)' }, a = q.demis[0] * q.sens, c = q.demis[1] * q.sens, p = { A: [360 - a, 80], B: [360 + a, 80], C: [360 - c, 200], D: [360 + c, 200], E: [360, 200], F: [360, 310] };

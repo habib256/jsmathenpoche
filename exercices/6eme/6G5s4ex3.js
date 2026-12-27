@@ -60,8 +60,9 @@
         return [MEP.html('p', {}, 'Les deux triangles sont symétriques par rapport à l’axe (d). Une des six données encadrées du triangle ' + q.nomsImages.join('') + ' est fausse : corrige-la.'), MEP.html('p', {}, 'Les longueurs encadrées sont en centimètres.')];
       },
       figure: function (q, zone, champ) {
-        g5.dessinerConserver(zone, q, { cotes: RANGS.map(function (i) { return g5.ecrireCm(q.millimetres[i]) + ' cm'; }), angles: RANGS.map(function (i) { return q.degres[i] + '°'; }) },
+        const svg = g5.dessinerConserver(zone, q, { cotes: RANGS.map(function (i) { return g5.ecrireCm(q.millimetres[i]) + ' cm'; }), angles: RANGS.map(function (i) { return q.degres[i] + '°'; }) },
           { cotes: RANGS.map(function (i) { return champ('c' + i); }), angles: RANGS.map(function (i) { return champ('a' + i); }) }, { points: RANGS, images: RANGS });
+        return { corriger: function () { g5.rangerBarrees(svg, q); } };
       },
       exemples: function (q) {
         const s = exo.donnees(q), avec = function (n, v) { const r = Object.assign({}, s); r[n] = v; return r; }, a = q.erreur[0] === 'a', autre = 'a' + (q.donne + 1) % 3, plus = {};

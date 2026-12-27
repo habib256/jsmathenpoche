@@ -173,6 +173,8 @@ const finCorrection = async o => {
   assert.strictEqual(await o.eval("document.querySelector('.plan').getAttribute('data-correction')"), 'finie');
 };
 
+// Places des noms (points et droites) sur la feuille.
+const nomsPlaces = o => o.eval("[...document.querySelectorAll('.calque-donnees .lettre,.calque-traces .lettre,.calque-correction .lettre,.calque-noms .lettre')].map(t=>[t.textContent,t.getAttribute('x'),t.getAttribute('y'),t.getAttribute('class')].join()).sort()");
 // Instruments et crayon vus à l'écran.
 const vus = o => o.eval("[...document.querySelectorAll('.calque-instruments .instrument,[data-crayon]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible').length");
 
@@ -301,6 +303,8 @@ async function triangle(format, tactile) {
   await finCorrection(o);
   assert.strictEqual(await vus(o), 0, 'construction : instruments rangés à la fin');
   await o.photo('triangle-5-correction');
+  const places = await nomsPlaces(o);
+  assert(places.length >= 3, 'noms affichés à la fin de la correction');
   await o.appuyer('.plan-reglages button', 'Revoir la correction');
   assert.strictEqual(await o.eval("document.querySelector('.plan').getAttribute('data-correction')"), 'encours');
   assert(await vus(o) > 0, 'instruments de retour pour revoir la correction');
@@ -310,6 +314,7 @@ async function triangle(format, tactile) {
   await o.appuyer('.plan-reglages button', 'Aller à la fin');
   await finCorrection(o);
   assert.strictEqual(await vus(o), 0, 'rangés par « Aller à la fin »');
+  assert.deepStrictEqual(await nomsPlaces(o), places, 'mêmes places pour les noms quand on revoit la correction');
   await o.fermer();
   console.log('OK triangle', o.nom);
 }

@@ -21,10 +21,10 @@
           tirer: function (numero, alea) {
             const q = g5.tirerPlacer(alea, numero < 3 ? 90 : numero < 6 ? 0 : g5.angleAxe(alea), numero < 8 ? 0 : numero < 10 ? 1 : 2, 75);
             q.noms = alea.lettres(2);
-            q.tolerance = numero < 6 ? 20 : 30; // comme dans l'original
+            q.tolerance = 20; // l'original passait à 30 à partir de la question 6
             return q;
           },
-          consigne: function (q) { return 'Place au mieux, à l’œil, le point ' + q.noms[1] + ', symétrique du point ' + q.noms[0] + ' par rapport à la droite ' + q.axes[q.cible].nom + '.'; }
+          consigne: function (q) { return 'Place à l’œil, le plus précisément possible, le point ' + q.noms[1] + ', symétrique du point ' + q.noms[0] + ' par rapport à la droite ' + q.axes[q.cible].nom + '.'; }
         }, function (q) { return q.tolerance; });
         return exo;
   };

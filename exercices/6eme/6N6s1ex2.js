@@ -130,12 +130,15 @@
           if (q.lettre) points.forEach(function (p, i) { // la lettre se met du côté où la ligne ne passe pas
             const c = place(p[0], p[1]), avant = points[i - 1], apres = points[i + 1], creux = g.trait && q.g !== 1 && (avant && avant[1] > p[1] || apres && apres[1] > p[1]) && !(avant && avant[1] < p[1]) && !(apres && apres[1] < p[1]);
             const monte = q.g === 1 || g.trait && apres && apres[1] > p[1] && !creux;
-            MEP.texteSvg(parent, c[0] + (monte ? -15 : creux ? 0 : 15), c[1] + (creux && p[1] * r.pasY >= 30 ? 20 : creux ? -30 : -16), LETTRES[i], 'lettre');
+            MEP.texteSvg(parent, c[0] + (monte ? -15 : creux ? 0 : 15), c[1] + (creux && p[1] * r.pasY >= 30 ? 20 : creux ? -30 : -16), LETTRES[i], 'lettre').setAttribute('data-ancre', c.join(' '));
           });
         } });
+      const placer = function () { if (q.lettre) MEP.placerNoms(dessin.svg, { exclure: '.carreaux', dessus: MEP.svg('g', {}, dessin.svg) }); };
+      placer();
       return { corriger: function () {
         const p = dessin.place(q.x[q.i], q.y[q.i]), o = dessin.place(0, 0);
         MEP.svg('path', { d: 'M' + p[0] + ' ' + o[1] + 'V' + p[1] + 'H' + o[0], style: 'fill:none;stroke:#1d6b32;stroke-width:4;stroke-dasharray:9 6' }, dessin.svg);
+        placer();
       } };
     },
     aide: function (zone) {

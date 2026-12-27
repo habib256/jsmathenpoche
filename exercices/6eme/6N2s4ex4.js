@@ -1,5 +1,5 @@
 /*
- * 6N2s4ex4.js — « Division posée classique (diviseur<10) »
+ * 6N2s4ex4.js — « Division posée classique (diviseur inférieur à 10) »
  * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
  * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
  * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
@@ -15,7 +15,7 @@
 
   const exo = {
     id: '6N2s4ex4',
-    titre: 'Division posée classique (diviseur<10)',
+    titre: 'Division posée classique (diviseur inférieur à 10)',
     questions: 5,
     essais: 2,
     large: true,
@@ -25,7 +25,7 @@
       let b, q, r, a;
       do {
         b = n(TIRAGES[numero - 1][0], TIRAGES[numero - 1][1]);
-        q = [n(4, 9), 10 * n(1, 9) + n(1, 9), 100 * n(1, 4) + 10 * n(1, 9) + n(1, 9), 100 * n(1, 9) + 10 * n(1, 9) + n(1, 9), 100 * n(1, 4) + 10 * n(1, 9) + n(1, 9)][numero - 1];
+        q = [n(4, 9), 10 * n(1, 9) + n(1, 9), 100 * n(1, 4) + 10 * n(1, 9) + n(1, 9), 100 * n(1, 9) + 10 * n(1, 9) + n(1, 9), alea.un([100 * n(1, 4) + n(1, 9), 100 * n(1, 4) + 10 * n(1, 9)])][numero - 1]; // question 5 : un zéro au quotient, jamais en premier
         r = n(0, b - 1);
         a = b * q + r;
       } while (a < TIRAGES[numero - 1][2] || a > TIRAGES[numero - 1][3]);
@@ -39,7 +39,19 @@
     saisie: function (q) { return q.op.saisie; },
     figure: function (q, zone, champ) { zone.append(q.op.dessin(champ)); },
     exemples: function (q) { return MEP.posees.exemples(q); },
-    explication: function (q) { return MEP.posees.expliquerDivision(q); },
+    // Étapes où le quotient reçoit un zéro (après son premier chiffre).
+    zeros: function (q) {
+      const a = String(q.a), b = Number(q.b), l = [];
+      let r = 0, commence = false;
+      for (let i = 0; i < a.length; i++) {
+        r = 10 * r + Number(a[i]);
+        if (r >= b) commence = true;
+        else if (commence) l.push('On abaisse le ' + a[i] + '. En ' + r + ', combien de fois ' + b + ' ? 0 fois : on écrit 0 au quotient, et le reste est ' + r + '. ');
+        r %= b;
+      }
+      return l.join('');
+    },
+    explication: function (q) { return exo.zeros(q) + MEP.posees.expliquerDivision(q); },
     consigne: function () { return [MEP.posees.p('Effectue cette division. Fais les soustractions et les retenues de tête : écris seulement le quotient et les restes.'), MEP.posees.p('Tu peux laisser vides les cases des zéros inutiles, à gauche des nombres.')]; },
     aide: function (zone) {
       const P = MEP.posees;

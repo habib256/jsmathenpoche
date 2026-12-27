@@ -153,8 +153,14 @@
           MEP.svg('path', { 'class': 'axe', d: 'M' + chemin([f[1], f[2]]) }, parent);
           if (f[3]) { const p = place(f[1][0], f[1][1]); MEP.texteSvg(parent, p[0] + 18, p[1] + 12, f[3], 'lettre'); }
         }
-        if (f[0] === 'point') { const p = place(f[1][0], f[1][1]); MEP.croix(p[0], p[1], parent); if (f[2]) MEP.texteSvg(parent, p[0] + 14, p[1] - 14, f[2], 'lettre'); }
-        if (f[0] === 'texte') { const p = place(f[1][0], f[1][1]); MEP.texteSvg(parent, p[0], p[1], f[2], 'lettre'); }
+        if (f[0] === 'point') { const p = place(f[1][0], f[1][1]); MEP.croix(p[0], p[1], parent); if (f[2]) MEP.texteSvg(parent, p[0] + 14, p[1] - 14, f[2], 'lettre').setAttribute('data-ancre', p.join(' ')); }
+        if (f[0] === 'texte') {
+          const p = place(f[1][0], f[1][1]), t = MEP.texteSvg(parent, p[0], p[1], f[2], 'lettre');
+          // Un texte écrit tout près d'un point est son nom : il pourra s'écarter de la correction (MEP.placerNoms).
+          const pres = liste.filter(function (g) { return g[0] === 'point' && !g[2]; }).map(function (g) { return place(g[1][0], g[1][1]); })
+            .sort(function (a, b) { return Math.hypot(a[0] - p[0], a[1] - p[1]) - Math.hypot(b[0] - p[0], b[1] - p[1]); })[0];
+          if (pres && !/^\(/.test(f[2]) && Math.hypot(pres[0] - p[0], pres[1] - p[1]) < 45) t.setAttribute('data-ancre', pres.join(' '));
+        }
       });
     };
   };
@@ -193,7 +199,7 @@
         const q = g.place(p[0], p[1]);
         MEP.svg('circle', { 'class': 'halo', cx: q[0], cy: q[1], r: 11 }, parent);
         MEP.svg('path', { 'class': 'marque', d: 'M' + (q[0] - 7) + ' ' + (q[1] - 7) + 'l14 14m0 -14l-14 14' }, parent);
-        if (c.genre === 'point') MEP.texteSvg(parent, q[0] + 18, q[1] - 16, lettre, 'lettre');
+        if (c.genre === 'point') MEP.texteSvg(parent, q[0] + 18, q[1] - 16, lettre, 'lettre').setAttribute('data-ancre', q.join(' '));
       });
       if (c.genre === 'cases') MEP.lirePoints(texte).forEach(function (p) {
         const a = g.place(p[0], p[1]), b = g.place(p[0] + 1, p[1] + 1), x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]);
@@ -434,6 +440,7 @@
           dessiner(groupe, n, bonne);
           groupe.setAttribute('data-valeur', bonne);
         });
+        MEP.placerNoms(s.svg, { exclure: '.carreaux,.apercu', dessus: MEP.svg('g', { 'class': 'noms' }, s.svg) });
         aide.textContent = 'En trait plein : la correction. En pointillés : ce que tu avais fait de différent.';
       },
       bloquer: s.bloquer

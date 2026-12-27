@@ -1,5 +1,5 @@
 /*
- * 6N2s4ex3.js — « Division assistée (diviseur<10) »
+ * 6N2s4ex3.js — « Division assistée (diviseur inférieur à 10) »
  * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
  * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
  * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
@@ -15,7 +15,7 @@
 
   const exo = {
     id: '6N2s4ex3',
-    titre: 'Division assistée (diviseur<10)',
+    titre: 'Division assistée (diviseur inférieur à 10)',
     questions: 5,
     essais: 2,
     large: true,

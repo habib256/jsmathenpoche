@@ -66,7 +66,7 @@
       tirer: tirerSuite(8),
       texte: function (q) { return [q.a + ' kg de pommes de terre coûtent ' + E(d(q.a * q.c, 1)) + '.', 'Combien coûtent ' + q.n + ' kg de ces pommes de terre ?', 'Réponse : {reponse} €']; },
       reponses: function (q) { return { reponse: [d(q.n * q.c, 1), 'Ta réponse', 'prix'] }; },
-      dire: function (q) { const u = d(q.c, 1); return '1 kg coûte ' + T(d(q.a * q.c, 1)) + ' ÷ ' + q.a + ' = ' + T(u) + ', donc ' + E(u) + '. ' + q.n + ' kg coûtent ' + q.n + ' × ' + T(u) + ' = ' + T(u.fois(q.n)) + ', donc ' + E(u.fois(q.n)) + '.'; }
+      dire: function (q) { const u = d(q.c, 1), prix = MEP.problemes.prix; return '1 kg coûte ' + prix(d(q.a * q.c, 1)) + ' ÷ ' + q.a + ' = ' + prix(u) + ', donc ' + E(u) + '. ' + q.n + ' kg coûtent ' + q.n + ' × ' + prix(u) + ' = ' + prix(u.fois(q.n)) + ', donc ' + E(u.fois(q.n)) + '.'; }
     },
     {
       tirer: tirerSuite(3),
@@ -78,7 +78,7 @@
       tirer: tirerSuite(8),
       texte: function (q) { return ['1,1 kg de tomates coûte ' + E(d(25 * q.c, 2)) + ' et 4,4 kg des mêmes tomates coûtent ' + q.c + ' €.', 'Combien coûtent 6,6 kg de ces tomates ?', 'Réponse : {reponse} €']; },
       reponses: function (q) { return { reponse: [d(15 * q.c, 1), 'Ta réponse', 'prix'] }; },
-      dire: function (q) { const a = d(25 * q.c, 2), r = d(15 * q.c, 1); return ['Solution 1 : 6,6 = 6 × 1,1. Le prix est 6 fois plus grand : 6 × ' + T(a) + ' = ' + T(r) + ', donc ' + E(r) + '.', 'Solution 2 : 6,6 = 4,4 + 2,2. 2,2 kg coûtent 2 fois moins que 4,4 kg : ' + q.c + ' ÷ 2 = ' + T(d(5 * q.c, 1)) + '. ' + q.c + ' + ' + T(d(5 * q.c, 1)) + ' = ' + T(r) + ', donc ' + E(r) + '.']; }
+      dire: function (q) { const a = d(25 * q.c, 2), r = d(15 * q.c, 1), prix = MEP.problemes.prix; return ['Solution 1 : 6,6 = 6 × 1,1. Le prix est 6 fois plus grand : 6 × ' + prix(a) + ' = ' + prix(r) + ', donc ' + E(r) + '.', 'Solution 2 : 6,6 = 4,4 + 2,2. 2,2 kg coûtent 2 fois moins que 4,4 kg : ' + q.c + ' ÷ 2 = ' + prix(d(5 * q.c, 1)) + '. ' + q.c + ' + ' + prix(d(5 * q.c, 1)) + ' = ' + prix(r) + ', donc ' + E(r) + '.']; }
     }
   ];
 
@@ -102,7 +102,7 @@
     aide: function (zone) {
       const p = MEP.problemes.p, liste = MEP.problemes.liste;
       zone.append(p('Dans chaque situation, les deux grandeurs sont proportionnelles : si l’une est 3 fois plus grande, l’autre aussi.'), p('Exemple : 6 stylos identiques coûtent 9 €. Combien coûtent 18 stylos ? Et 2 stylos ? Et 5 stylos ?'),
-        liste(['18 = 3 × 6 : on multiplie aussi le prix par 3. 3 × 9 = 27, donc 27 €.', '2 = 6 ÷ 3 : on divise aussi le prix par 3. 9 ÷ 3 = 3, donc 3 €.', '5 stylos : on cherche d’abord le prix d’un seul. 9 ÷ 6 = 1,5, donc 1,50 €. Puis 5 × 1,5 = 7,5, donc 7,50 €.']));
+        liste(['18 = 3 × 6 : on multiplie aussi le prix par 3. 3 × 9 = 27, donc 27 €.', '2 = 6 ÷ 3 : on divise aussi le prix par 3. 9 ÷ 3 = 3, donc 3 €.', '5 stylos : on cherche d’abord le prix d’un seul. 9 ÷ 6 = 1,50, donc 1,50 €. Puis 5 × 1,50 = 7,50, donc 7,50 €.']));
     }
   };
 

@@ -15,7 +15,7 @@
       ['tout', 'ses diagonales ont le même milieu, sont perpendiculaires et ont la même longueur'],
       ['losange', 'ses diagonales ont le même milieu et sont perpendiculaires'],
       ['rectangle', 'ses diagonales ont le même milieu et ont la même longueur'],
-      ['cerfvolant', 'une de ses diagonales est perpendiculaire à l’autre en son milieu']
+      ['cerfvolant', 'la droite qui porte une diagonale coupe l’autre diagonale en son milieu, à angle droit']
     ];
     const SUITE = ['cerfvolant', 'rectangle', 'losange', 'carre', 'cerfvolant'];
     const NOMS = { cerfvolant: 'un cerf-volant', rectangle: 'un rectangle', losange: 'un losange', carre: 'un carré' };

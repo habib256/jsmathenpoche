@@ -84,7 +84,7 @@
       const p = MEP.problemes.p, liste = MEP.problemes.liste;
       zone.append(p('Avec un tableau : cherche si l’on passe toujours de la première ligne à la seconde en multipliant par le même nombre.'),
         MEP.tableauDonnees([['Masse (kg)', '2', '5', '8'], ['Prix (€)', '5', '12,50', '18']], { entetes: 'colonne' }),
-        liste(['5 ÷ 2 = 2,5', '12,5 ÷ 5 = 2,5', '18 ÷ 8 = 2,25 : ce n’est pas le même nombre. Ce tableau n’est pas un tableau de proportionnalité.']),
+        liste(['5 ÷ 2 = 2,5', '12,50 ÷ 5 = 2,5', '18 ÷ 8 = 2,25 : ce n’est pas le même nombre. Ce tableau n’est pas un tableau de proportionnalité.']),
         p('Avec un graphique : deux grandeurs sont proportionnelles quand les points sont alignés avec l’origine du repère, là où les deux axes marquent 0.'),
         p('Il faut vérifier toutes les colonnes du tableau, et pas seulement deux.'));
     }

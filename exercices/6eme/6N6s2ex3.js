@@ -1,5 +1,5 @@
 /*
- * 6N6s2ex3.js — « Construire un diagramme (semi-)circulaire »
+ * 6N6s2ex3.js — « Compléter un diagramme (semi-)circulaire »
  * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
  * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
  * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
@@ -19,7 +19,7 @@
 
   const exo = {
     id: '6N6s2ex3',
-    titre: 'Construire un diagramme (semi-)circulaire',
+    titre: 'Compléter un diagramme (semi-)circulaire',
     questions: 5,
     essais: 2,
     modules: ['nombres', 'champs', 'graphiques', 'exercices/communs/6N4fractions', 'exercices/communs/6N6donnees'],
