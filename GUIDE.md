@@ -2,9 +2,29 @@
 
 Ce guide suffit pour écrire un chapitre **sans modifier le moteur**. S'il manque quelque chose, ne bricole pas : note-le dans ton journal (« Besoin non couvert ») et passe à l'exercice suivant.
 
-Tu écris : `exercices/6eme/<id>.js`, au besoin `exercices/communs/<nom>.js` (données partagées par ton chapitre), `tests/gestes/<id>.mjs` et `tests/constructions/<id>.js` (figures à manipuler, constructions), et `ecarts/<chapitre>.md`. Rien d'autre : ni moteur, ni `style.css`, ni `catalogue.js` (fabriqué par le coordinateur), ni `originaux/`.
+Tu écris : `exercices/<niveau>/<id>.js`, au besoin `exercices/communs/<chapitre><nom>.js` (données partagées par ton chapitre), `tests/gestes/<id>.mjs` et `tests/constructions/<id>.js` (figures à manipuler, constructions), et `ecarts/<chapitre>.md`. Rien d'autre : ni moteur, ni `style.css`, ni `catalogue*.js` (fabriqués par le coordinateur), ni inventaires, ni `originaux/`.
+
+**Tous tes fichiers commencent par ton code de chapitre** (`4N3s1ex2.js`, `4N3puissances.js`, `4N3.md`) : jusqu'à 30 agents travaillent en même temps dans le même dossier. Tu peux charger un fichier commun d'un autre chapitre ou d'un autre niveau (`modules: ['exercices/communs/6N1decimaux']`), jamais le modifier. Si tu dois le changer, copie-le sous ton code.
+
+### Niveaux
+
+Le premier caractère de l'identifiant donne le niveau et le dossier :
+
+| Identifiant | Dossier | Inventaire (dossier parent de `js/`) |
+|---|---|---|
+| `6…` | `exercices/6eme/` | `inventaire-6eme.json` |
+| `5…` | `exercices/5eme/` | `inventaire-5eme.json` |
+| `4…` | `exercices/4eme/` | `inventaire-4eme.json` |
+| `3…` | `exercices/3eme/` | `inventaire-3eme.json` |
+| `2…` | `exercices/2nde/` | `inventaire-2nde.json` |
+
+Dans le code, une seule fonction fait cette correspondance : `MEP.fichierDe(id)` (et `MEP.niveauDe(id)`). Adresses : `exercice.html?id=4N3s1ex2` ; accueil d'un niveau, `index.html?niveau=4eme`.
+
+L'inventaire donne la liste exacte de tes exercices : titre, nombre de questions, modes de réponse probables, `dossier` du SWF, `copie_de`. **L'identifiant vient du nom du SWF, pas de son dossier** : en 2nde, `geometrie/chap3/serie7/exo1` contient `G4s2ex1.swf`, donc `2G4s2ex1`. Un titre vide : l'exercice n'était pas dans le menu d'origine, donne-lui un titre. Ce qui n'a pas de SWF ou est rangé deux fois est dans `inventaire-anomalies.json`.
 
 ## 1. Relever l'original
+
+Même commande pour tous les niveaux. Pour les niveaux 5e à 2nde, il n'y a que le SWF (ni `.fla`, ni `code-extrait/`).
 
     python3 -I outils/lire_swf.py 6N1s1ex1            # programme publié
     python3 -I outils/lire_swf.py 6N1s1ex1 textes     # textes affichés
@@ -43,6 +63,26 @@ Pièges fréquents : `Math.round(Math.random()*n)` va de 0 à n compris ; un chi
 ```
 
 Au **premier niveau** du fichier, seul `moteur.js` est chargé : appelle `MEP.nb`, `MEP.polaire`, `MEP.numeration`, `MEP.geo`… **dans** les fonctions (`tirer`, `verifier`…). Vaut aussi pour `MEP.TOUCHES`.
+
+### Reprendre un exercice d'un autre niveau (`copie_de`)
+
+Quand l'inventaire donne `copie_de`, le SWF est identique, octet pour octet, à celui d'un autre niveau : ne réécris rien. Le fichier entier, après l'en-tête GPL (modèle : `exercices/3eme/3G0s1ex1.js`) :
+
+```js
+(function (racine) {
+  'use strict';
+  const exo = racine.MEP.reprendre({ id: '3G0s1ex1', copie_de: '6G0s1ex1' });
+  if (typeof module !== 'undefined') module.exports = exo;
+})(typeof window !== 'undefined' ? window : global);
+```
+
+- L'exercice garde son propre identifiant (adresse, score, retour à son niveau) et tout le code de l'original. Garde l'écriture `copie_de: '…'` avec des apostrophes : les outils la lisent.
+- Tu peux ajouter `titre: '…'`, seul sur sa ligne. Les autres champs ne se remplacent pas ainsi : l'original, qui se lit lui-même (`exo.solution`…), ne verrait pas le changement.
+- Tests : `node tests/logique.js 3G0s1ex1` et `navigateur.mjs` marchent sans rien ajouter. Les cas et les gestes sont ceux de l'original (`tests/constructions/`, `tests/gestes/`), qui voient l'exercice sous son premier identifiant. N'en écris pas d'autres.
+- L'original doit exister avant la copie. S'il manque encore, note-le dans ton journal et passe à la suite.
+- `meme_code` dans `inventaire-anomalies.json` : même programme ActionScript qu'un autre exercice, dans un SWF différent (surtout `5G0`, `4G0`, `3G0`, `4G7` = `4G5`, `3N6s2` = `4N6s3`). Compare `textes` et `dessins` des deux (`outils/lire_swf.py`) : s'ils sont pareils, reprends l'original de la même façon, même s'il est du même niveau.
+- SWF seulement ressemblant (mêmes questions, réglages différents) : ce n'est pas une copie. Écris l'exercice, et partage au besoin un fichier de `exercices/communs/`.
+- Dans le journal : « Reprend 6G0s1ex1 (programme d'origine identique). »
 
 ### Champs de l'objet
 
@@ -157,18 +197,20 @@ Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, 
 2. **Erreurs d'origine** : corrige-les et note-les. En cas de doute mathématique, garde l'original et note-le.
 3. **Aide** : une méthode et un exemple **différent** de la question, jamais la réponse. Dessin utile, pas décoratif.
 4. **Messages distincts** : un code par erreur reconnue par l'original (unité oubliée, zéro manquant, inversion…). Une réponse incomplète ou mal écrite est une remarque.
-5. **Vocabulaire de 6e**, phrases courtes, tutoiement, français accentué (majuscules comprises), apostrophe ’, guillemets « ». Aucun mot blessant. Virgule décimale. Chapeau sur les noms d'angles. Le moteur met les espaces insécables avant ! ? : ;
+5. **Vocabulaire du niveau de l'élève** (6e, 5e, 4e, 3e ou 2nde : le premier caractère de l'identifiant), notations de l'original à ce niveau, phrases courtes, tutoiement, français accentué (majuscules comprises), apostrophe ’, guillemets « ». Aucun mot blessant. Virgule décimale. Chapeau sur les noms d'angles. Le moteur met les espaces insécables avant ! ? : ;
 6. **Chrome 70** : pas de `?.`, `??`, champs de classe, `replaceChildren`, `matchAll`, `gap` en flex, `inset`, `aspect-ratio`, `clamp()`. Permis : `const`, fonctions fléchées, `grid-gap`, `Object.assign`.
 7. **Tablette** : tout se fait au doigt, cibles d'au moins 44 px, rien par la seule couleur, pas d'émoji.
 8. Aucune ressource d'Internet, rien d'envoyé, rien d'enregistré.
 
 ## 5. Tester
 
-    node tests/logique.js 6N1s1ex9       # ou 6N1s1, 6N1, ou rien pour tout
+    node tests/logique.js 6N1s1ex9       # ou 6N1s1, 6N1, 6eme, ou rien pour tout
     node tests/navigateur.mjs 6N1s1ex9   # --toutes : une capture par question ; --formats=800x1280
 
 - `logique.js` : 1000 tirages au moins ; solution acceptée, réponse vide sans perte d'essai, champs faussés un à un et `exemples` refusés avec le bon code, textes sans `undefined` ni point décimal. « attention, message jamais sorti » : ajoute le cas à `exemples`.
-- `navigateur.mjs` : partie complète à 1280x800 et 800x1280, au toucher : remarque, erreur, aide, correction, clavier, bilan, débordement, taille des cibles, requêtes. Il prend un port libre : plusieurs agents peuvent tester ensemble.
+- `navigateur.mjs` : partie complète à 1280x800 et 800x1280, au toucher : remarque, erreur, aide, correction, clavier, bilan, débordement, taille des cibles, requêtes. Il prend un port libre : plusieurs agents peuvent tester ensemble. Ne teste que tes exercices, jamais tout un niveau.
+- **File d'attente** : 5 Chrome au plus tournent en même temps sur la machine (`MEP_CHROMES=2` pour en permettre moins). « J'attends mon tour » n'est pas une panne : n'arrête pas le test et n'en lance pas un second. L'attente ne compte dans aucun délai du test, mais elle compte dans celui de ta commande : prévois 10 minutes, ou lance-la en arrière-plan. Groupe plusieurs exercices dans une commande (`node tests/navigateur.mjs 4N3s1ex1 4N3s1ex2`). N'ouvre jamais Chrome autrement que par `tests/chrome.mjs`. Un test tué libère sa place tout seul.
+- **Captures** : chaque test remplace celles de l'exercice et du format testés (environ 1 Mo par exercice). Garde `--toutes` pour les cas où une question doit être regardée, puis relance sans cette option.
 - Un exercice où l'on manipule la figure sans les instruments demande `tests/gestes/<id>.mjs` avec `repondre(o, exo, q, reponse, outils)` (modèle : `6G4s2ex5.mjs`).
 - **Réponse au doigt** (droite, quadrillage, barres, secteurs, dominos, pièces, alignement, virgule) : les gestes sont fournis (`tests/manipuler.mjs`), mais les deux tests **échouent** sans `tests/constructions/<id ou série>.js` et sa fonction `cas`, qui donne au moins deux réponses fausses par question, avec leur code :
 

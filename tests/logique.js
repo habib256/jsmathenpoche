@@ -6,10 +6,10 @@
  * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
  * https://www.gnu.org/licenses/
  */
-// node tests/logique.js [6N1s1ex1 | 6N1s1 | 6N1] [--tirages=1000]
+// node tests/logique.js [6N1s1ex1 | 6N1s1 | 6N1 | 6eme] [--tirages=1000]
 'use strict';
 const assert = require('assert');
-const { MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier, fausse, estConstruction, construction, correction, avec, seManipule, casManipules } = require('./commun.js');
+const { MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier, fausse, estConstruction, construction, correction, avec, seManipule, casManipules, pourTests } = require('./commun.js');
 const TIRAGES = Number((process.argv.find(a => /^--tirages=\d+$/.test(a)) || '=1000').split('=')[1]);
 const MOTS_BLESSANTS = /catastrophe|\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
 
@@ -18,8 +18,9 @@ function controler(id) {
   assert.strictEqual(exo.id, id, 'id');
   assert(exo.titre && /^[A-ZÀ-Ý0-9«…]/.test(exo.titre), 'titre');
   assert.strictEqual(typeof exo.aide, 'function', 'aide');
+  if (exo.temps) return require('./paquets/deroulement.logique.js').controler(exo, TIRAGES); // question en plusieurs temps
   const batir = estConstruction(exo) ? construction(exo) : null; // échoue si les cas de test manquent
-  const outils = { exo, MEP, geo: MEP.geo, avec }, codesFaux = new Set();
+  const outils = { exo: pourTests(exo), MEP, geo: MEP.geo, avec }, codesFaux = new Set();
   const jeux = exo.parametres ? (require('../parametres.js'), exo.parametres.niveaux.map(n => MEP.valeursNiveau(exo, n.nom))
     .concat(exo.parametres.reglages ? [r => r.min, r => r.max].map(f => MEP.parametresAdresse(exo, '?niveau=perso' + exo.parametres.reglages.map(r => '&' + r.nom + '=' + f(r)).join(''))) : [])) : [null];
   let faites = 0, fausses = 0;

@@ -94,7 +94,9 @@ text { text-anchor: middle; fill: #1c2733; font-family: Roboto, "Helvetica Neue"
 .liste details > div { padding: 0 14px 10px; }
 .liste .compte { font-weight: normal; }
 .liste li a { display: block; margin: 6px 0; padding: 11px 14px; border: 2px solid #1f4e79; border-radius: 8px; color: #1f4e79; font-weight: bold; }
-.liste li.attente { padding: 5px 14px; color: #4b5a68; }
+.niveaux { display: flex; flex-wrap: wrap; margin: 0 -4px; }
+.niveaux a { min-width: 64px; margin: 4px; padding: 10px 14px; border: 2px solid #1f4e79; border-radius: 8px; background: #fff; color: #1f4e79; font-weight: bold; text-align: center; }
+.niveaux a[aria-current] { background: #1f4e79; color: #fff; text-decoration: none; }
 /* Champs et pavé */
 .enveloppe { display: inline-block; vertical-align: middle; }
 .champ.actif { border-color: #d98200; box-shadow: 0 0 0 2px #d98200; }

@@ -1,0 +1,92 @@
+/* demonstration.css — démonstration en blocs, livre, organigramme, quotients égaux, calcul ligne par ligne. GNU GPL v3 ou ultérieure. */
+/* Blocs */
+.redaction { margin: 6px 0; font-size: 20px; }
+.bloc-redaction { display: flex; border: 2px solid #1f4e79; border-radius: 8px; background: #fff; overflow: hidden; }
+.titre-bloc { flex: 0 0 140px; display: flex; align-items: center; padding: 8px 10px; background: #dce9f5; font-weight: bold; }
+.contenu-bloc { flex: 1; min-width: 0; padding: 6px 10px; line-height: 2.7; }
+.ligne-bloc + .ligne-bloc { border-top: 1px solid #b9c6d3; }
+.redaction.etroite .bloc-redaction { display: block; }
+.redaction.etroite .titre-bloc { padding: 4px 10px; }
+.fleche-bloc { position: relative; height: 22px; }
+.fleche-bloc::before { content: ""; position: absolute; top: 0; left: 70px; height: 12px; border-left: 3px solid #1f4e79; }
+.fleche-bloc::after { content: ""; position: absolute; top: 10px; left: 63px; border: 8.5px solid transparent; border-top: 11px solid #1f4e79; border-bottom: 0; }
+.etape-redaction { margin: 14px 0 6px !important; font-weight: bold; }
+.redaction .champ, .organigramme .champ, .modele .champ, .contenu-modele .champ { min-width: 72px; font-size: 21px; line-height: 1.35; }
+.redaction .champ.chiffre, .modele .champ.chiffre, .contenu-modele .champ.chiffre { width: 50px; min-width: 50px; }
+/* Longues étiquettes : le texte va à la ligne */
+.redaction .cible, .organigramme .cible { display: block; width: 100%; margin: 4px 0; }
+.redaction .cible.petite, .organigramme .cible.petite { display: inline-block; width: auto; }
+.redaction .etiquette, .organigramme .etiquette, .reserve .etiquette { max-width: 100%; height: auto; padding: 8px 12px; line-height: 1.3; white-space: normal; text-align: left; }
+.redaction .ancienne, .organigramme .ancienne { line-height: 1.3; }
+/* Livre et dictionnaire */
+.touche.champ-ouvrage { height: auto; display: inline-block; width: 100%; min-height: 50px; margin: 4px 0; padding: 8px 12px; border: 2px solid #1f4e79; border-radius: 6px; background: #fff; color: #1c2733; font-family: inherit; font-size: 20px; font-weight: bold; line-height: 1.35; text-align: left; white-space: normal; cursor: pointer; }
+.touche.champ-ouvrage.vide-ouvrage { border-style: dashed; font-weight: normal; }
+.touche.champ-ouvrage.actif { border-color: #d98200; box-shadow: 0 0 0 2px #d98200; }
+.champ-ouvrage:disabled { opacity: 1; cursor: default; }
+.touche.champ-ouvrage.bon { border: 3px solid #1d6b32; }
+.touche.champ-ouvrage.corrige { border: 4px double #1d6b32; }
+.champ-ouvrage .ancienne { display: block; margin: 4px 0 0; font-weight: normal; }
+.ouvrage { padding: 8px; border: 2px solid #5d7389; border-radius: 8px; background: #fff; }
+.titre-ouvrage { margin: 0 0 6px !important; font-weight: bold; }
+.titre-ouvrage:empty { display: none; }
+.onglets-ouvrage { display: flex; flex-wrap: wrap; }
+.onglet-ouvrage { min-height: 46px; margin: 0 6px 6px 0; padding: 4px 12px; font-size: 17px; }
+.entree-ouvrage { display: block; width: 100%; min-height: 48px; margin: 6px 0 0 !important; padding: 8px 12px; border: 1px solid #5d7389; border-radius: 6px; background: #f4f7fa; color: #1c2733; font: inherit; line-height: 1.35; text-align: left; white-space: normal; }
+.touche.entree-ouvrage { height: auto; font-weight: normal; cursor: pointer; }
+button.entree-ouvrage:active { background: #cfdce8; }
+.ouvrage-replie { margin: 8px 0; }
+.ouvrage-replie > summary { display: list-item; min-height: 46px; padding: 10px; font-weight: bold; cursor: pointer; }
+/* Organigramme */
+.organigramme { max-width: 100%; margin: 6px 0; font-size: 19px; }
+.grille-organigramme { position: relative; display: grid; grid-gap: 38px 14px; align-items: stretch; }
+.boite-organigramme { position: relative; min-width: 0; padding: 6px 8px; border: 2px solid #1f4e79; border-radius: 8px; background: #fff; text-align: center; overflow-wrap: break-word; }
+.boite-organigramme.propriete { border-style: dashed; }
+.boite-organigramme.conclusion { border-width: 4px; }
+.titre-boite { font-size: 16px; font-weight: bold; color: #1f4e79; }
+.organigramme .cible { min-width: 0; }
+.organigramme .etiquette { min-width: 0; margin: 3px 0; padding: 8px; }
+.liens-organigramme { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.liens-organigramme path { fill: #1f4e79; stroke: #1f4e79; stroke-width: 2.5; }
+/* Quotients égaux */
+.rapports { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; line-height: 1.3; }
+.rapports .fraction { margin: 4px 0; }
+.rapports .champ { min-width: 74px; line-height: 1.35; }
+.rapports .egal { margin: 0 10px; font-weight: bold; }
+.rapports .impose { display: inline-block; min-width: 60px; min-height: 40px; padding-top: 6px; font-size: 22px; font-weight: bold; }
+/* Rédactions toutes prêtes */
+.ligne-modele { display: flex; align-items: center; padding: 6px 0; border-bottom: 1px solid #b9c6d3; }
+.titre-modele { flex: 0 0 150px; padding-right: 10px; font-size: 18px; font-weight: bold; color: #1f4e79; }
+.contenu-modele { flex: 1; min-width: 0; line-height: 2.5; }
+.contenu-modele .fraction { line-height: 1.3; }
+.sous-ligne { padding: 2px 0; }
+.champ.calcul-libre { min-width: 190px !important; }
+/* Calcul ligne par ligne */
+.lignes-calcul { margin: 6px 0; }
+.rangee-ligne { display: flex; flex-wrap: wrap; align-items: center; min-height: 48px; margin: 4px 0; }
+.rangee-ligne .membre { flex: 0 0 48px; padding-right: 8px; text-align: right; font-weight: bold; }
+.rangee-ligne .depart { font-size: 24px; font-weight: bold; }
+.rangee-ligne .indication { flex: 0 0 100%; padding-left: 48px; font-size: 17px; color: #3d4c5a; }
+.rangee-ligne .champ { min-width: 240px; text-align: left; }
+.etat-ligne { min-width: 28px; margin-left: 8px; font-size: 24px; font-weight: bold; }
+.lignes-calcul.corrige { border: 0; }
+.commandes-lignes { display: flex; flex-wrap: wrap; padding-left: 48px; }
+.commandes-lignes .touche { min-height: 46px; margin: 4px 8px 4px 0; padding: 0 14px; font-size: 17px; }
+.commandes-lignes .touche:disabled { opacity: .45; }
+.redaction-attendue { margin-top: 8px; padding: 4px 8px; border: 4px double #1d6b32; border-radius: 8px; background: #fff; }
+.redaction-attendue p { margin: 2px 0; }
+/* Priorités */
+.priorites { display: inline-block; max-width: 100%; margin-right: 12px; vertical-align: middle; padding: 4px 6px; border: 2px solid transparent; border-radius: 8px; }
+.ligne-priorites { display: flex; flex-wrap: wrap; align-items: center; min-height: 54px; font-size: 26px; font-weight: bold; }
+.ligne-priorites > span { padding: 0 2px; }
+.signe-calcul { margin: 2px 5px; }
+.touche.signe-calcul { width: 48px; min-width: 48px; height: 48px; font-size: 26px; }
+.touche.signe-calcul.choisi { background: #1f4e79; color: #fff; }
+.touche.signe-calcul:disabled { opacity: .5; }
+.touche.signe-calcul.choisi:disabled { opacity: 1; }
+span.signe-calcul.faite { padding: 0 8px; border: 2px solid #1f4e79; border-radius: 50%; }
+.priorites.bon, .priorites.corrige { background: #fff; border-color: #1d6b32; }
+.priorites.corrige { border-width: 4px; border-style: double; }
+@media (max-width: 599px) {
+  .bloc-redaction, .ligne-modele { display: block; }
+  .titre-bloc { padding: 4px 10px; }
+}

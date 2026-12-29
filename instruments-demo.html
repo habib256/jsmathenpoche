@@ -32,7 +32,7 @@
   const exo = /[?&]exo=(6G0s1ex[1-6])\b/.exec(location.search);
   if (exo) {
     while (document.body.firstChild) document.body.removeChild(document.body.firstChild);
-    MEP.charger('exercices/6eme/' + exo[1] + '.js');
+    MEP.charger(MEP.fichierDe(exo[1]));
     return;
   }
   const P = function (nom, p, lettre) { return { type: 'point', nom: nom, p: p, lettre: lettre }; };

@@ -1,0 +1,82 @@
+/*
+ * repere.css — style du repère du plan
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.rep-svg > g { pointer-events: none; }
+.rep-grille { fill: none; stroke: #b4c0cc; stroke-width: 1; }
+.rep-fine { stroke: #dde4ea; }
+.rep-axe { fill: none; stroke: #1c2733; stroke-width: 2; stroke-linejoin: round; }
+.rep-petites { stroke-width: 1; }
+.rep-nombre, .rep-nom-axe { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.rep-nom-axe { font-weight: bold; }
+.rep-nom { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.rep-indice { font-size: 70%; }
+/* Objets : quatre couleurs, avec un trait différent pour chacune */
+.rep-trait { fill: none; stroke: #1c2733; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.rep-croix { fill: none; stroke: #1c2733; stroke-width: 2.6; stroke-linecap: round; }
+.rep-pointilles { fill: none; stroke: #5d7389; stroke-width: 2; stroke-dasharray: 6 5; }
+.rep-chapeau { fill: none; stroke: #1c2733; stroke-width: 1.8; }
+.rep-polygone { fill: #dce9f5; fill-opacity: .5; stroke: #1f4e79; stroke-width: 2.5; stroke-linejoin: round; }
+.rep-region { fill: #9cc3ea; fill-opacity: .4; stroke: none; }
+.rep-hachure { stroke: #1f4e79; stroke-width: 2; stroke-opacity: .6; }
+.rep-trait.rep-s1, .rep-croix.rep-s1, .rep-chapeau.rep-s1 { stroke: #0b4f9e; }
+.rep-nom.rep-s1 { fill: #0b4f9e; }
+.rep-trait.rep-s2, .rep-croix.rep-s2, .rep-chapeau.rep-s2 { stroke: #a34a00; }
+.rep-trait.rep-s2 { stroke-width: 4; }
+.rep-nom.rep-s2 { fill: #8a3f00; }
+.rep-trait.rep-s3, .rep-croix.rep-s3, .rep-chapeau.rep-s3 { stroke: #5b2a86; }
+.rep-trait.rep-s3 { stroke-dasharray: 16 7; }
+.rep-nom.rep-s3 { fill: #5b2a86; }
+.rep-trait.rep-s4, .rep-croix.rep-s4, .rep-chapeau.rep-s4 { stroke: #1c2733; }
+.rep-trait.rep-s4 { stroke-dasharray: 3 7; }
+.rep-trait.rep-sfin { stroke: #5d7389; stroke-width: 1.5; }
+.rep-trait.rep-stirets { stroke: #5d7389; stroke-width: 2; stroke-dasharray: 8 6; }
+.rep-trait.rep-scorrection, .rep-croix.rep-scorrection, .rep-chapeau.rep-scorrection { stroke: #1d6b32; stroke-width: 3.6; }
+.rep-pointilles.rep-scorrection { stroke: #1d6b32; stroke-width: 2.4; }
+.rep-polygone.rep-scorrection, .rep-region.rep-scorrection { fill: #bfe3c9; stroke: #1d6b32; }
+.rep-nom.rep-scorrection, .rep-valeur.rep-scorrection { fill: #1d6b32; font-weight: bold; }
+.rep-trait.rep-srefuse, .rep-croix.rep-srefuse { stroke: #7f0a0d; stroke-width: 2.5; stroke-dasharray: 5 7; }
+.rep-nom.rep-srefuse { fill: #7f0a0d; }
+.rep-trait.rep-seleve, .rep-croix.rep-seleve, .rep-chapeau.rep-seleve { stroke: #0b4f9e; stroke-width: 3.4; }
+.rep-pointilles.rep-seleve { stroke: #0b4f9e; }
+.rep-nom.rep-seleve { fill: #0b4f9e; }
+.rep-trait.rep-snom { stroke: none; }
+.rep-trait.rep-snom, .rep-croix.rep-snom { display: none; }
+.rep-borne { stroke: #1c2733; stroke-width: 2.5; fill: #1c2733; }
+.rep-borne.ouvert { fill: #fff; }
+.rep-cartouche { fill: #fff; stroke: #5d7389; stroke-width: 1.2; }
+.rep-cartouche.rep-scorrection { stroke: #1d6b32; stroke-width: 2; }
+.rep-valeur { font-weight: bold; }
+/* Réponse de l'élève */
+.rep-anneau { fill: #fff; fill-opacity: .35; stroke: #0b4f9e; stroke-width: 1.5; }
+.rep-actif { stroke: #d98200; stroke-width: 3.5; }
+.marque.rep-mince { stroke-width: 2.8; }
+.marque.rep-fleche { stroke-linejoin: round; }
+.rep-choix { fill: #0b4f9e; stroke: none; }
+.reponse-svg.faute .rep-choix { fill: #7f0a0d; }
+.marque.rep-zone { stroke: none; fill-opacity: .45; }
+.reponse-svg.corrige .marque.rep-mince, .reponse-svg.bon .marque.rep-mince { stroke-width: 3.4; }
+.reponse-svg.corrige .rep-anneau, .reponse-svg.bon .rep-anneau { stroke: #1d6b32; }
+.reponse-svg.refuse .rep-anneau { stroke: #7f0a0d; stroke-dasharray: 3 3; }
+.reponse-svg.faute .rep-anneau { stroke: #7f0a0d; stroke-width: 3; stroke-dasharray: 5 4; }
+.reponse-svg.corrige .rep-pointilles, .reponse-svg.bon .rep-pointilles { stroke: #1d6b32; }
+.reponse-svg.refuse .rep-pointilles { stroke: #7f0a0d; }
+.reponse-svg.refuse .marque.rep-zone { fill: #f0c9ca; fill-opacity: .5; }
+.reponse-svg.refuse .halo { stroke: #7f0a0d; }
+.reponse-svg.corrige .halo, .reponse-svg.bon .halo { stroke: #1d6b32; }
+.reponse-svg.corrige .rep-nom, .reponse-svg.bon .rep-nom { fill: #1d6b32; }
+.rep-verre { fill: #fff; }
+.rep-cercle { fill: none; stroke: #1c2733; stroke-width: 3; }
+/* Boutons */
+.repere .mode { margin: 4px 0 2px; white-space: pre-wrap; }
+.rep-reglage { display: inline-flex; align-items: center; margin-right: 14px; }
+.rep-valeur-reglee { min-width: 84px; text-align: center; font-weight: bold; }
+.rep-colonnes { display: flex; margin: 4px 0; overflow-x: auto; }
+.rep-colonnes .touche { flex: 0 1 84px; min-width: 52px; margin-right: 4px; padding: 0; }
+.rep-colonnes span { display: block; padding: 6px 4px; white-space: nowrap; }
+.rep-colonnes .touche span + span, .rep-entetes span + span { border-top: 1px solid #5d7389; }
+.rep-entetes { flex: 0 0 auto; min-width: 52px; margin-right: 6px; font-weight: bold; text-align: center; }

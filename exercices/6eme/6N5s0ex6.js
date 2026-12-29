@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
 
   const PROBLEMES = [
     {
@@ -66,16 +66,16 @@
     remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('« Par jour » veut dire « pour un jour ». « Par personne » veut dire « pour une personne ».'), p('Exemple : dans une école, on distribue 2 fruits par élève et par semaine. Combien de fruits faut-il pour 30 élèves pendant 5 semaines ?'),
         liste(['Pour 1 semaine, 30 élèves mangent 30 × 2 = 60 fruits.', 'Pour 5 semaines, il en faut 5 fois plus : 5 × 60 = 300 fruits.']),
         p('Quand on connaît le total, on divise. Exemple : 300 fruits en 5 semaines, c’est 300 ÷ 5 = 60 fruits par semaine. Pour 30 élèves, c’est 60 ÷ 30 = 2 fruits par élève et par semaine.'));

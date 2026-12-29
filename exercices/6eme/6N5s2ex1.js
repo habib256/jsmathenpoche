@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   const d = function (n, r) { return MEP.decimal(n, r); };
   const ECHELLES = [1, 2, 5, 10, 20, 50, 100];
   // k cm sur le plan ; n : dénominateur de l'échelle ; u : unité de la distance réelle
@@ -51,16 +51,16 @@
     remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       const fr = MEP.fractions.fr;
       zone.append(p('L’échelle s’écrit ici comme une fraction de numérateur 1. Son dénominateur dit combien de fois les distances réelles sont plus grandes que sur le plan.'),
         p('Les deux distances doivent être dans la même unité. Rappel : 1 m = 100 cm et 1 km = 100 000 cm.'), p('Exemple : sur un plan, 2 cm représentent 6 m.'),

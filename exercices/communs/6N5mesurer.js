@@ -11,7 +11,7 @@
   'use strict';
   const MEP = racine.MEP;
 
-  const M = MEP.mesurer = {
+  const M = MEP.mesurer6N5 = {
     DEPART: { x: 90, y: 340, rotation: 0 },
     segment: function (a, b, nom, lettre) { return { type: 'segment', a: a, b: b, nom: nom, lettre: lettre }; },
     // Longueur du segment en millimètres.

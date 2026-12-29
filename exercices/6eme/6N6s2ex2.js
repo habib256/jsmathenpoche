@@ -88,13 +88,13 @@
     },
     explication: function (q) {
       const t = TABLEAUX[q.t], n = function (c) { return exo.valeur(q, c); };
-      return MEP.problemes.blocs(chemin(q.donnees, q.cible).map(function (e, i) {
+      return MEP.problemes6N5.blocs(chemin(q.donnees, q.cible).map(function (e, i) {
         const c = e[0], s = e[1], autre = s[0] === c ? s[1] : s[0], l = t.lignes[c[0] - 1], k = t.colonnes[c[1] - 1];
         return (i ? 'Ensuite, ' : 'On calcule ') + (c === '33' ? 'le total général' : 'la case « ' + l + ', ' + (k === 'Total' ? 'total' : k) + ' »') + ' : ' + (c === s[2] ? n(s[0]) + ' + ' + n(s[1]) : n(s[2]) + ' − ' + n(autre)) + ' = ' + n(c) + '.';
       }));
     },
     consigne: function (q) {
-      const p = MEP.problemes.p;
+      const p = MEP.problemes6N5.p;
       return [p('Calcule le nombre ' + TABLEAUX[q.t].quoi[q.cible] + ', puis écris-le dans la bonne case du tableau.'), p('Les autres cases vides peuvent servir pour tes calculs : elles ne sont pas corrigées.')];
     },
     saisie: function (q) {
@@ -110,9 +110,9 @@
       return null;
     },
     aide: function (zone) {
-      const p = MEP.problemes.p;
+      const p = MEP.problemes6N5.p;
       zone.append(p('Dans chaque ligne et dans chaque colonne, le total est la somme des deux autres nombres.'), MEP.tableauDonnees([['', 'Chats', 'Chiens', 'Total'], ['Petits', '7', '?', '11'], ['Grands', '2', '', ''], ['Total', '', '13', '']]),
-        MEP.problemes.liste(['Petits chiens : on connaît le total de la ligne. 11 − 7 = 4.', 'Total des chats : on ajoute les nombres de la colonne. 7 + 2 = 9.', 'Grands chiens : il faut d’abord trouver le nombre de petits chiens, 4. Ensuite, 13 − 4 = 9.']),
+        MEP.problemes6N5.liste(['Petits chiens : on connaît le total de la ligne. 11 − 7 = 4.', 'Total des chats : on ajoute les nombres de la colonne. 7 + 2 = 9.', 'Grands chiens : il faut d’abord trouver le nombre de petits chiens, 4. Ensuite, 13 − 4 = 9.']),
         p('Repère une ligne ou une colonne où il ne manque qu’un seul nombre : c’est par là qu’on commence.'));
     }
   };

@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   // cas : [pas en abscisse, pas en ordonnée, points à lire (rangs des graduations), objet de la phrase]
   const SITUATIONS = [
     { x: 'Masse (kg)', y: 'Prix (€)', ux: 'kg', uy: '€', intro: function (o) { return 'Le graphique donne le prix ' + o + ' en fonction de la masse.'; }, versY: function (v) { return 'Quel est le prix de ' + v + ' kg ?'; }, versX: function (v) { return 'Quelle masse peut-on acheter avec ' + v + ' € ?'; },
@@ -70,16 +70,16 @@
       const s = partie.serie[Math.floor((numero - 1) / 2)], c = SITUATIONS[s.famille].cas[s.cas], versY = numero % 2 === 1, lu = s.lus[versY ? 0 : 1];
       return { rang: 0, famille: s.famille, versY: versY, i: lu[0], j: lu[1], pasX: c[0], pasY: c[1], x: lu[0] * c[0], y: lu[1] * c[1], objet: c[3] };
      },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
-    figure: function (q, zone, champ) { return MEP.problemes.figure(exo, q, zone, champ); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
+    figure: function (q, zone, champ) { return MEP.problemes6N5.figure(exo, q, zone, champ); },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Exemple : ce graphique donne le prix de communications en fonction de leur durée.'));
       const d = MEP.dessinerQuadrillage(zone, { colonnes: 8, lignes: 4, pasY: 34, titre: 'Exemple de lecture : 200 min correspondent à 20 €', repere: { x: graduations(8, 50), y: graduations(4, 10), titreX: 'Durée (min)', titreY: 'Prix (€)' }, fond: MEP.formes([['segment', [0, 0], [8, 4]]]) });
       d.svg.setAttribute('class', 'schema');

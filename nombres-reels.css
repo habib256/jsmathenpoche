@@ -1,0 +1,13 @@
+/*
+ * nombres-reels.css — exposant à boutons
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.exposant-boutons { margin: 12px 0; text-align: center; }
+.exposant-boutons .egalite { font-size: 1.4em; min-height: 2em; }
+.exposant-boutons .commandes { display: flex; flex-wrap: wrap; justify-content: center; }
+.exposant-boutons .commandes .touche { min-height: 48px; margin: 6px; padding: 8px 16px; width: auto; }
+.exposant-boutons .touche:disabled { opacity: .45; border-style: dashed; }

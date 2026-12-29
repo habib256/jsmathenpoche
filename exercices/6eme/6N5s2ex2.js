@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   const d = function (n, r) { return MEP.decimal(n, r); };
   const tirage = function (f, si) { return MEP.fractions.jusqua(f, si); };
   const PETITES = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000], GRANDES = [100000, 200000, 500000, 1000000, 2000000, 5000000];
@@ -62,16 +62,16 @@
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !', e1: 'Une erreur !', e2: 'Deux erreurs !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       const fr = MEP.fractions.fr;
       zone.append(p(['À l’échelle ', fr(1, 300), ', les distances réelles sont 300 fois plus grandes que sur le plan.']), p(['Exemple : sur un plan à l’échelle ', fr(1, 300), ', un mur mesure 4 cm. Quelle est sa longueur réelle en mètres ?']),
         liste(['On multiplie par le dénominateur : 4 × 300 = 1 200. La longueur réelle est 1 200 cm.', 'On change d’unité : 1 200 cm = 12 m.']), p('Rappel : 1 m = 100 cm = 1 000 mm et 1 km = 1 000 m = 100 000 cm.'), p('Regarde l’unité demandée pour la réponse. Le bouton « Tableau de conversion » peut t’aider.'));

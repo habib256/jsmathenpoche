@@ -9,7 +9,12 @@
 // navigateur.mjs s'en sert pour toute question qui utilise une droite graduée, un quadrillage, un diagramme, des dominos… :
 // l'exercice n'a pas de gestes à écrire, seulement ses cas (tests/constructions/<id>.js).
 // Les manières de faire alternent : glisser, toucher, boutons. La valeur obtenue est relue dans la page à chaque fois.
+// Gestes d'un composant ajouté : tests/paquets/<module>.gestes.mjs, chargé à la première question qui s'en sert, avec
+//   export const gestes = { 'repere:points': async (o, r, d, outils) => {…} };   outils : ceux d'ici (lire, place, prise, glisser, cadrer, suivant)
 import assert from 'node:assert';
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+const { MEP } = createRequire(import.meta.url)('./commun.js');
 
 const js = v => JSON.stringify(v), noeud = t => 'document.querySelector(' + js('[data-manipuler="' + t + '"]') + ')';
 let tour = 0;
@@ -174,17 +179,24 @@ export const manipuler = {
   }
 };
 
+const outils = { MEP, lire, place, prise, glisser, cadrer, suivant };
+
 // Répond à la main pour tous les composants à manipuler de la question ; renvoie les noms déjà traités.
 export async function repondreAuDoigt(o, definitions, r) {
   const faits = new Set();
   for (const d of definitions) {
     const type = d.type;
-    if (!manipuler[type]) throw new Error('composant à manipuler sans gestes de test : ajoute « ' + type + ' » à tests/manipuler.mjs');
-    const noms = await o.eval('[' + noeud(type) + ',...' + noeud(type) + '.querySelectorAll("[data-champ]")].map(e=>e.getAttribute("data-champ"))');
+    if (!manipuler[type]) {
+      const f = new URL('./paquets/' + MEP.fichierDuType(type).split('/').pop() + '.gestes.mjs', import.meta.url);
+      if (existsSync(f)) Object.assign(manipuler, (await import(f.href)).gestes);
+    }
+    if (!manipuler[type]) throw new Error('composant à manipuler sans gestes de test : écris « ' + type + ' » dans tests/paquets/' + MEP.fichierDuType(type) + '.gestes.mjs');
+    // Le composant peut être en plusieurs morceaux (champs dans la consigne) : chacun porte data-manipuler.
+    const noms = await o.eval('[...document.querySelectorAll(' + js('[data-manipuler="' + type + '"]') + ')].reduce((l,n)=>l.concat(n,...n.querySelectorAll("[data-champ]")),[]).map(e=>e.getAttribute("data-champ")).filter(n=>n)');
     const part = {};
     Object.keys(r).filter(n => noms.includes(n)).forEach(n => { part[n] = r[n]; faits.add(n); });
     await cadrer(o, type);
-    await manipuler[type](o, part, d);
+    await manipuler[type](o, part, d, outils);
   }
   return faits;
 }

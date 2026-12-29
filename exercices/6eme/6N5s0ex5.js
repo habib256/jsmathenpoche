@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
 
   const PROBLEMES = [
     {
@@ -63,16 +63,16 @@
     remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Certains problèmes demandent deux calculs. Cherche d’abord ce que tu peux trouver avec une partie des informations.'), p('Exemple : 5 paquets contiennent chacun 12 gâteaux. Un gâteau pèse 20 g. Quelle est la masse totale ?'),
         liste(['On peut commencer par la masse d’un paquet : 12 × 20 = 240, donc 240 g. Puis 5 × 240 = 1 200, donc 1 200 g.', 'On peut aussi commencer par le nombre de gâteaux : 5 × 12 = 60. Puis 60 × 20 = 1 200, donc 1 200 g.']),
         p('Si l’on connaît la masse totale et que l’on cherche celle d’un gâteau, on divise : 1 200 ÷ 60 = 20, donc 20 g.'), p('Vérifie les unités : 1 kg = 1 000 g.'));

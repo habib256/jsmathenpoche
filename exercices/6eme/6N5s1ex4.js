@@ -9,9 +9,9 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   const d = function (n, r) { return MEP.decimal(n, r); };
-  const E = function (n) { return MEP.problemes.euros(n); };
+  const E = function (n) { return MEP.problemes6N5.euros(n); };
   // a, b, c : trois nombres différents de 2 à 15 ; n : de 2 à 10 ; k : coefficient des dernières questions
   const tirer = function (alea) { const v = alea.parmi(3, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]); return { a: v[0], b: v[1], c: v[2], n: alea.entier(2, 10), k: alea.un([3, 6, 7, 9, 11, 12, 13, 15, 17, 18, 19]) }; };
   // sens : on passe de la première à la seconde ligne en multipliant par coef(q) (« bas »), ou de la seconde à la première (« haut »).
@@ -20,7 +20,7 @@
       tirer: tirer, enonce: enonce,
       grille: function (q) { return { lignes: lignes, colonnes: colonnes(q), trous: trous, prix: prix }; },
       dire: function (q) {
-        const c = colonnes(q), k = coef(q), bas = sens === 'bas', X = prix === 'a' ? MEP.problemes.prix : T, Y = prix === 'b' ? MEP.problemes.prix : T;
+        const c = colonnes(q), k = coef(q), bas = sens === 'bas', X = prix === 'a' ? MEP.problemes6N5.prix : T, Y = prix === 'b' ? MEP.problemes6N5.prix : T;
         const lignesDire = trous.map(function (t) {
           const v = c[t[1] - 1], x = X(v[0]), y = Y(v[1]), multiplie = t[0] === 'b' === bas;
           return lignes[t[0] === 'a' ? 0 : 1] + ' : ' + (t[0] === 'a' ? y : x) + (multiplie ? ' × ' : ' ÷ ') + T(k) + ' = ' + (t[0] === 'a' ? x : y) + '.';
@@ -63,16 +63,16 @@
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !', place: 'Bien ! Les quatre nombres de l’énoncé sont bien placés. Calcule maintenant les deux valeurs manquantes !', mal: 'Il faut placer correctement les quatre nombres de l’énoncé dans le tableau !' },
     messages: { faux: 'Faux !', e1: 'Une erreur !', e2: 'Deux erreurs !', placement: 'Faux ! Il faut placer correctement les quatre nombres de l’énoncé dans le tableau !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
     regles: function (zone) { MEP.fractions.regles(zone, true); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Exemple : 12 m de tissu coûtent 30 €. Combien coûtent 20 m ? Quelle longueur peut-on acheter avec 45 € ?'), p('Étape 1 : on place les quatre nombres de l’énoncé. Dans une même colonne, on écrit une longueur et le prix qui lui correspond.'),
         MEP.tableauProportionnel([['Longueur (m)', '12', '20', '?'], ['Prix (€)', '30', '?', '45']], { gauche: '2,5' }),
         p('Étape 2 : on cherche le coefficient avec la colonne complète. 30 ÷ 12 = 2,5.'), liste(['Pour descendre, on multiplie : 20 × 2,5 = 50, donc 50 €.', 'Pour monter, on divise : 45 ÷ 2,5 = 18, donc 18 m.']), p('Si tu valides quand seuls les quatre nombres de l’énoncé sont écrits, on te dit s’ils sont bien placés.'));

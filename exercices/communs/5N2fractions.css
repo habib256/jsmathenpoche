@@ -1,0 +1,5 @@
+/* 5N2fractions.css — cases plus étroites dans les calculs de fractions (5N2). Même licence que 5N2fractions.js. */
+.calcul5 { line-height: 1.4; }
+.calcul5 .champ { min-width: 60px; padding: 6px 4px; text-align: center; }
+.calcul5 .fraction { margin: 0 4px; }
+.calcul5 .fraction .num, .calcul5 .fraction .den { padding: 3px 2px; }

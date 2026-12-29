@@ -1,0 +1,49 @@
+/* transformations.css — calque, vecteur à tracer, segments rigides, compas de proportion. GNU GPL v3 ou ultérieure. */
+.tr-formes path, .tr-formes circle { fill: none; stroke: #1c2733; stroke-width: 2.4; stroke-linejoin: round; }
+.tr-nom { font-size: 21px; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.tr-calque path, .tr-calque circle { stroke: #0b4f9e; stroke-width: 3.5; stroke-dasharray: 12 5; }
+.tr-calque .tr-nom { fill: #0b4f9e; }
+.tr-bon path, .tr-bon circle { stroke: #1d6b32; stroke-dasharray: none; stroke-width: 4; } .tr-bon .tr-nom { fill: #1d6b32; }
+.tr-refuse path, .tr-refuse circle { stroke: #7f0a0d; stroke-dasharray: 3 6; } .tr-refuse .tr-nom { fill: #7f0a0d; }
+.tr-cible path, .tr-cible circle { stroke: #8a3700; }
+.tr-bleu path { stroke: #0b4f9e; stroke-width: 5; }
+.tr-tirets path { stroke-width: 5; stroke-dasharray: 11 7; }
+.tr-cible .tr-nom { fill: #8a3700; }
+.tr-centre { fill: none; stroke: #7f0a0d; stroke-width: 3; }
+.tr-prise { cursor: pointer; }
+.tr-tige { fill: none; stroke: #b06f00; stroke-width: 2; stroke-dasharray: 4 5; }
+.tr-zone { fill: #f3b84b; fill-opacity: .18; }
+.tr-bouton { fill: #f3b84b; stroke: #1c2733; stroke-width: 2; }
+.tr-arc { fill: none; stroke: #8a3700; stroke-width: 3; }
+.tr-pointe { fill: #8a3700; stroke: none; }
+.tr-cote { fill: none; stroke: #1c2733; stroke-width: 1.8; }
+.tr-mesure { font-size: 20px; text-anchor: middle; fill: #8a3700; font-weight: bold; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.tr-tour { display: inline-flex; align-items: center; }
+.tr-icone { margin-right: 4px; vertical-align: middle; }
+.tr-papier path { fill: none; stroke: #b9c7d4; stroke-width: 1; }
+.tr-papier circle { fill: #5d7389; }
+.tr-trace .trait-formule { stroke-width: 4; }
+.tr-copie .trait-formule { stroke-dasharray: 9 5; }
+.tr-ancienne .trait-formule { stroke-dasharray: 3 5; }
+.tr-bout { fill: none; stroke: #0b4f9e; stroke-width: 2.5; }
+.tr-bout.actif { stroke: #d98200; stroke-width: 4; }
+.tr-rigide path { fill: none; stroke: #0b4f9e; stroke-width: 7; stroke-linecap: round; }
+.tr-rigide circle { fill: #fff; stroke: #0b4f9e; stroke-width: 3; }
+.tr-rigide text { font-size: 20px; font-weight: bold; text-anchor: middle; fill: #0b4f9e; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.tr-r2 path, .tr-r2 circle { stroke: #8a3700; } .tr-r2 text { fill: #8a3700; }
+.tr-r3 path, .tr-r3 circle { stroke: #5b2a86; } .tr-r3 text { fill: #5b2a86; }
+.tr-rigide.actif circle { fill: #f3b84b; }
+.bloquee .tr-note { display: none; }
+.tr-note { margin: 4px 8px; font-size: 17px; color: #3d4c5a; }
+.tr-branche path { fill: #e9d9b8; stroke: #6b4a1b; stroke-width: 1.5; }
+.tr-branche .tr-gradue { stroke: #1c2733; stroke-width: 2; }
+.tr-branche text { font-size: 13px; text-anchor: middle; fill: #1c2733; }
+.tr-pivot { fill: #6b4a1b; }
+.tr-donne path, .tr-donne circle { fill: #1c2733; stroke: #1c2733; stroke-width: 4; }
+.tr-tire path { fill: none; stroke: #0b4f9e; stroke-width: 5; stroke-dasharray: 10 5; } .tr-tire circle { fill: #0b4f9e; }
+.tr-fini path { stroke: #1d6b32; stroke-dasharray: none; } .tr-fini circle { fill: #1d6b32; }
+.tr-donne text, .tr-tire text { font-size: 20px; font-weight: bold; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+.tr-tire text { fill: #0b4f9e; } .tr-fini text { fill: #1d6b32; }
+.tr-reglage { display: inline-flex; align-items: center; margin: 2px 8px 2px 0; }
+.tr-reglage .touche { min-width: 48px; margin-left: 4px; }
+.surface.faute { outline: 3px dashed #7f0a0d; }

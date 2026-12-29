@@ -8,14 +8,21 @@ L'habillage commun (formats de texte, préchargement, appréciation…) est masq
 --aide lit l'animation d'aide (…_an.swf)."""
 import os, re, struct, sys, zlib
 ICI = os.path.dirname(os.path.abspath(__file__))
-PAGES = os.path.join(ICI, '..', '..', 'originaux', '6eme-swf', '6eme', 'pages')
+ORIGINAUX = os.path.join(ICI, '..', '..', 'originaux')
+NIVEAUX = {'6': '6eme', '5': '5eme', '4': '4eme', '3': '3eme', '2': '2nde'}
 
 def chemin(ident, aide):
     if not re.match(r'^\d[A-Z]\d+s\d+ex\d+$', ident): sys.exit('identifiant inattendu : ' + ident)
+    niveau = NIVEAUX.get(ident[0])
+    if not niveau: sys.exit('niveau inconnu : ' + ident)
     fin = ident[1:] + ('_an' if aide else '') + '.swf'
-    for racine, _, noms in os.walk(PAGES):
-        for n in noms:
-            if n.lower() == fin.lower(): return os.path.join(racine, n)
+    c, s, e = re.match(r'^\d[A-Z](\d+)s(\d+)ex(\d+)$', ident).groups()
+    place = os.path.join('chap' + c, 'serie' + s, 'exo' + e)
+    trouves = [os.path.join(racine, n) for racine, _, noms in os.walk(os.path.join(ORIGINAUX, niveau + '-swf', niveau, 'pages'))
+               for n in noms if n.lower() == fin.lower()]
+    # Quelques fichiers sont rangés deux fois : celui du bon dossier d'abord.
+    trouves.sort(key=lambda f: (not os.path.dirname(f).endswith(place), f))
+    if trouves: return trouves[0]
     sys.exit('SWF introuvable : ' + fin)
 
 class Bits:

@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { ouvrir, arreter } from './chrome.mjs';
 import { repondreAuDoigt } from './manipuler.mjs';
 const require = createRequire(import.meta.url);
-const { MEP, charger, choisir, estConstruction, construction, correction, casManipules, definitions, estRemarque } = require('./commun.js');
+const { MEP, charger, choisir, estConstruction, construction, correction, casManipules, definitions, estRemarque, pourTests } = require('./commun.js');
 require('../parametres.js');
 const option = (n, d) => (process.argv.find(a => a.startsWith('--' + n + '=')) || '=' + d).split('=')[1];
 const TIRAGES = Number(option('tirages', 20)), DETAILS = process.argv.includes('--details'), PHOTO = option('photo', '').split(',').map(Number);
@@ -81,7 +81,7 @@ async function preparer(exo) {
   const o = await ouvrir(adresse(exo.id, 1), [1280, 800, 1], true);
   await o.eval('new Promise(ok=>{const voir=()=>window.partie||document.querySelector(".consigne .principal")?ok(1):setTimeout(voir,30);voir();})');
   await o.eval('(async()=>{window.mesurer=' + MESURE + ';let e;const l=MEP.lancer;MEP.lancer=x=>{e=x};' +
-    'const s=document.createElement("script");s.src=' + js((/^demo/.test(exo.id) ? 'tests/demos/' : 'exercices/' + exo.id[0] + 'eme/') + exo.id + '.js') + ';document.head.append(s);for(let i=0;i<200&&!e;i++)await new Promise(r=>setTimeout(r,20));window.exo=e;window.placer=MEP.placerNoms;window.temps=[];})()');
+    'const s=document.createElement("script");s.src=' + js(MEP.fichierDe(exo.copie_de || exo.id)) + ';document.head.append(s);for(let i=0;i<200&&!e;i++)await new Promise(r=>setTimeout(r,20));window.exo=e;window.placer=MEP.placerNoms;window.temps=[];})()');
   return o;
 }
 
@@ -90,7 +90,7 @@ async function instruments(exo) {
   for (let graine = 1; graine <= TIRAGES; graine++) {
     const p = MEP.creerPartie(exo, MEP.creerAlea(graine), exo.parametres ? MEP.valeursNiveau(exo, exo.parametres.niveaux[0].nom) : null);
     for (let q; (q = p.suivante());) {
-      const outils = { exo, geo, MEP, avec: require('./commun.js').avec };
+      const outils = { exo: pourTests(exo), geo, MEP, avec: require('./commun.js').avec };
       let faux = [];
       try {
         const juste = correction(exo, q, m, outils);
@@ -205,7 +205,7 @@ try {
   for (const id of choisir(process.argv.slice(2))) {
     const exo = charger(id), faire = estConstruction(exo) ? instruments : !MEP.modulesDe(exo).includes('quadrillage') ? null : auDoigt(exo) ? quadrillage : imprime;
     if (!faire) continue;
-    try { await faire(exo); if (MEP.modulesDe(exo).some(m => /6G3deplacer$/.test(m)) || !/^demo/.test(id) && /6G3deplacer/.test(readFileSync(new URL('../exercices/6eme/' + id + '.js', import.meta.url), 'utf8'))) await glissement(exo); } catch (e) { rate++; console.log('ÉCHEC ' + id + ' : ' + e.message); }
+    try { await faire(exo); if (MEP.modulesDe(exo).some(m => /6G3deplacer$/.test(m)) || /6G3deplacer/.test(readFileSync(new URL('../' + MEP.fichierDe(exo.copie_de || id), import.meta.url), 'utf8'))) await glissement(exo); } catch (e) { rate++; console.log('ÉCHEC ' + id + ' : ' + e.message); }
     const t = total[id];
     if (!t) console.log(id + ' : aucun nom sur la figure');
     else console.log(id + ' : ' + t.apres.corrections + ' corrections ; avant : ' + dire(t.avant) + ' ; après : ' + dire(t.apres));

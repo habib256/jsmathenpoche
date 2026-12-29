@@ -9,11 +9,11 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   // Nombre v4 de l'original : ses produits par 7 ou 11 ne donnent pas de confusion avec les autres données.
   const V4 = function (alea, min, max) { return MEP.fractions.jusqua(function () { return alea.entier(min, max); }, function (n) { return [7, 11, 14, 20, 21, 22, 28].indexOf(n) < 0; }); };
   const d = function (n, r) { return MEP.decimal(n, r); };
-  const E = function (n) { return MEP.problemes.euros(n); };
+  const E = function (n) { return MEP.problemes6N5.euros(n); };
   const tirer = function (min, max, si) {
     return function (alea) { return MEP.fractions.jusqua(function () { const v = alea.parmi(2, [2, 3, 4, 5, 6, 7, 8, 9, 10]); return { a: v[0], b: v[1], n: alea.entier(2, 5), c: V4(alea, min, max) }; }, si || function () { return true; }); };
   };
@@ -42,12 +42,12 @@
         return r;
       },
       pieges: function (q) {
-        const v = nombres(q), s = MEP.problemes.solution({ liste: PROBLEMES }, q), o = Object.assign({}, s);
+        const v = nombres(q), s = MEP.problemes6N5.solution({ liste: PROBLEMES }, q), o = Object.assign({}, s);
         ['k', 'm'].forEach(function (n) { if (cle(v[n])) { o[n + 'n'] = s[n + 'd']; o[n + 'd'] = s[n + 'n']; } });
         return JSON.stringify(o) === JSON.stringify(s) ? [] : [[o, 'inverse']];
       },
       dire: function (q) {
-        const v = nombres(q), x = (prix === 0 ? MEP.problemes.prix : T)(v.x), y = (prix === 1 ? MEP.problemes.prix : T)(v.y), t = [];
+        const v = nombres(q), x = (prix === 0 ? MEP.problemes6N5.prix : T)(v.x), y = (prix === 1 ? MEP.problemes6N5.prix : T)(v.y), t = [];
         const sens = function (n, de, a, ou) {
           if (!v[n]) return;
           const c = v[n];
@@ -86,17 +86,17 @@
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !', zero: 'Tu ne peux pas diviser par 0 !' },
     messages: { faux: 'Faux !', e1: 'Une erreur !', e2: 'Deux erreurs !', e3: 'Trois erreurs !', e4: 'Quatre erreurs !', inverse: function (q) { return q.rang === 9 ? 'Attention aux coefficients !' : 'Le coefficient est faux !'; } },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
-    figure: function (q, zone, champ) { return MEP.problemes.figure(exo, q, zone, champ); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
+    figure: function (q, zone, champ) { return MEP.problemes6N5.figure(exo, q, zone, champ); },
     regles: function (zone) { MEP.fractions.regles(zone, true); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Place d’abord les deux nombres de l’énoncé, chacun sur la ligne de sa grandeur.'), p('Exemple : 3 kg coûtent 8 €.'), MEP.tableauProportionnel([['Masse (kg)', '3'], ['Prix (€)', '8']], { gauche: '?', droite: '?' }),
         liste([['De la première ligne à la seconde, on cherche le nombre qui, multiplié par 3, donne 8. C’est 8 ÷ 3, que l’on écrit ', MEP.fractions.fr(8, 3), '.'], ['De la seconde ligne à la première, on cherche le nombre qui, multiplié par 8, donne 3. C’est ', MEP.fractions.fr(3, 8), '.']]),
         p('Quand la division tombe juste, le coefficient est un nombre entier ou décimal : de 4 à 10, on multiplie par 10 ÷ 4 = 2,5. Pour revenir de 10 à 4, on divise par 2,5.'), p('Regarde bien le sens de la flèche !'));

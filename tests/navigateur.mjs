@@ -6,7 +6,7 @@
  * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
  * https://www.gnu.org/licenses/
  */
-// node tests/navigateur.mjs [6N1s1ex1 | 6N1s1 | 6N1] [--formats=1280x800,800x1280] [--sans-captures | --toutes]
+// node tests/navigateur.mjs [6N1s1ex1 | 6N1s1 | 6N1 | 6eme] [--formats=1280x800,800x1280] [--sans-captures | --toutes]
 // Pour un exercice qui demande un geste propre (rapporteur…), écrire tests/gestes/<id>.mjs :
 //   export async function repondre(o, exo, q, reponse, outils)   et, si besoin,   controler(o, exo, q, nom)
 // Droite graduée, quadrillage, diagramme, dominos… : les gestes sont fournis (manipuler.mjs), les cas sont obligatoires.
@@ -14,11 +14,11 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert';
-import { ouvrir, arreter, miseEnPage, pause, BASE } from './chrome.mjs';
+import { ouvrir, arreter, miseEnPage, pause, effacerCaptures, BASE } from './chrome.mjs';
 import { equiper } from './gestes-instruments.mjs';
 import { repondreAuDoigt } from './manipuler.mjs';
 const require = createRequire(import.meta.url);
-const { MEP, charger, choisir, bonne, vide, estRemarque, fausse, estConstruction, trouver, construction, appliquer, definitions, seManipule } = require('./commun.js');
+const { MEP, charger, choisir, bonne, vide, estRemarque, fausse, estConstruction, trouver, construction, appliquer, definitions, aGestes, pourTests } = require('./commun.js');
 require('../parametres.js');
 
 const option = (n, d) => (process.argv.find(a => a.startsWith('--' + n + '=')) || '=' + d).split('=')[1];
@@ -40,11 +40,12 @@ async function ecrire(o, nom, texte, clavier) {
   if (clavier && !/[^\d,+×() ]/.test(texte)) {
     for (const c of texte) await o.touche(c === '×' ? '*' : c);
   } else {
-    const touches = (await o.eval("[...document.querySelectorAll('.reponse .pave .touche')].map(t=>t.textContent)")).filter(t => !/ffacer|[◄►]/.test(t)).map(t => t === 'espace' ? ' ' : t).sort((a, b) => b.length - a.length);
+    const touches = (await o.eval("[...document.querySelectorAll('.reponse .pave .touche')].map(t=>t.getAttribute('data-touche')||t.textContent)")).filter(t => !/ffacer|[◄►]/.test(t)).map(t => t === 'espace' ? ' ' : t).sort((a, b) => b.length - a.length);
     for (let reste = texte; reste;) {
       const t = touches.find(x => reste.startsWith(x));
       assert(t !== undefined, 'aucune touche pour « ' + reste + ' »');
-      await o.appuyer('.reponse .pave .touche', t === ' ' ? 'espace' : t);
+      const propre = '.reponse .pave [data-touche="' + t + '"]';
+      if (await o.eval('!!document.querySelector(' + js(propre) + ')')) await o.appuyer(propre); else await o.appuyer('.reponse .pave .touche', t === ' ' ? 'espace' : t);
       reste = reste.slice(t.length);
     }
   }
@@ -86,7 +87,7 @@ async function poserEtiquette(o, nom, id) {
 
 async function repondreParDefaut(o, exo, q, reponse, options) {
   const r = typeof reponse === 'string' || Array.isArray(reponse) ? { reponse } : reponse;
-  const faits = seManipule(exo, q) ? await repondreAuDoigt(o, definitions(exo, q).filter(d => MEP.saisies[d.type].manipulable), r) : new Set();
+  const faits = await repondreAuDoigt(o, definitions(exo, q).filter(aGestes), r);
   for (const nom of Object.keys(r)) {
     if (faits.has(nom)) continue;
     const genre = await o.eval('(()=>{const e=document.querySelector(' + js(selecteur(nom)) + ');return !e?null:e.tagName==="SELECT"?"liste":e.classList.contains("cible")?"cible":e.classList.contains("choix")?"choix":"champ";})()');
@@ -106,7 +107,7 @@ async function repondreParDefaut(o, exo, q, reponse, options) {
 /* ---------- Une partie de construction, avec les instruments ---------- */
 
 async function partieConstruction(exo, propre, nom, format, graine) {
-  const id = exo.id, ou = nom + ' : ', geo = MEP.geo, outils = { MEP, geo, ecrire };
+  const id = exo.id, ou = nom + ' : ', geo = MEP.geo, outils = { MEP, geo, ecrire, repondreAuDoigt };
   const lire = construction(exo).reponse || (plan => plan);
   for (const f of ['construire', 'rater']) if (typeof propre[f] !== 'function') throw new Error('exercice de construction sans gestes : écris ' + f + '(o, exo, q, outils) dans tests/gestes/' + id + '.mjs (voir GUIDE.md, « Constructions »)');
   const o = await ouvrir((/^demo/.test(id) ? 'tests/demo.html' : 'exercice.html') + '?id=' + id + '&graine=' + graine, format, true);
@@ -161,7 +162,7 @@ async function partieConstruction(exo, propre, nom, format, graine) {
         // Le compas tourne en traçant : seule sa pointe est alors comparée.
         assert(geo.poseJuste(vu[i], i === 'compas' && trace ? { x: e.x, y: e.y } : e) && vu[i].visible, ou + 'fin de la correction, ' + i + ' : ' + JSON.stringify(vu[i])); });
       attendu.instruments = Object.assign({}, attendu.instruments, vu);
-      assert.strictEqual(exo.verifier(q, lire(attendu, q, Object.assign({ exo }, outils))), 'juste', ou + 'la figure finale de la correction est refusée');
+      assert.strictEqual(exo.verifier(q, lire(attendu, q, Object.assign({ exo: pourTests(exo) }, outils))), 'juste', ou + 'la figure finale de la correction est refusée');
     } else {
       await propre.construire(o, exo, q, outils);
       await cadre('construction');
@@ -220,9 +221,14 @@ async function remplirTableau(o, t) {
 
 async function partie(id, format, graine) {
   const exo = charger(id), nom = id + '-' + format[0] + 'x' + format[1], ou = nom + ' : ';
-  const geste = trouver('gestes', id, '.mjs'), propre = geste ? await import(pathToFileURL(geste)) : {};
+  const geste = trouver('gestes', id, '.mjs'), gestes = geste ? await import(pathToFileURL(geste)) : {}, propre = {};
+  // Les gestes d'un exercice repris sont ceux de l'original (pourTests).
+  for (const f of ['repondre', 'controler', 'construire', 'rater']) if (gestes[f]) propre[f] = (o, e, ...a) => gestes[f](o, pourTests(e), ...a);
+  if (CAPTURES) effacerCaptures(nom + '-');
+  // Question en plusieurs temps : la partie est jouée par le paquet « deroulement ».
+  if (exo.temps) return (await import('./paquets/deroulement.partie.mjs')).partie({ exo, propre, nom, format, graine, captures: CAPTURES, toutes: TOUTES, ecrire, lireChamp, repondreParDefaut, repondreAuDoigt, equiper });
   if (estConstruction(exo)) return partieConstruction(exo, propre, nom, format, graine);
-  const outils = { MEP, ecrire };
+  const outils = { MEP, ecrire, repondreAuDoigt };
   const o = await ouvrir((/^demo/.test(id) ? 'tests/demo.html' : 'exercice.html') + '?id=' + id + '&graine=' + graine, format, true);
   if (!CAPTURES) o.photo = async () => {};
   const attendre = async s => { for (let i = 0; i < 100 && !await o.eval('!!document.querySelector(' + js(s) + ')'); i++) await pause(30); };

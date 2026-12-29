@@ -1,4 +1,6 @@
-# Mathenpoche 6e en JavaScript
+# Mathenpoche en JavaScript
+
+Niveaux 6e et 5e complets ; 4e, 3e et 2nde en cours de réécriture.
 
 HTML, CSS et JavaScript natifs, sans bibliothèque ni Internet. D'après Mathenpoche, association Sésamath (GNU GPL v2 ou ultérieure). Réécriture : GNU GPL v3 ou ultérieure.
 
@@ -6,15 +8,16 @@ HTML, CSS et JavaScript natifs, sans bibliothèque ni Internet. D'après Mathenp
 
     python3 -m http.server 8792 --bind 127.0.0.1
 
-depuis ce dossier, puis ouvrir http://127.0.0.1:8792/. Un exercice : `exercice.html?id=6N1s1ex1` ; avec `&graine=12`, le tirage est toujours le même.
+depuis ce dossier, puis ouvrir http://127.0.0.1:8792/. Un exercice : `exercice.html?id=6N1s1ex1` ; avec `&graine=12`, le tirage est toujours le même. L'accueil d'un niveau : `index.html?niveau=5eme` (`6eme`, `5eme`, `4eme`, `3eme`, `2nde` ; 6e sans rien).
 
 ## Fichiers
 
-- `exercices/6eme/<id>.js` : un fichier par exercice ; `exercices/communs/` : données partagées.
-- `index.html` et `catalogue.js` : accueil. Après un ajout : `python3 outils/catalogue.py`.
+- `exercices/<niveau>/<id>.js` : un fichier par exercice ; `exercices/communs/` : données partagées.
+- `index.html` : accueil. `catalogue.js` liste les niveaux ; `catalogue-<niveau>.js` n'est chargé que pour le niveau affiché. Après un ajout : `python3 outils/catalogue.py`. Un niveau, un chapitre ou un exercice sans rien de réécrit n'est pas proposé.
+- `outils/inventaire.py` : fabrique `../inventaire-<niveau>.json` (5e à 2nde) et `../inventaire-anomalies.json` d'après les SWF.
 - `moteur.js` et ses composants : voir `GUIDE.md` (écrire un exercice) et `GUIDE-INSTRUMENTS.md` (règle, équerre, compas).
 - `outils/lire_swf.py` : lit le programme, les textes et les dessins d'un SWF d'origine.
-- `tests/` : `logique.js`, `navigateur.mjs`, `modules.js`, `composants.js`, `composants-navigateur.mjs`, `lire-swf.js`, `angles.js`, `accueil.mjs`, `instruments.js`, `instruments-navigateur.mjs`, `lettres.mjs` (noms des points qui touchent un trait ou un autre nom dans les corrections) ; cas des constructions et des réponses au doigt dans `constructions/`, gestes dans `gestes/` et `manipuler.mjs` ; images dans `captures/`.
+- `tests/` : `logique.js`, `navigateur.mjs`, `modules.js`, `composants.js`, `composants-navigateur.mjs`, `lire-swf.js`, `angles.js`, `accueil.mjs`, `places-essai.mjs` (file d'attente de `places.mjs` : 4 Chrome au plus en même temps, réglable par `MEP_CHROMES`), `instruments.js`, `instruments-navigateur.mjs`, `lettres.mjs` (noms des points qui touchent un trait ou un autre nom dans les corrections) ; cas des constructions et des réponses au doigt dans `constructions/`, gestes dans `gestes/` et `manipuler.mjs` ; images dans `captures/`.
 - `ecarts/<chapitre>.md` : erreurs d'origine corrigées et différences, exercice par exercice.
 
 Le score sort par un seul endroit, `MEP.sortieScore` (l'ancien `commphp()`) : un événement local. Rien n'est envoyé ni enregistré.

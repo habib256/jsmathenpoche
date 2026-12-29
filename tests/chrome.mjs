@@ -6,18 +6,24 @@
  * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
  * https://www.gnu.org/licenses/
  */
-// Lance son propre serveur et son propre Chrome ; arreter() les arrête.
+// Attend une place (places.mjs), puis lance son propre serveur et son propre Chrome ; arreter() les arrête et rend la place.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, statSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, statSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
+import { prendrePlace } from './places.mjs';
 
 const js = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const captures = path.join(js, 'captures');
 mkdirSync(captures, { recursive: true });
+// Un test refait remplace toutes ses captures : celles d'avant, dont le nom commence de même, sont effacées.
+export const effacerCaptures = debut => readdirSync(captures).filter(n => n.startsWith(debut) && /\.(png|jpg)$/.test(n)).forEach(n => rmSync(path.join(captures, n), { force: true }));
+
+// Avant tout le reste : l'attente ne compte dans aucun délai des tests.
+const place = await prendrePlace();
 
 // Petit serveur de fichiers : port 8792, ou un port libre s'il est pris (plusieurs agents peuvent tester en même temps).
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
@@ -32,7 +38,7 @@ const port = await ecouter(8792).catch(() => ecouter(0));
 export const BASE = 'http://127.0.0.1:' + port + '/';
 export const pause = ms => new Promise(r => setTimeout(r, ms));
 
-const profil = mkdtempSync(path.join(tmpdir(), 'mep-essai-'));
+const profil = mkdtempSync(path.join(tmpdir(), 'mep-essai-' + process.pid + '-'));
 const chrome = spawn(process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update',
     '--disable-extensions', '--remote-debugging-pipe', '--user-data-dir=' + profil, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
@@ -122,6 +128,7 @@ export async function arreter() {
   serveur.close();
   await pause(300);
   try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { console.error('Dossier temporaire non effacé : ' + profil); }
+  place.rendre();
 }
 
 // Contrôles de mise en page : pas de débordement, cibles d'au moins 44 px.

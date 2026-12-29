@@ -1,0 +1,24 @@
+/*
+ * calculatrice-scientifique.css — calculatrice scientifique, et lignes de calcul du brouillon
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.ligne-formule { min-height: 48px; padding: 8px 6px; overflow-x: auto; overflow-y: hidden; cursor: text; touch-action: manipulation; }
+.ecran-savant { clear: both; padding: 4px 8px; }
+.ecran-savant .calcul { font-size: 24px; text-align: left; word-break: normal; }
+.ligne-formule .formule { white-space: nowrap; }
+.ecran-savant .resultat { min-height: 60px; }
+.ecran-savant .resultat span.valeur { display: block; }
+.ecran-savant .note { display: block; font-size: 16px; font-weight: normal; }
+.ecran-savant .souci { padding-top: 6px; font-size: 19px; color: #7f0a0d; }
+.mode-angle { margin: 4px 0 0; font-size: 15px; color: #3d4c5a; text-align: right; }
+.calculatrice.savant { grid-template-columns: repeat(6, minmax(44px, 1fr)); margin-top: 4px; }
+.savant .touche { padding: 0; font-size: 20px; }
+.savant .savante { background: #e3ecf5; font-size: 18px; }
+.savant .egal { background: #1f4e79; color: #fff; }
+.savant sup { font-size: .72em; line-height: 0; }
+.savante .fraction { margin: 0; line-height: 1.05; font-size: 15px; }
+.savante .fraction .num, .savante .fraction .den { padding: 0 6px; }

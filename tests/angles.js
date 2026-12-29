@@ -11,7 +11,7 @@ const assert = require('assert');
 const MEP = require('../moteur.js');
 require('../figures.js');
 require('../rapporteur.js');
-const nommer = require('../exercices/6eme/6G4s1ex4.js'), mesurer = require('../exercices/6eme/6G4s2ex5.js'), nature = require('../exercices/6eme/6G4s3ex1.js');
+const [nommer, mesurer, nature] = ['6G4s1ex4', '6G4s2ex5', '6G4s3ex1'].map(require('./commun.js').charger);
 const TIRAGES = 3000;
 
 // Notations justes relevées dans l'ActionScript (numéros des points), figure par figure.

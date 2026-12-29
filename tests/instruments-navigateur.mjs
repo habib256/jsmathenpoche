@@ -14,18 +14,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import assert from 'node:assert';
+import { prendrePlace } from './places.mjs';
 
 const js = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const captures = path.join(js, 'captures', 'instruments');
 mkdirSync(captures, { recursive: true });
-const require = createRequire(import.meta.url);
-const exos = Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => ['6G0s1ex' + i, require('../exercices/6eme/6G0s1ex' + i + '.js')]));
+const require = createRequire(import.meta.url), { charger } = require('./commun.js');
+const exos = Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => ['6G0s1ex' + i, charger('6G0s1ex' + i)]));
 const MEP = globalThis.MEP, geo = MEP.geo;
 const BASE = 'http://127.0.0.1:8793/', PAGE = 'instruments-demo.html';
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
+await prendrePlace(); // peu de Chrome à la fois sur la machine ; la place est rendue à la sortie
 const serveur = spawn('python3', ['-m', 'http.server', '8793', '--bind', '127.0.0.1', '--directory', js], { stdio: 'ignore' });
-const profil = mkdtempSync(path.join(tmpdir(), 'mep-instruments-'));
+const profil = mkdtempSync(path.join(tmpdir(), 'mep-essai-' + process.pid + '-'));
 const chrome = spawn(process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update',
     '--disable-extensions', '--remote-debugging-pipe', '--user-data-dir=' + profil, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });

@@ -6,7 +6,9 @@ Projet indépendant : il n'est ni réalisé ni approuvé par Sésamath. Pour le 
 
 ## État
 
-**Niveau 6e complet.** Les 370 exercices sont réécrits :
+Les niveaux **6e et 5e sont complets** : 755 exercices réécrits. La 4e, la 3e et la 2nde sont en cours de réécriture.
+
+**Niveau 6e** (370 exercices) :
 
 - prise en main de l'interface (5) ;
 - les instruments de géométrie : crayon, règle, équerre, rapporteur, règle-équerre et compas, à manipuler au doigt (6) ;
@@ -25,7 +27,23 @@ Projet indépendant : il n'est ni réalisé ni approuvé par Sésamath. Pour le 
 - proportionnalité (18, chapitre complet) ;
 - tableaux et graphiques (7, chapitre complet).
 
-L'accueil liste tous les exercices.
+**Niveau 5e** (385 exercices) :
+
+- prise en main de l'interface et des instruments (11) ;
+- symétrie centrale (28) ;
+- triangles (29) ;
+- parallélogrammes (43) ;
+- aires et périmètres (30) ;
+- angles (22) ;
+- prismes et cylindres (27) ;
+- priorités, distributivité (23) ;
+- nombres fractionnaires (33) ;
+- nombres relatifs (51) ;
+- calcul littéral (36) ;
+- proportionnalité (30) ;
+- statistiques (22).
+
+L'accueil liste tous les exercices, niveau par niveau.
 
 Les tests ont été faits dans Chrome sur ordinateur, avec un tactile simulé. Aucun essai sur une vraie tablette n'a encore eu lieu.
 
@@ -41,7 +59,7 @@ puis ouvrir <http://127.0.0.1:8792/>. Tout fonctionne sans Internet.
 
 Tests : `node tests/logique.js` (Node) et `node tests/navigateur.mjs` (Chrome sans fenêtre).
 
-Pour écrire un exercice : [GUIDE.md](GUIDE.md) et [GUIDE-INSTRUMENTS.md](GUIDE-INSTRUMENTS.md). Les scripts de `outils/` lisent les fichiers Flash d'origine, qui ne sont pas dans ce dépôt.
+Pour écrire un exercice : [GUIDE.md](GUIDE.md) et [GUIDE-INSTRUMENTS.md](GUIDE-INSTRUMENTS.md) ; les composants plus récents (repère, solides, expressions, démonstrations…) sont décrits dans [guide-composants/](guide-composants/). Les scripts de `outils/` lisent les fichiers Flash d'origine, qui ne sont pas dans ce dépôt.
 
 ## Principes
 

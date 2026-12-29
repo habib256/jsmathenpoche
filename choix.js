@@ -14,17 +14,18 @@
   'use strict';
   const MEP = racine.MEP = racine.MEP || {};
   MEP.saisies = MEP.saisies || {};
+  let serie = 0; // une question en plusieurs temps garde à l'écran les choix précédents : chaque groupe a son nom
 
   const fabrique = function (multiple) {
     return function (options, question, changer) {
       const h = MEP.html, valeur = function (v) { return typeof v === 'function' ? v(question) : v; };
-      const groupes = valeur(options.groupes) || { reponse: {} }, elements = {}, entrees = {};
+      const groupes = valeur(options.groupes) || { reponse: {} }, elements = {}, entrees = {}, rang = ++serie;
       Object.keys(groupes).forEach(function (nom) {
         const choix = valeur(groupes[nom].choix || options.choix);
         entrees[nom] = {};
         elements[nom] = h('div', { 'class': 'choix' + (options.colonnes ? ' en-colonnes' : ''), role: multiple ? 'group' : 'radiogroup', 'data-champ': nom,
           'aria-label': groupes[nom].etiquette || 'Ta réponse' }, choix.map(function (c) {
-          const e = entrees[nom][c[0]] = h('input', { type: multiple ? 'checkbox' : 'radio', name: 'choix-' + nom, value: c[0] });
+          const e = entrees[nom][c[0]] = h('input', { type: multiple ? 'checkbox' : 'radio', name: 'choix-' + nom + '-' + rang, value: c[0] });
           e.addEventListener('change', function () { elements[nom].classList.remove('faute'); changer(); });
           return h('label', {}, [e, h('span', {}, c[1])]);
         }));
@@ -42,6 +43,10 @@
           return r;
         },
         clavier: function () { return false; },
+        // Champs qui dépendent d'un choix (« selon ») : un groupe caché se vide.
+        montrer: function (noms, montres, correction) {
+          if (!correction) chacun(function (e, n) { if (noms.indexOf(n) >= 0 && montres.indexOf(n) < 0) e.checked = false; });
+        },
         marquer: function (fautes) { fautes.forEach(function (n) { if (elements[n]) elements[n].classList.add('faute'); }); },
         corriger: function (bonnes) {
           chacun(function (e, n, v) {

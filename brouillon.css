@@ -1,0 +1,20 @@
+/*
+ * brouillon.css — brouillon de calcul
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.feuille { clear: both; max-height: 46vh; overflow-y: auto; border: 2px solid #5d7389; border-radius: 8px; background: #fff; }
+.feuille .ligne-formule { font-size: 22px; border-bottom: 1px solid #b9c6d3; }
+.feuille .ligne-formule:last-child { border-bottom: 0; }
+.feuille .ligne-formule.actif { background: #fff6e6; box-shadow: inset 5px 0 0 #d98200; }
+.ligne-formule:focus { outline: 3px solid #d98200; outline-offset: -3px; }
+.touches-brouillon { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); grid-gap: 6px; margin-top: 8px; }
+.touches-brouillon .touche { font-size: 20px; }
+.touches-brouillon .mot { grid-column: 1 / span 3; font-size: 17px; }
+.touches-brouillon .mot + .mot { grid-column: 4 / span 3; }
+.touches-brouillon sup { font-size: .72em; line-height: 0; }
+.touches-brouillon .fraction { margin: 0; line-height: 1.05; font-size: 15px; }
+.touches-brouillon .fraction .num, .touches-brouillon .fraction .den { padding: 0 6px; }

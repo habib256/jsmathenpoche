@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
 
   const PROBLEMES = [
     {
@@ -81,17 +81,17 @@
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !', mesure: 'Ces quantités sont trop petites ou trop grandes pour ce gâteau. Reste proche de la recette !' },
     messages: { faux: 'Faux !', e1: 'Une erreur !', e2: 'Deux erreurs !', e3: 'Trois erreurs !', e4: 'Quatre erreurs !', sucre: 'Faux ! Avec ces quantités, le gâteau ne serait pas moins sucré.' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
     autresJustes: function (q) { return q.rang === 2 ? [{ farine: MEP.saisi(q.f + 1), sucre: MEP.saisi(q.s - 20) }, { farine: MEP.saisi(q.f), sucre: MEP.saisi(q.s - 19) }] : []; },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Quand on change le nombre de personnes, toutes les quantités sont multipliées, ou divisées, par le même nombre. Le goût reste le même.'),
         p('Exemple : pour 4 personnes, il faut 100 g de riz et 60 cL de lait.'),
         liste(['Pour 8 personnes, c’est 2 fois plus : 200 g de riz et 120 cL de lait.', 'Pour 2 personnes, c’est 2 fois moins : 50 g de riz et 30 cL de lait.', 'Pour 6 personnes : 6 = 4 + 2. On ajoute : 100 + 50 = 150, donc 150 g de riz ; 60 + 30 = 90, donc 90 cL de lait.']),

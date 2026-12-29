@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<!-- index.html — accueil, d'après catalogue.js
+<!-- index.html — accueil, d'après catalogue.js (niveaux) et catalogue-….js
+     index.html : 6e ; index.html?niveau=4eme : un autre niveau ; index.html#4N1s2ex3 : retour d'un exercice
      Copyright (C) 2026, d'après Mathenpoche (2005), association Sésamath. GNU GPL v3 ou ultérieure. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mathenpoche 6e</title>
+<title>Mathenpoche</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,29 +17,34 @@
 <script>
 (function () {
   'use strict';
-  const h = MEP.html, c = window.CATALOGUE, liste = document.getElementById('liste');
+  const h = MEP.html, liste = document.getElementById('liste'), niveaux = window.NIVEAUX;
   const venu = location.hash.slice(1); // on revient au chapitre de l'exercice quitté
-  const compte = function (series) {
-    let n = 0, t = 0;
-    series.forEach(function (s) { s.exercices.forEach(function (e) { n += e[2]; t++; }); });
-    return n ? n + ' sur ' + t : 'à venir';
-  };
-  liste.append(h('h1', {}, 'Mathenpoche 6e'), h('p', {}, c.reecrits + ' exercices sur ' + c.total + ' sont réécrits. Les autres sont annoncés « à venir ».'));
-  c.parties.forEach(function (p) {
-    liste.append(h('h2', {}, p.titre));
-    p.chapitres.forEach(function (ch) {
-      const d = h('details', { id: ch.code }, [h('summary', {}, [ch.titre + ' ', h('span', { 'class': 'compte' }, '(' + compte(ch.series) + ')')]),
-        h('div', {}, [].concat.apply([], ch.series.map(function (s) {
-          return [h('h3', {}, s.titre), h('ul', {}, s.exercices.map(function (e) {
-            return e[2] ? h('li', {}, h('a', { href: 'exercice.html?id=' + e[0] }, e[1])) : h('li', { 'class': 'attente' }, e[1] + ' (à venir)');
-          }))];
-        })))]);
-      if (venu && venu.indexOf(ch.code + 's') === 0) d.open = true;
-      liste.append(d);
-      if (d.open) setTimeout(function () { d.scrollIntoView(); }, 0);
+  const m = /[?&]niveau=([^&]*)/.exec(location.search), voulu = m ? m[1] : venu ? MEP.niveauDe(venu) : null;
+  const niveau = niveaux.filter(function (n) { return n[0] === voulu; })[0] || niveaux[0]; // seul son catalogue est chargé
+  const compte = function (ch) { return ch.series.reduce(function (n, s) { return n + s.exercices.length; }, 0) + ' sur ' + ch.total; };
+  document.title = 'Mathenpoche ' + niveau[1];
+  liste.append(h('h1', {}, document.title));
+  if (niveaux.length > 1) liste.append(h('nav', { 'class': 'niveaux', 'aria-label': 'Niveaux' }, niveaux.map(function (n) {
+    return h('a', n === niveau ? { href: 'index.html?niveau=' + n[0], 'aria-current': 'page' } : { href: 'index.html?niveau=' + n[0] }, n[1]);
+  })));
+  if (voulu && voulu !== niveau[0]) liste.append(h('p', { role: 'alert' }, 'Ce niveau n’est pas encore réécrit. Voici le niveau ' + niveau[1] + '.'));
+  MEP.charger('catalogue-' + niveau[0] + '.js').then(function () {
+    const c = window.CATALOGUE;
+    liste.append(h('p', {}, (c.reecrits > 1 ? c.reecrits + ' exercices sur ' + c.total + ' sont réécrits.' : 'Un exercice sur ' + c.total + ' est réécrit.') + (c.reecrits < c.total ? ' Les autres seront ajoutés plus tard.' : '')));
+    c.parties.forEach(function (p) {
+      liste.append(h('h2', {}, p.titre));
+      p.chapitres.forEach(function (ch) {
+        const d = h('details', { id: ch.code }, [h('summary', {}, [ch.titre + ' ', h('span', { 'class': 'compte' }, '(' + compte(ch) + ')')]),
+          h('div', {}, [].concat.apply([], ch.series.map(function (s) {
+            return [h('h3', {}, s.titre), h('ul', {}, s.exercices.map(function (e) { return h('li', {}, h('a', { href: 'exercice.html?id=' + e[0] }, e[1])); }))];
+          })))]);
+        if (venu && venu.indexOf(ch.code + 's') === 0) d.open = true;
+        liste.append(d);
+        if (d.open) setTimeout(function () { d.scrollIntoView(); }, 0);
+      });
     });
+    liste.append(h('p', { 'class': 'mode' }, 'D’après Mathenpoche, association Sésamath, logiciel libre (GNU GPL). Réécriture : GNU GPL version 3 ou ultérieure.'));
   });
-  liste.append(h('p', { 'class': 'mode' }, 'D’après Mathenpoche, association Sésamath, logiciel libre (GNU GPL). Réécriture : GNU GPL version 3 ou ultérieure.'));
 })();
 </script>
 <noscript>JavaScript est nécessaire.</noscript>

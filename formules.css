@@ -1,0 +1,53 @@
+/* formules.css — formules : fractions, exposants, racines, vecteurs, systèmes. GNU GPL v3 ou ultérieure. */
+.terme { white-space: nowrap; }
+.formule.bloc { display: block; max-width: 100%; padding: 4px 0; overflow-x: auto; overflow-y: hidden; }
+.penchee { font-style: italic; padding-right: .04em; }
+.signe-op { margin: 0 .2em; }
+.signe-rel { margin: 0 .26em; }
+.signe-rel.separe { margin: 0 .2em; }
+.vide { display: inline-block; width: .6em; height: .8em; border: 1px dashed currentColor; vertical-align: -.1em; }
+/* Fraction : numérateur (légende), trait (première ligne), dénominateur. Le trait se place sur l’axe du signe =. */
+.etagee { display: inline-table; margin: 0 .1em; border-spacing: 0; border-collapse: separate; vertical-align: .3em; line-height: 1.2; text-align: center; white-space: nowrap; }
+.etagee.petite { font-size: .9em; }
+.etagee > .haut { display: table-caption; caption-side: top; padding: 0 .15em .06em; }
+.etagee > .rang { display: table-row; }
+.etagee .barre { display: table-cell; height: 0; padding: 0; border-top: 2px solid currentColor; line-height: 0; }
+.etagee .bas { display: table-cell; padding: .06em .15em 0; }
+.exposant { display: inline-block; margin-left: .06em; font-size: .72em; line-height: 1.15; white-space: nowrap; }
+.exposant .exposant { font-size: .88em; }
+/* Racine, grandes parenthèses, flèche et chapeau : dessins étirés à la taille du contenu */
+.racine { display: inline-block; position: relative; padding: 0 .06em 0 .6em; white-space: nowrap; }
+.radical { position: absolute; left: 0; top: 0; width: .6em; height: 100%; overflow: visible; }
+.radicande { display: inline-block; padding: .06em .06em 0 .07em; border-top: 2px solid currentColor; line-height: 1.15; }
+.entre { display: inline-block; position: relative; padding: 0 .36em; white-space: nowrap; }
+.cote-gauche, .cote-droit { position: absolute; top: 0; width: .24em; height: 100%; }
+.cote-gauche { left: .06em; }
+.cote-droit { right: .06em; }
+.surmonte { display: inline-block; position: relative; min-width: .7em; margin-top: .18em; padding: .3em .03em 0; line-height: 1.15; text-align: center; white-space: nowrap; }
+.vecteur { margin: 0 .06em; }
+.fleche-vecteur { position: absolute; left: 0; top: 0; width: 100%; height: .4em; }
+.chapeau-angle { position: absolute; left: 0; top: 0; width: 100%; height: .36em; }
+.formule svg path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* Lignes alignées et systèmes */
+.formule table { display: inline-table; border-collapse: collapse; }
+.formule td { padding: 3px 0; vertical-align: baseline; white-space: nowrap; }
+.formule .gauche { text-align: right; }
+.formule .droite { text-align: left; }
+.formule td.note { padding-left: 1em; font-size: .85em; white-space: normal; }
+.formule.lignes { display: block; max-width: 100%; margin: 6px 0; overflow-x: auto; }
+.systeme { display: inline-block; position: relative; margin: 4px 0; padding-left: .9em; vertical-align: middle; }
+.accolade { position: absolute; left: .1em; top: 0; width: .6em; height: 100%; }
+/* Champs dans une formule : 44 px au doigt, plus étroits que dans une phrase */
+.formule .champ:not(.chiffre) { min-width: 64px; padding: 5px 6px; }
+.formule .exposant .champ { min-width: 46px; min-height: 46px; padding: 6px 4px; font-size: 20px; line-height: 1.35; }
+.formule .champ .formule, .champ .formule { font-weight: inherit; }
+.surmonte .champ { margin-top: 7px; }
+.formule .ancienne { display: block; margin: 2px 0 0; line-height: 1.2; text-align: center; } /* sous le champ : la formule corrigée se lit d’un trait */
+/* Réponse de l’élève barrée : un trait oblique, car « text-decoration » ne traverse ni fraction ni exposant */
+.ancienne > .formule { text-decoration: none; display: inline-block; padding: 1px 3px; background: linear-gradient(to top right, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px)); }
+/* Dans une figure */
+.formule-svg, .vecteur-svg { --encre: #1c2733; }
+.formule-svg text { fill: var(--encre); }
+.trait-formule { fill: none; stroke: var(--encre); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.vecteur-svg > .trait-formule { stroke-width: 2.4; }
+.pointe-formule { fill: var(--encre); stroke: none; }

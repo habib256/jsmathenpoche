@@ -1,0 +1,67 @@
+/*
+ * deroulement.css — temps successifs, champs qui dépendent d’un choix, formes, listes, mots et durées
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.temps-question { margin-top: 8px; padding-top: 8px; border-top: 2px solid #b9c6d3; }
+.temps-successifs > .temps-question:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.temps-question h2 { margin: 0 0 6px; font-size: 19px; }
+.temps-question.fige { padding-left: 10px; border-left: 4px solid #b9c6d3; }
+.fige .champ, .fige .champ-liste { cursor: default; }
+.verdict { margin: 6px 0; font-weight: bold; }
+.verdict.juste { color: #1d6b32; }
+.verdict.juste::before { content: "✓ "; }
+.verdict.faux { color: #7f0a0d; }
+.verdict.faux::before { content: "✗ "; }
+.figure-temps > svg { display: block; width: 100%; max-height: 52vh; overflow: hidden; }
+.selon, .place-forme, .avec-unite, .element-liste { white-space: nowrap; }
+.selon { white-space: normal; }
+.choix.en-ligne { display: inline-flex; flex-wrap: wrap; width: auto; max-width: 100%; vertical-align: middle; }
+.choix.en-ligne label { min-width: 48px; min-height: 48px; margin: 3px 6px 3px 0; padding: 2px 12px; font-size: 18px; }
+.choix.en-ligne input { width: 20px; height: 20px; margin-right: 8px; }
+.reponse > .selon { display: block; margin: 8px 0; font-size: 20px; }
+/* Pas de soulignement : « > » souligné se lirait « ≥ ». */
+.fige .choix input:checked + span, .choix.en-ligne input:disabled:checked + span { font-weight: bold; }
+.fige .choix input:checked, .choix.en-ligne input:disabled:checked { opacity: 1; border-radius: 50%; box-shadow: 0 0 0 3px #1f4e79; }
+.choix.en-ligne strong { margin-left: 6px; }
+.enveloppe-boutons { max-width: 100%; }
+.compose { display: inline-block; max-width: 100%; vertical-align: middle; }
+.compose.avec-formes, .compose.liste-reglable { display: block; margin: 6px 0; }
+.compose.faute { padding: 3px; border-radius: 8px; }
+.compose.corrige { border: 0; }
+.compose.corrige .champ, .compose.corrige .champ-liste { border: 4px double #1d6b32; }
+.compose.bon .champ, .compose.bon .champ-liste { border: 3px solid #1d6b32; }
+.compose.bon .choix, .compose.corrige .choix { border: 0; }
+.invite-formes { display: block; font-size: 18px; }
+.place-forme { display: inline-block; margin-top: 4px; }
+.avec-formes > .enveloppe-boutons { display: block; }
+.compose > .ancienne { position: relative; text-decoration: none; white-space: nowrap; }
+.compose > .ancienne::after { content: ""; position: absolute; top: 50%; right: -5px; left: -5px; border-top: 3px solid #7f0a0d; transform: rotate(-14deg); }
+.compose > .ancienne > .formule { background: none; }
+.fraction .compose.liste-reglable { margin: 2px 0; white-space: normal; }
+.fraction .commandes-liste { justify-content: center; }
+.unite-forme { white-space: nowrap; }
+.champ.nombre { min-width: 64px; }
+.bonne-forme { padding: 4px 10px; border: 4px double #1d6b32; border-radius: 6px; }
+.autre-forme { color: #1d6b32; font-weight: bold; }
+.place-exposant { position: relative; top: -14px; margin-left: 2px; vertical-align: top; }
+.place-exposant .champ.nombre { min-width: 50px; font-size: 19px; }
+.sous-racine { position: relative; display: inline-block; margin-top: 4px; padding: 5px 4px 2px 20px; vertical-align: middle; }
+.sous-racine::before { content: ""; position: absolute; top: 0; right: 0; left: 18px; border-top: 2px solid currentColor; }
+.sous-racine svg { position: absolute; top: 0; left: 0; width: 19px; height: 100%; }
+.sous-racine path { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.element-liste { display: inline-block; margin: 3px 0; }
+.liste-lignes .element-liste { display: block; }
+.separateur { display: inline-block; min-width: 26px; text-align: center; font-weight: bold; }
+.commandes-liste { display: flex; flex-wrap: wrap; margin-top: 4px; }
+.commandes-liste .touche { margin: 4px 8px 4px 0; padding: 0 14px; }
+.commandes-liste .touche:disabled { opacity: .45; }
+.champ.mot-libre { min-width: 170px; }
+.pave-lettres { grid-template-columns: repeat(7, 1fr); }
+.pave-lettres .large { grid-column: span 3; }
+.pave-lettres .large + .large { grid-column: span 4; }
+@media (min-width: 600px) and (max-width: 899px) { .pave-lettres { grid-template-columns: repeat(12, 1fr); } }
+@media (min-width: 900px) { main.avec-figure > .figure { position: -webkit-sticky; position: sticky; top: 8px; } }

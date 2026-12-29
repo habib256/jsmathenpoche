@@ -1,0 +1,84 @@
+/*
+ * fonctions-et-donnees.css — tableaux de signes et de variations, arbres, histogrammes, schémas
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.tableau-fonction { max-width: 100%; margin: 8px 0; padding: 4px; overflow-x: auto; }
+.tableau-fonction table { margin: 0 auto; border: 2px solid #1c2733; border-collapse: collapse; background: #fff; }
+.tableau-fonction th { min-width: 60px; padding: 4px 8px; border-right: 2px solid #1c2733; font-size: 21px; font-weight: normal; text-align: center; }
+.tableau-fonction tr + tr > * { border-top: 2px solid #1c2733; }
+.tableau-fonction td { position: relative; padding: 4px 2px; font-size: 21px; text-align: center; white-space: nowrap; }
+.nom-fonction { font-style: italic; font-family: "Times New Roman", Times, serif; font-size: 23px; }
+.tableau-fonction .borne { min-width: 44px; padding: 4px; }
+.tableau-fonction .intervalle { min-width: 52px; }
+.ligne-x td, .ligne-signes td { height: 54px; }
+.ligne-signes .intervalle { min-width: 70px; font-size: 26px; font-weight: bold; }
+.interieure-t { background: linear-gradient(#5d7389 27%, transparent 27%, transparent 73%, #5d7389 73%) center / 2px 100% no-repeat; }
+.ligne-x .interieure-t, .ligne-variations .interieure-t { background: none; }
+.interdite { background: linear-gradient(to right, #1c2733 2px, transparent 2px, transparent 6px, #1c2733 6px) center / 8px 100% no-repeat; }
+.lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+.ligne-variations td { padding-top: 0; padding-bottom: 0; vertical-align: top; }
+.ligne-variations .image { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 54px; }
+.fleche-variation { display: block; margin: 0 auto; }
+.fleche-variation path { fill: none; stroke: #1f4e79; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fleche-variation.a-choisir path { stroke: #5d7389; stroke-width: 2; stroke-dasharray: 5 6; }
+.fleche-variation text { font-size: 24px; font-weight: bold; }
+.fleche-a-choisir { display: block; min-width: 66px; margin: 0 1px; padding: 0; background: #f4f7fa; }
+.signe-a-choisir { width: 60px; font-size: 28px; }
+.fleche-a-choisir.bon, .signe-a-choisir.bon { border: 3px solid #1d6b32; }
+.fleche-a-choisir.corrige, .signe-a-choisir.corrige { border: 4px double #1d6b32; }
+.fleche-a-choisir.corrige path, .fleche-a-choisir.bon path { stroke: #1d6b32; }
+/* Quatre intervalles ou plus : tout doit tenir sur 800 px de large. */
+.tableau-serre th { min-width: 44px; padding: 4px; }
+.tableau-serre .borne { padding: 4px 1px; }
+.tableau-serre .fleche-variation { width: 44px; }
+.tableau-serre .fleche-a-choisir { min-width: 48px; }
+.tableau-serre .ligne-signes .intervalle { min-width: 50px; }
+.tableau-serre .signe-a-choisir { width: 48px; min-width: 48px; }
+.bloque .touche { cursor: default; }
+.champ.case-fonction { min-width: 60px; padding: 6px 4px; font-size: 21px; }
+.tableau-fonction .enveloppe { display: inline-block; }
+.tableau-fonction .ancienne { display: block; margin: 2px 0 0; font-weight: normal; }
+.nombre-colonnes { padding: 4px; border-radius: 8px; }
+.nombre-colonnes .touche { min-width: 52px; margin: 2px 0 2px 8px; }
+.nombre-colonnes .touche:disabled { opacity: 1; color: #5d7389; }
+.nombre-colonnes .touche[aria-pressed="true"]:disabled { color: #fff; }
+.nombre-colonnes.bon { border: 3px solid #1d6b32; }
+.courbe-et-tableau > svg, .courbe-et-tableau > div > svg { display: block; width: 100%; max-height: 42vh; }
+.tableau-colonnes { margin: 6px 0; border-radius: 8px; }
+.tableau-colonnes table td { border-left: 1px solid #5d7389; padding: 6px 4px; }
+.tableau-colonnes th { font-size: 18px; font-weight: bold; }
+.case-classe { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; font-size: 18px; }
+.case-classe > span { margin: 2px; }
+.champ.case-colonne { min-width: 50px; padding: 6px 2px; font-size: 20px; }
+.graphique-donnees { display: block; width: 100%; max-height: 52vh; }
+[data-manipuler="fonctions-et-donnees:histogramme"] svg > :not(.barre-a-tirer) { pointer-events: none; }
+.baton { fill: none; stroke: #1f4e79; stroke-width: 7; }
+.ligne-donnees { fill: none; stroke: #1f4e79; stroke-width: 3; stroke-linejoin: round; }
+.point-donnees { fill: #1f4e79; stroke: #fff; stroke-width: 1; }
+.arbre-probabilites { padding: 2px; overflow-x: auto; }
+.arbre-probabilites svg { display: block; width: 100%; max-height: none !important; }
+.arbre-probabilites .cadre { display: inline-block; width: 100%; }
+.arbre-probabilites .trait { stroke: #5d7389; stroke-width: 2; }
+.arbre-probabilites .champ { min-width: 48px; padding: 6px 4px; font-size: 21px; }
+.case-arbre { display: inline-block; }
+.sur-branche { background: #fff; }
+.schema-operateurs { max-width: 100%; margin: 8px 0; padding: 4px; overflow-x: auto; }
+.titre-schema { margin: 0 0 4px !important; font-size: 17px; font-weight: bold; text-align: center; }
+.chaine-schema { display: flex; align-items: center; width: -webkit-max-content; width: max-content; margin: 0 auto; }
+.nombre-schema { display: inline-block; min-width: 56px; padding: 8px 10px; border: 2px solid #1f4e79; border-radius: 6px; background: #fff; font-weight: bold; text-align: center; white-space: nowrap; }
+.lien-schema { display: flex; flex-direction: column; min-width: 84px; margin: 0 4px; }
+.aller-schema, .retour-schema { display: flex; flex-direction: column; align-items: center; }
+.operateur { min-height: 28px; padding: 2px 6px; white-space: nowrap; text-align: center; }
+.operateur.retour { color: #8a4b00; }
+.fleche-operateur { display: block; width: 100%; height: 16px; }
+.fleche-operateur path { fill: none; stroke: #1f4e79; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.retour-schema .fleche-operateur path { stroke: #8a4b00; stroke-dasharray: 7 4; }
+.schema-operateurs .champ { min-width: 58px; padding: 6px 6px; }
+.debout .chaine-schema { flex-direction: column; }
+.debout .lien-schema { flex-direction: row-reverse; justify-content: center; margin: 4px 0; }
+.debout .aller-schema, .debout .retour-schema { min-width: 90px; flex-direction: row-reverse; justify-content: flex-end; }
+.debout .fleche-operateur { width: 16px; height: 60px; }

@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   // Verre A droit et verre B évasé, remplis chacun avec la même quantité de jus.
   const verres = function (zone, q) {
     const s = MEP.svg('svg', { viewBox: '0 0 360 210', role: 'img', 'aria-label': 'Verre A à bords droits et verre B évasé, plus large en haut qu’en bas' }, zone);
@@ -100,17 +100,17 @@
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !', e1: 'Une erreur !', e2: 'Deux erreurs !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
-    figure: function (q, zone, champ) { return MEP.problemes.figure(exo, q, zone, champ); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
+    figure: function (q, zone, champ) { return MEP.problemes6N5.figure(exo, q, zone, champ); },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Agrandir ou réduire sans déformer, c’est multiplier ou diviser toutes les longueurs par le même nombre.'), p('Exemple : un rectangle mesure 4 cm de large et 7 cm de long. Son agrandissement mesure 20 cm de large.'),
         liste(['20 = 5 × 4 : la largeur est 5 fois plus grande.', 'La longueur est donc aussi 5 fois plus grande : 5 × 7 = 35, donc 35 cm.']),
         p('Attention ! Deux quantités ne sont pas toujours proportionnelles. À 10 ans, Léa mesure 140 cm. On ne peut pas en déduire sa taille à 20 ans : elle ne sera pas 2 fois plus grande.'));

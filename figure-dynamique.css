@@ -1,0 +1,77 @@
+/*
+ * figure-dynamique.css — style de la figure dynamique
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.figure-dynamique > svg { background: #fff; }
+.fd-scene { pointer-events: none; }
+.fd-trait, .fd-arc, .fd-droit, .fd-codage, .fd-graduation, .fd-croix { fill: none; stroke: #1c2733; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fd-croix { stroke-width: 2.4; }
+.fd-codage { stroke-width: 2.2; }
+.fd-graduation { stroke-width: 1.8; }
+.fd-pointe { fill: #1c2733; stroke: none; }
+.fd-poly { fill: #dce9f5; fill-opacity: .55; stroke: #1f4e79; stroke-width: 2.6; stroke-linejoin: round; }
+.fd-secteur { fill: #f3b84b; fill-opacity: .38; stroke: none; }
+.fd-arc { stroke: #8a4b00; }
+.fd-nom, .fd-mesure { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.formule-svg.fd-nom { paint-order: normal; stroke: none; stroke-width: 0; }
+.fd-mesure { fill: #6b3500; font-weight: bold; }
+/* Styles au choix : chacun a sa couleur et son trait */
+.fd-fin { stroke: #5d7389; stroke-width: 1.4; }
+.fd-tirets { stroke-dasharray: 9 6; }
+.fd-epais { stroke-width: 4; }
+.fd-vide { fill: none; }
+.fd-1 { stroke: #0b4f9e; stroke-width: 3; }
+.fd-2 { stroke: #a34a00; stroke-width: 3; stroke-dasharray: 14 5; }
+.fd-3 { stroke: #5b2a86; stroke-width: 3; stroke-dasharray: 5 5; }
+.fd-pointe.fd-1 { fill: #0b4f9e; } .fd-pointe.fd-2 { fill: #a34a00; } .fd-pointe.fd-3 { fill: #5b2a86; }
+.fd-secteur.fd-1, .fd-poly.fd-1 { fill: #9cc3ea; } .fd-secteur.fd-2, .fd-poly.fd-2 { fill: #f3cfa0; } .fd-secteur.fd-3, .fd-poly.fd-3 { fill: #d3c3e6; }
+.fd-secteur { stroke: none; }
+/* Ce que l'élève construit */
+.fd-trait.fd-eleve, .fd-croix.fd-eleve { stroke: #0b4f9e; stroke-width: 3; }
+.fd-poly.fd-eleve { fill: #9cc3ea; stroke: #0b4f9e; stroke-width: 3.5; }
+.lettre.fd-eleve { fill: #0b4f9e; }
+.fd-pointe.fd-eleve { fill: #0b4f9e; stroke: none; } .bon .fd-pointe.fd-eleve, .corrige .fd-pointe.fd-eleve { fill: #1d6b32; }
+.fd-marque, .fd-trait.fd-marque, .fd-croix.fd-marque { stroke: #d98200; stroke-width: 5; stroke-dasharray: none; }
+.fd-vise { fill: none; stroke: #d98200; stroke-width: 3; }
+/* Points à tirer */
+.fd-prise { cursor: grab; }
+.fd-prise:focus { outline: none; }
+.fd-rond { fill: #fff6e6; fill-opacity: .55; stroke: #b36b00; stroke-width: 2; }
+.fd-prise.choisi .fd-rond { stroke: #d98200; stroke-width: 4.5; }
+.fd-prise:focus .fd-rond { stroke: #1f4e79; }
+.faute .fd-rond { stroke: #7f0a0d; stroke-width: 4; stroke-dasharray: 5 4; }
+.bon .fd-rond, .corrige .fd-rond { fill: #d8f0de; stroke: #1d6b32; stroke-width: 4; }
+.bon .fd-trait.fd-eleve, .bon .fd-croix.fd-eleve, .corrige .fd-trait.fd-eleve, .corrige .fd-croix.fd-eleve { stroke: #1d6b32; stroke-width: 3.6; }
+.bon .fd-poly.fd-eleve, .corrige .fd-poly.fd-eleve { fill: #bfe3c9; stroke: #1d6b32; }
+.bon .lettre.fd-eleve, .corrige .lettre.fd-eleve { fill: #1d6b32; }
+/* Mesures, boutons, relevés */
+.fd-mesures { display: flex; flex-wrap: wrap; align-items: center; min-height: 34px; padding: 2px 6px; background: #f4f7fa; border-bottom: 1px solid #c5d0da; }
+.fd-case { margin: 3px 14px 3px 0; white-space: nowrap; }
+.fd-valeur { font-weight: bold; }
+.figure-dynamique .mode { margin: 4px 0 2px; }
+.figure-dynamique .fd-relever { background: #1f4e79; color: #fff; }
+.fd-outils { display: flex; flex-wrap: wrap; }
+.fd-outils .touche { min-height: 44px; margin: 4px 6px 2px 0; padding: 0 10px; }
+.fd-construit .fd-rond { visibility: hidden; }
+.fd-construit > svg { cursor: crosshair; }
+.fd-outils .touche[aria-pressed="true"] { background: #1f4e79; color: #fff; }
+.fd-noms { display: flex; flex-wrap: wrap; align-items: center; }
+.fd-noms .touche { min-width: 48px; min-height: 44px; margin: 4px 6px 2px 0; }
+.fd-releves { margin: 8px 0; }
+.fd-tableau { overflow-x: auto; }
+.fd-tableau .tableau { min-width: 100%; }
+.fd-tableau td { min-width: 46px; height: 36px; }
+.fd-tableau th { text-align: left; }
+.fd-graphique > svg { display: block; width: 100%; max-height: 44vh; }
+.fd-grandeur { display: flex; flex-wrap: wrap; align-items: center; margin: 4px 0; padding: 2px 6px; border: 2px solid transparent; border-radius: 8px; }
+.fd-grandeur .fd-titre { min-width: 150px; margin-right: 10px; }
+.fd-grandeur .fd-valeur { min-width: 84px; text-align: center; }
+.fd-grandeur .touche { min-width: 48px; min-height: 44px; font-size: 22px; }
+.fd-grandeur .touche:disabled { opacity: .45; }
+.fd-grandeur input { flex: 1 1 150px; min-width: 120px; height: 44px; margin: 0 8px 0 14px; }
+.fd-grandeur.faute { border: 2px dashed #7f0a0d; }
+.fd-grandeur.bon, .fd-grandeur.corrige { border: 2px solid #1d6b32; background: #e6f5ea; }

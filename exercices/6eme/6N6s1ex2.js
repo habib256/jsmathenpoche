@@ -106,10 +106,10 @@
     explication: function (q) {
       const g = GRAPHIQUES[q.g], x = g.nomX(q.x[q.i]), y = g.nomY(q.y[q.i]), l = 'le point ' + LETTRES[q.i];
       const chemin = q.sens ? 'On part de l’axe vertical (' + y + ')' : 'On part de l’axe horizontal (' + x + ')', arrivee = q.sens ? x : y;
-      return MEP.problemes.blocs([chemin + ', et on suit les pointillés jusqu’au point' + (q.lettre ? ' : c’est ' + l + '.' : '. Puis on va jusqu’à l’autre axe : on lit ' + arrivee + '.')].concat(g.note && !q.lettre ? g.note : []));
+      return MEP.problemes6N5.blocs([chemin + ', et on suit les pointillés jusqu’au point' + (q.lettre ? ' : c’est ' + l + '.' : '. Puis on va jusqu’à l’autre axe : on lit ' + arrivee + '.')].concat(g.note && !q.lettre ? g.note : []));
     },
     consigne: function (q, champ) {
-      const g = GRAPHIQUES[q.g], p = MEP.problemes.p, t = (q.lettre ? g.point : g.nombre)[q.sens].replace('{x}', g.x(q.x[q.i])).replace('{y}', g.y(q.y[q.i]));
+      const g = GRAPHIQUES[q.g], p = MEP.problemes6N5.p, t = (q.lettre ? g.point : g.nombre)[q.sens].replace('{x}', g.x(q.x[q.i])).replace('{y}', g.y(q.y[q.i]));
       if (q.lettre || exo.genre(q) === 'nom') return [p(g.intro), p(t), champ('reponse')];
       return [p(g.intro), p(t), p('Réponse : ' + g.avant[q.sens] + '{reponse}' + g.apres[q.sens], champ)];
     },
@@ -142,7 +142,7 @@
       } };
     },
     aide: function (zone) {
-      const p = MEP.problemes.p;
+      const p = MEP.problemes6N5.p;
       MEP.dessinerQuadrillage(zone, { colonnes: 5, lignes: 6, pasY: 26, pasX: 60, repere: { x: ['0', '1', '2', '3', '4', '5'], y: ['0', '5', '10', '15', '20', '25', '30'], titreX: 'Âge du chiot (mois)', titreY: 'Taille (cm)' }, titre: 'Exemple : à 3 mois, le chiot mesure 20 cm.',
         fond: function (parent, place) {
           const a = place(3, 0), b = place(3, 4), c = place(0, 4);

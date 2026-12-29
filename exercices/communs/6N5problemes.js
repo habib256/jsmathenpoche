@@ -23,7 +23,7 @@
   // Réponse comparable : 6,30 et 6,3 sont le même prix.
   const sansZeros = function (r) { return JSON.stringify(r).replace(/(,\d*[1-9])0+(?=")/g, '$1'); };
 
-  const P = MEP.problemes = {
+  const P = MEP.problemes6N5 = {
     T: function (n) { return MEP.nb(n).texte(); },
     prix: function (n) { return MEP.fractions.prix(n); }, // 1,5 -> « 1,50 »
     euros: function (n) { return P.prix(n) + BLANC + '€'; }, // 1,5 -> « 1,50 € »

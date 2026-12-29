@@ -1,0 +1,107 @@
+/* zones.css — éléments à toucher, à barrer, régions à griser, échelle verticale. GNU GPL v3 ou ultérieure. */
+.zones > svg { cursor: pointer; }
+.zones.bloquee > svg { cursor: default; }
+.zones .mode { flex: 1 0 100%; padding: 4px 6px 0; }
+.zone { outline: none; }
+.zone path, .zone circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.zone .zone-base { stroke: #1c2733; stroke-width: 2.2; }
+.zone-surface .zone-base { fill: #f3b84b; fill-opacity: .22; stroke-width: 1.6; }
+.zone .zone-halo, .zone .zone-marque, .zone .zone-anneau { stroke: none; }
+.zone.vise .zone-halo, .zone:focus .zone-halo { stroke: #d98200; stroke-opacity: .55; stroke-width: 15; }
+.zone-point.vise .zone-halo, .zone-point:focus .zone-halo { stroke-width: 26; }
+.zone.choisi .zone-marque { stroke: #0b4f9e; stroke-width: 6; }
+.zone-surface.choisi .zone-marque, .zone-surface.bon .zone-marque, .zone-surface.corrige .zone-marque { stroke-width: 4; }
+.zone.choisi .zone-anneau { stroke: #0b4f9e; stroke-width: 3; }
+.zone.bon .zone-marque, .zone.corrige .zone-marque { stroke: #1d6b32; stroke-width: 7; }
+.zone.bon .zone-anneau, .zone.corrige .zone-anneau { stroke: #1d6b32; stroke-width: 4; }
+.zone.refuse .zone-marque { stroke: #7f0a0d; stroke-width: 4; stroke-dasharray: 7 8; }
+.zone.refuse .zone-anneau { stroke: #7f0a0d; stroke-width: 3; stroke-dasharray: 6 5; }
+.zone .zone-hachures { stroke: none; }
+.zone-motif { fill: none; stroke: #0b4f9e; stroke-width: 4; }
+.zone-tbon { stroke: #1d6b32; }
+.zone-trefus { stroke: #7f0a0d; stroke-width: 2; }
+.zone-t1 { stroke: #0b4f9e; } .zone-t2 { stroke: #b34700; } .zone-t3 { stroke: #5b2a86; } .zone-t4 { stroke: #1c2733; }
+.zone.zone-c1 .zone-marque { stroke: #0b4f9e; }
+.zone.zone-c2 .zone-marque { stroke: #b34700; stroke-dasharray: 18 9; }
+.zone.zone-c3 .zone-marque { stroke: #5b2a86; stroke-dasharray: 4 10; }
+.zone.zone-c4 .zone-marque { stroke: #1c2733; stroke-dasharray: 20 8 3 8; }
+.zone-coche { visibility: hidden; pointer-events: none; }
+.zone-coche circle { fill: #fff; stroke: #0b4f9e; stroke-width: 2.5; }
+.zone-coche text { font-size: 16px; font-weight: bold; fill: #0b4f9e; }
+.zone-coche.choisi, .zone-coche.bon, .zone-coche.corrige, .zone-coche.refuse { visibility: visible; }
+.zone-coche.zone-c2 circle { stroke: #b34700; } .zone-coche.zone-c2 text { fill: #8a3700; }
+.zone-coche.zone-c3 circle { stroke: #5b2a86; } .zone-coche.zone-c3 text { fill: #5b2a86; }
+.zone-coche.zone-c4 circle { stroke: #1c2733; } .zone-coche.zone-c4 text { fill: #1c2733; }
+.zone-coche.bon circle, .zone-coche.corrige circle { fill: #1d6b32; stroke: #1d6b32; }
+.zone-coche.bon text, .zone-coche.corrige text { fill: #fff; }
+.zone-coche.refuse circle { stroke: #7f0a0d; stroke-dasharray: 4 3; } .zone-coche.refuse text { fill: #7f0a0d; }
+.zone-dessus, .zone-lignes, .zone-suivi { pointer-events: none; }
+.zone-tirets { stroke-dasharray: 8 6; }
+.zone-bilan { margin: 4px 8px; font-weight: bold; color: #1d6b32; }
+.zone-pinceau { display: inline-flex; align-items: center; }
+.zone-pastille { display: inline-block; width: 26px; height: 26px; margin-right: 6px; border-radius: 13px; background: #0b4f9e; color: #fff; line-height: 26px; text-align: center; }
+.zone-c2 .zone-pastille { background: #b34700; } .zone-c3 .zone-pastille { background: #5b2a86; } .zone-c4 .zone-pastille { background: #1c2733; }
+.zone-pinceau[aria-pressed="true"] .zone-pastille { box-shadow: 0 0 0 2px #fff; }
+/* Expression, facteurs, liste, tableau */
+.zone-formule { display: inline-flex; flex-wrap: wrap; align-items: center; vertical-align: middle; font-size: 28px; }
+.zone-formule > .formule { margin: 4px 0; }
+.zone-mot { position: relative; min-width: 46px; min-height: 48px; margin: 4px 3px; padding: 0 8px; border: 2px solid #5d7389; font-size: inherit; line-height: 1.2; }
+.zone-mot .formule { font-weight: bold; }
+.zone-mot[aria-pressed="true"], .zone-mot:active { background: #dce9f5; color: #1c2733; }
+.zone-mot.choisi { border: 4px solid #0b4f9e; padding: 0 6px; }
+.zone-mot.barre-ici { background: #f4f7fa; }
+.zone-rature { position: absolute; left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+.zone-rature.zone-rature path { fill: none; stroke: #b34700; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.barre-ici > .zone-rature, .zone-facteur > .zone-rature { visibility: visible; }
+.zone-mot.faute, .zone-mot.refuse { border: 3px dashed #7f0a0d; padding: 0 7px; }
+.zone-mot.bon, .zone-mot.corrige { border: 4px double #1d6b32; padding: 0 6px; background: #e6f5ea; }
+.bon > .zone-rature path, .corrige > .zone-rature path { stroke: #1d6b32; }
+.zone-verdict { position: absolute; right: -8px; top: -10px; width: 22px; height: 22px; border-radius: 11px; background: #1d6b32; color: #fff; font-size: 15px; font-weight: bold; line-height: 22px; text-align: center; }
+.refuse > .zone-verdict { background: #7f0a0d; }
+.bloquee .zone-mot { cursor: default; }
+/* Le reste est hors du flux : le signe × reste en face du nombre barré. */
+.zone-etage { position: relative; display: inline-block; min-width: 62px; text-align: center; }
+.zone-etage.au-dessus { margin-top: 50px; } .zone-etage.au-dessous { margin-bottom: 50px; }
+.zone-fini .zone-etage { min-width: 0; } .zone-fini .au-dessus { margin-top: 26px; } .zone-fini .au-dessous { margin-bottom: 26px; }
+.zone-etage > .zone-reste, .zone-etage > .zone-petit { position: absolute; left: 0; width: 100%; }
+.au-dessus > .zone-reste, .au-dessus > .zone-petit { bottom: 100%; } .au-dessous > .zone-reste, .au-dessous > .zone-petit { top: 100%; }
+.zone-reste .champ { min-width: 48px; padding: 6px 4px; font-size: 20px; border-style: dashed; }
+.zone-reste.cache { visibility: hidden; }
+.zone-facteur { position: relative; display: inline-block; padding: 0 5px; }
+.zone-facteur > .zone-rature path { stroke-width: 2; }
+.zone-p2 > .zone-rature path { stroke: #0b4f9e; } .zone-p3 > .zone-rature path { stroke: #5b2a86; }
+.zone-petit { color: #8a3700; font-size: .75em; font-weight: bold; line-height: 1.2; }
+.zone-liste { display: block; }
+.zone-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); grid-gap: 6px; margin-bottom: 8px; font-size: 20px; }
+.zone-grille .zone-mot { margin: 0; min-width: 44px; border-width: 1px; }
+.zone-liste > .touche { padding: 0 12px; }
+.zone-classe { border-width: 3px !important; }
+.zone-classe.zone-c1 { border-color: #0b4f9e; background: #dce9f5; } .zone-classe.zone-c2 { border-color: #b34700; background: #fbe6d6; }
+.zone-classe.zone-c3 { border-color: #5b2a86; background: #ece3f5; } .zone-classe.zone-c4 { border-color: #1c2733; background: #e8ebee; }
+.zone-c1 > .zone-verdict { background: #0b4f9e; } .zone-c2 > .zone-verdict { background: #b34700; } .zone-c3 > .zone-verdict { background: #5b2a86; } .zone-c4 > .zone-verdict { background: #1c2733; }
+.zone-tableau { display: block; max-width: 100%; overflow-x: auto; }
+.zone-tableau .zone-mot { width: calc(100% - 6px); font-size: 18px; }
+.zone-tableau .zone-prise { background: #dce9f5; }
+/* Échelle verticale */
+.zones-echelle > svg { cursor: ns-resize; }
+.ech-verre { fill: #fff; stroke: #1c2733; stroke-width: 2.2; }
+.ech-liquide { fill: #c4372b; }
+.ech-trait { fill: none; stroke: #1c2733; stroke-width: 1.4; } .ech-trait.fort { stroke-width: 2.6; }
+.ech-axe { fill: none; stroke: #1c2733; stroke-width: 2.4; }
+.ech-nombre { font-size: 20px; font-weight: bold; }
+.ech-rez { font-size: 16px; font-weight: normal; }
+.ech-terre { fill: #d9cbb5; } .ech-sol { fill: none; stroke: #3f6b2a; stroke-width: 5; }
+.ech-etage { fill: #f7f3ea; stroke: #1c2733; stroke-width: 1.4; } .ech-etage.sous-sol { fill: #b9c1ca; }
+.ech-etage.colorie { fill: #f0a49c; stroke: #7f0a0d; stroke-width: 2.6; } .ech-raie { fill: none; stroke: #7f0a0d; stroke-width: 1.4; }
+.ech-fenetre { fill: #bcd9f2; stroke: #5d7389; stroke-width: .7; }
+.ech-fleche { fill: none; stroke: #0b4f9e; stroke-width: 2.6; } .ech-nom { fill: #0b4f9e; font-size: 22px; }
+.ech-marque { outline: none; }
+.ech-pointe { fill: #0b4f9e; stroke: #fff; stroke-width: 1.5; } .ech-ligne { fill: none; stroke: #0b4f9e; stroke-width: 4; }
+.ech-choix { fill: #9cc3ea; stroke: #0b4f9e; stroke-width: 4; }
+.ech-marque:focus .ech-pointe { stroke: #d98200; stroke-width: 4; }
+.ech-verdict { font-size: 24px; font-weight: bold; }
+.ech-marque.faute .ech-pointe { fill: #fff; stroke: #7f0a0d; stroke-width: 3; stroke-dasharray: 5 3; }
+.ech-marque.refuse .ech-pointe { fill: #fff; stroke: #7f0a0d; stroke-width: 2.5; } .ech-marque.refuse .ech-ligne { stroke: #7f0a0d; stroke-dasharray: 6 5; } .ech-marque.refuse text { fill: #7f0a0d; }
+.ech-marque.refuse .ech-choix, .ech-marque.faute .ech-choix { fill: #fff; stroke: #7f0a0d; stroke-dasharray: 7 5; }
+.ech-marque.bon .ech-pointe, .ech-marque.corrige .ech-pointe { fill: #1d6b32; } .ech-marque.bon .ech-ligne, .ech-marque.corrige .ech-ligne { stroke: #1d6b32; } .ech-marque.bon text, .ech-marque.corrige text { fill: #1d6b32; }
+.ech-marque.bon .ech-choix, .ech-marque.corrige .ech-choix { fill: #bfe3c9; stroke: #1d6b32; }

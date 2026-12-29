@@ -35,7 +35,7 @@
     coefficients: function (q) { return { k: [q.bas, 'Coefficient de la première ligne à la seconde', 'fraction', q.haut], m: [q.haut, 'Coefficient de la seconde ligne à la première', 'fraction', q.bas] }; },
     cases: function (q) { const r = {}; q.trous.forEach(function (c) { r[c] = [exo.valeur(q, c), (c[0] === 'a' ? 'Première' : 'Seconde') + ' ligne, colonne ' + c[1]]; }); return r; },
     verifier: function (q, r) {
-      const P = MEP.problemes, k = P.comparer(exo.coefficients(q), r), c = P.comparer(exo.cases(q), r);
+      const P = MEP.problemes6N5, k = P.comparer(exo.coefficients(q), r), c = P.comparer(exo.cases(q), r);
       if (k.code === 'vide' && c.code === 'vide') return 'vide';
       if (k.code === 'vide') return 'incomplet';
       if (k.code === 'e1') return 'coefficient';
@@ -56,13 +56,13 @@
         const descend = t[0] === 'b', su = T(exo.valeur(q, (descend ? 'a' : 'b') + t[1])), n = descend ? q.bas : q.haut, den = descend ? q.haut : q.bas;
         l.push(['Colonne ' + t[1] + ' : ' + su + ' × ', F.fr(n, den), ' = ' + su + ' × ' + n + ' ÷ ' + den + ' = ' + T(exo.valeur(q, t)) + '.']);
       });
-      return MEP.problemes.blocs(l);
+      return MEP.problemes6N5.blocs(l);
     },
     figure: function (q, zone, champ) {
       const ligne = function (l, nom) { return [nom].concat(['1', '2', '3'].map(function (c) { return q.trous.indexOf(l + c) >= 0 ? champ(l + c) : T(exo.valeur(q, l + c)); })); };
       zone.append(MEP.tableauProportionnel([ligne('a', 'Première grandeur'), ligne('b', 'Seconde grandeur')], { gauche: MEP.fraction(champ('kn'), champ('kd')), droite: MEP.fraction(champ('mn'), champ('md')) }));
     },
-    consigne: function () { return MEP.problemes.p('Ce tableau est un tableau de proportionnalité. Trouve d’abord les deux coefficients, écrits sous forme de fractions. Calcule ensuite les deux valeurs manquantes.'); },
+    consigne: function () { return MEP.problemes6N5.p('Ce tableau est un tableau de proportionnalité. Trouve d’abord les deux coefficients, écrits sous forme de fractions. Calcule ensuite les deux valeurs manquantes.'); },
     saisie: function (q) {
       const champs = { kn: { max: 5, etiquette: 'Coefficient vers le bas, numérateur' }, kd: { max: 5, etiquette: 'Coefficient vers le bas, dénominateur' }, mn: { max: 5, etiquette: 'Coefficient vers le haut, numérateur' }, md: { max: 5, etiquette: 'Coefficient vers le haut, dénominateur' } }, c = exo.cases(q);
       Object.keys(c).forEach(function (n) { champs[n] = { max: 7, etiquette: c[n][1] }; });
@@ -78,7 +78,7 @@
     },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const F = MEP.fractions, p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const F = MEP.fractions, p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Exemple :'), MEP.tableauProportionnel([['Première grandeur', '5', '20', '?'], ['Seconde grandeur', '2', '?', '14']], { gauche: F.fr(2, 5), droite: F.fr(5, 2) }),
         p('Étape 1 : on cherche les coefficients avec la colonne complète.'), liste([['Pour passer de 5 à 2, on multiplie par ', F.fr(2, 5), ' : on multiplie par 2 et on divise par 5.'], ['Pour passer de 2 à 5, on multiplie par ', F.fr(5, 2), ' : on multiplie par 5 et on divise par 2.']]),
         p('Étape 2 : on calcule les valeurs manquantes, avec la calculatrice si besoin.'), liste(['Seconde grandeur : 20 × 2 ÷ 5 = 8.', 'Première grandeur : 14 × 5 ÷ 2 = 35.']), p('Si tu valides avec les deux coefficients seulement, on te dit s’ils sont justes.'));

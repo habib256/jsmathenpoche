@@ -141,7 +141,7 @@ const c = geo.cibles([oblique, { type: 'point', p: A }]);
 
 /* ---------- Les six exercices ---------- */
 [1, 2, 3, 4, 5, 6].forEach(function (i) {
-  const exo = require('../exercices/6eme/6G0s1ex' + i + '.js'), nom = ['crayon', 'regle', 'equerre', 'rapporteur', 'requerre', 'compas'][i - 1];
+  const exo = require('./commun.js').charger('6G0s1ex' + i), nom = ['crayon', 'regle', 'equerre', 'rapporteur', 'requerre', 'compas'][i - 1];
   const base = { visible: true, x: 40, y: 60, rotation: 0, ecart: 60, glisse: 0 };
   const lu = function (e, objets) { const r = { gestes: 1, objets: objets || [], instruments: {} }; r.instruments[nom] = Object.assign({}, base, e); return r; };
   for (let g = 0; g < 400; g++) {

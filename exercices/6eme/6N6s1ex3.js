@@ -63,13 +63,13 @@
     },
     explication: function (q) {
       const g = GRAPHIQUES[q.g], nom = g.noms[q.n][1], v = q.v[q.n];
-      if (q.g < 5) return MEP.problemes.blocs([[g.barres ? 'La barre ' + exo.place(q) + ' monte jusqu’à ' + v + ' : ' : 'Plus la part est grande, plus le secteur est grand. Le secteur ' + exo.place(q) + ' convient : '].concat(g.dire(v, nom), '.')]);
+      if (q.g < 5) return MEP.problemes6N5.blocs([[g.barres ? 'La barre ' + exo.place(q) + ' monte jusqu’à ' + v + ' : ' : 'Plus la part est grande, plus le secteur est grand. Le secteur ' + exo.place(q) + ' convient : '].concat(g.dire(v, nom), '.')]);
       return g.barres ? 'La barre « ' + nom + ' » monte jusqu’à ' + v + '.' : 'Dans la légende, on repère le motif de « ' + nom + ' ». On lit le nombre écrit sur la part qui a ce motif : ' + v + '.';
     },
     consigne: function (q, champ) {
-      const g = GRAPHIQUES[q.g], p = MEP.problemes.p;
+      const g = GRAPHIQUES[q.g], p = MEP.problemes6N5.p;
       if (q.g >= 5) return [p(g.intro), p(g.demande(g.noms[q.n][1])), p('Réponse : {reponse}' + g.unite, champ)];
-      return [p(g.intro), MEP.problemes.liste(g.noms.map(function (n, k) { return g.dire(q.v[k], n[1]); })), p('Place l’étiquette « ' + g.noms[q.n][1] + ' » ' + (g.barres ? 'sous la bonne barre.' : 'à côté de la bonne lettre de la légende.'))];
+      return [p(g.intro), MEP.problemes6N5.liste(g.noms.map(function (n, k) { return g.dire(q.v[k], n[1]); })), p('Place l’étiquette « ' + g.noms[q.n][1] + ' » ' + (g.barres ? 'sous la bonne barre.' : 'à côté de la bonne lettre de la légende.'))];
     },
     saisie: function (q) {
       if (q.g >= 5) return { type: 'champs', max: 5 };
@@ -89,7 +89,7 @@
       return null;
     },
     aide: function (zone) {
-      const p = MEP.problemes.p;
+      const p = MEP.problemes6N5.p;
       MEP.dessinerBarres(zone, { barres: [['a', 'Chats', 4], ['b', 'Chiens', 7], ['c', 'Lapins', 2]], max: 10, graduation: 5, titreY: 'Nombre d’animaux' });
       zone.append(p('Diagramme en barres : on lit sur l’axe vertical la hauteur de chaque barre. Il y a 4 chats, 7 chiens et 2 lapins.'));
       MEP.dessinerSecteurs(zone, { parts: [['a', 'Chats : un quart', 1], ['b', 'Chiens : trois quarts', 3]], total: 4 });

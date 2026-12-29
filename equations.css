@@ -1,0 +1,82 @@
+/* equations.css — équation pas à pas, solutions, axe des solutions, balance. GNU GPL v3 ou ultérieure. */
+.eq-pas { margin: 6px 0; padding: 8px; border: 1px solid #9aa9b7; border-radius: 8px; background: #fff; text-align: center; }
+.eq-pas.faute { border: 3px dashed #7f0a0d; }
+.eq-pas.bon { border: 4px double #1d6b32; }
+.eq-lecture { display: inline-block; min-width: 260px; max-width: 100%; border: 0; padding: 0; }
+.eq-ligne, .eq-saisie { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; min-height: 34px; font-size: 24px; }
+.eq-ligne { position: relative; }
+.eq-gauche { text-align: right; }
+.eq-droite { text-align: left; }
+.eq-signe { min-width: 34px; padding: 0 6px; text-align: center; }
+.eq-marque { position: absolute; right: 4px; top: 2px; font-weight: bold; color: #7f0a0d; }
+.eq-ligne.faute { outline: 3px dashed #7f0a0d; outline-offset: -2px; }
+.eq-depart { font-weight: bold; }
+.eq-historique { max-height: 330px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.eq-pas.corrigee .eq-historique { max-height: none; }
+.eq-note { margin: 2px 0; font-size: 17px; color: #3d4c5a; }
+.eq-travail { margin-top: 8px; padding-top: 8px; border-top: 2px solid #9aa9b7; }
+.eq-travail[hidden] { display: none; }
+.eq-operation, .eq-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
+.eq-operation > *, .eq-actions > * { margin: 3px; }
+.eq-op, .eq-sens { min-width: 48px; min-height: 48px; font-size: 24px; }
+.eq-op[aria-pressed="true"] { outline: 4px solid #0b4f9e; outline-offset: -4px; background: #dce9f5; color: #1c2733; }
+.eq-saisie { margin: 6px 0; }
+.eq-prevue { min-height: 0; }
+.eq-dire { margin: 2px 0; font-weight: bold; color: #7f0a0d; }
+.eq-dire:empty { display: none; }
+.eq-ancienne { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px dotted #5d7389; color: #3d4c5a; }
+.eq-solutions { margin: 6px 0; }
+.eq-valeurs { min-height: 56px; margin-top: 8px; }
+.eq-solution { display: inline-block; margin: 2px 10px 2px 0; white-space: nowrap; }
+/* Balance */
+.eq-balance { display: block; width: 100%; max-width: 720px; max-height: 44vh; margin: 0 auto; }
+.bal-fleau, .bal-plateau { transition: transform .8s ease-in-out; }
+.bal-fleau { transform-origin: 360px 60px; }
+.bal-pied { fill: #5d7389; }
+.bal-fleau path { fill: #1f4e79; }
+.bal-fleau .bal-aiguille { fill: #7f0a0d; }
+.bal-axe { fill: #fff; stroke: #1c2733; stroke-width: 3; }
+.bal-repere, .bal-fil { fill: none; stroke: #1c2733; stroke-width: 2; }
+.bal-coupe { fill: #c9d6e2; stroke: #1c2733; stroke-width: 2; }
+.bal-cale { fill: #f3b84b; stroke: #1c2733; stroke-width: 1.5; }
+.bal-etat { font-size: 18px; font-weight: bold; text-anchor: middle; fill: #1c2733; paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+.bal-piece path, .bal-piece circle { stroke: #1c2733; stroke-width: 2; }
+.bal-piece text { text-anchor: middle; font-size: 19px; font-weight: bold; fill: #1c2733; }
+.bal-disque circle { fill: #a9d0f5; } .bal-triangle path { fill: #f9d58b; } .bal-losange path { fill: #d9c3ec; } .bal-carre path { fill: #e3e8ed; }
+.eq-commandes { display: flex; justify-content: space-around; }
+.eq-commandes[hidden], .eq-actions[hidden] { display: none; }
+.eq-cote { text-align: center; }
+.eq-cote p { margin: 4px 0; font-weight: bold; }
+.eq-rangee { display: flex; align-items: center; justify-content: center; margin: 4px 0; }
+.eq-rangee .touche { min-width: 52px; min-height: 48px; }
+.eq-rangee svg { margin: 0 8px; }
+.eq-masses.faute { outline: 3px dashed #7f0a0d; }
+.eq-essai { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; font-size: 24px; }
+.eq-essai .touche { margin-left: 14px; padding: 0 18px; }
+.bloquee .eq-peser { display: none; }
+.eq-calculs { min-height: 64px; text-align: center; font-size: 22px; }
+.eq-calculs p { margin: 2px 0; }
+/* Axe des solutions */
+.eq-axe { display: block; width: 100%; min-width: 250px; max-width: 420px; }
+.eq-axe-saisie > svg { cursor: pointer; }
+.eq-axe-saisie.bloquee > svg { cursor: default; }
+.eq-axe-saisie.bloquee > .eq-consigne { display: none; }
+.eq-axe-saisie.faute { outline: 3px dashed #7f0a0d; }
+.axe-ligne { fill: none; stroke: #1c2733; stroke-width: 2.5; }
+.axe-tiret { fill: none; stroke: #1c2733; stroke-width: 2; }
+.axe-nombre { font-size: 19px; text-anchor: middle; fill: #1c2733; }
+.axe-partie { fill: none; stroke: #a9d0f5; stroke-width: 15; }
+.axe-hachures { fill: none; stroke: #0b4f9e; stroke-width: 3; }
+.axe-crochet { fill: none; stroke: #0b4f9e; stroke-width: 5; stroke-linejoin: round; }
+.axe-partie.axe-c2 { stroke: #f9d58b; } .axe-hachures.axe-c2, .axe-crochet.axe-c2 { stroke: #8a3700; }
+.corrige .axe-partie { stroke: #bfe3c8; } .corrige .axe-hachures, .corrige .axe-crochet { stroke: #1d6b32; }
+.axe-fond, .axe-main { fill: transparent; }
+.axe-zone, .axe-borne { outline: none; }
+.axe-zone:focus .axe-fond { fill: #f3b84b; fill-opacity: .25; }
+.axe-borne:focus .axe-main, .axe-borne.actif .axe-main { stroke: #d98200; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.axe-vide { fill: #fff; stroke: #0b4f9e; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.axe-question { font-size: 20px; font-weight: bold; text-anchor: middle; fill: #0b4f9e; }
+.axe-aucune { font-size: 21px; font-weight: bold; text-anchor: middle; fill: #1c2733; }
+.eq-systeme p { margin: 6px 0 2px; }
+.eq-bloc { margin: 4px 0 4px 18px; }
+@media (prefers-reduced-motion: reduce) { .bal-fleau, .bal-plateau { transition: none; } }

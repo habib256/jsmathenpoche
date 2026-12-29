@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   const NIVEAUX = ['sixième', 'cinquième', 'quatrième', 'troisième'];
   const somme = function (l) { return MEP.nb(l.reduce(function (s, v) { return s + v; }, 0)); };
   const ajouter = function (l) { return 'On additionne : ' + l.map(T).join(' + ') + ' = ' + T(somme(l)) + '.'; };
@@ -139,17 +139,17 @@
     remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
-    figure: function (q, zone, champ) { return MEP.problemes.figure(exo, q, zone, champ); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
+    figure: function (q, zone, champ) { return MEP.problemes6N5.figure(exo, q, zone, champ); },
     regles: function (zone) { MEP.fractions.regles(zone); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Chaque nombre du tableau est à la croisée d’une ligne et d’une colonne. Leurs titres disent ce qu’il représente.'),
         MEP.tableauDonnees([['', 'Chats', 'Chiens'], ['Petits', '7', '4'], ['Grands', '2', '9']]),
         liste(['Combien y a-t-il de grands chiens ? On lit la ligne « Grands » et la colonne « Chiens » : il y en a 9.', 'Combien y a-t-il de chiens ? On additionne les nombres de la colonne « Chiens » : 4 + 9 = 13.']),

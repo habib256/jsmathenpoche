@@ -9,7 +9,7 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   const d = function (n, r) { return MEP.decimal(n, r); };
   // Quotient exact, ou « environ » et la valeur au centième.
   const Q = function (a, b) { const e = MEP.nb(a).divise(b); return e && /^\d+(,\d{1,2})?$/.test(T(e)) ? T(e).replace(/,(\d)$/, ',$10') : 'environ ' + d(Math.floor((200 * a + b) / (2 * b)), 2).texte(2); };
@@ -72,16 +72,16 @@
     remarques: { vide: 'Il faut donner une réponse !' },
     messages: { faux: 'Faux !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
-    figure: function (q, zone, champ) { return MEP.problemes.figure(exo, q, zone, champ); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
+    figure: function (q, zone, champ) { return MEP.problemes6N5.figure(exo, q, zone, champ); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Avec un tableau : cherche si l’on passe toujours de la première ligne à la seconde en multipliant par le même nombre.'),
         MEP.tableauDonnees([['Masse (kg)', '2', '5', '8'], ['Prix (€)', '5', '12,50', '18']], { entetes: 'colonne' }),
         liste(['5 ÷ 2 = 2,5', '12,50 ÷ 5 = 2,5', '18 ÷ 8 = 2,25 : ce n’est pas le même nombre. Ce tableau n’est pas un tableau de proportionnalité.']),

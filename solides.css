@@ -1,0 +1,110 @@
+/*
+ * solides.css — style des solides, des patrons et du globe
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.sol path, .pat path { stroke-linejoin: round; }
+.sol { pointer-events: none; }
+.sol-fond { fill: #e6f0f9; stroke: none; }
+.sol-disque { fill: #f6fafe; }
+.sol-fond-dedans { fill: #f3b84b; fill-opacity: .3; stroke: none; }
+.sol-trait { fill: none; stroke: #1c2733; stroke-width: 2.4; stroke-linecap: round; }
+.sol-cache { stroke-width: 1.8; stroke-dasharray: 6 6; stroke-linecap: butt; }
+.sol-fin { stroke: #44546a; stroke-width: 1.7; }
+.sol-autour { stroke: #5d7389; stroke-width: 1.6; }
+.sol-dedans { stroke: #7f0a0d; stroke-width: 3.6; }
+.sol-dedans.sol-cache { stroke-width: 2.6; stroke-dasharray: 8 6; }
+.sol-fort { stroke: #0b4f9e; stroke-width: 4; }
+.sol-fort.sol-cache { stroke-width: 3; stroke-dasharray: 9 7; }
+.sol-choisi { stroke: #a85f00; stroke-width: 6; }
+.sol-choisi.sol-cache { stroke-width: 5; stroke-dasharray: 10 8; }
+.sol-correction { stroke: #1d6b32; stroke-width: 5; }
+.sol-correction.sol-cache { stroke-width: 4; stroke-dasharray: 10 8; }
+.sol-refuse { stroke: #7f0a0d; stroke-width: 3; stroke-dasharray: 3 6; }
+.sol-coupe { stroke: #a34a00; stroke-width: 3.2; }
+.sol-coupe.sol-cache { stroke-width: 2.4; }
+.sol-plan { fill: #cfe8d5; fill-opacity: .5; stroke: none; }
+.sol-bord-plan { stroke: #1d6b32; stroke-width: 1.6; }
+.sol-section, .sol-polygone { fill: #f3b84b; fill-opacity: .45; stroke: none; }
+.sol-p-correction { fill: #7cc490; }
+.sol-p-refuse { fill: none; }
+.sol-hachure { stroke: #8a4b00; stroke-width: 1.4; stroke-opacity: .55; }
+.sol-liquide { fill: #9cc3ea; fill-opacity: .75; stroke: none; }
+.sol-niveau { fill: #c9e0f6; stroke: #0b4f9e; stroke-width: 1.8; }
+.sol-droit, .sol-angle { fill: none; stroke: #7f0a0d; stroke-width: 1.8; }
+.sol-point { fill: #1c2733; }
+.sol-marque { fill: #a85f00; stroke: #fff; stroke-width: 1.5; }
+.sol-m-fort { fill: #0b4f9e; }
+.sol-m-correction { fill: #1d6b32; }
+.sol-m-refuse { fill: #fff; stroke: #7f0a0d; stroke-width: 3; stroke-dasharray: 3 3; }
+.sol-nom, .sol-cote, .sol-formule { paint-order: stroke; stroke: #fff; stroke-width: 4.5px; stroke-linejoin: round; }
+.sol-nom { font-size: 21px; }
+.sol-p-choisi { fill: none; }
+/* Solide à tourner */
+.sol-tourne { cursor: move; }
+.sol-element { pointer-events: none; }
+.sol-focus { fill: none; stroke: none; }
+.sol-element:focus { outline: none; }
+.sol-element:focus .sol-focus { stroke: #1f4e79; stroke-width: 3; stroke-dasharray: 5 4; }
+.sol-faute > svg { outline: 3px dashed #7f0a0d; outline-offset: -3px; }
+.sol-bilan { margin: 6px 0 0; font-weight: bold; color: #1d6b32; }
+/* Patrons */
+.pat { pointer-events: none; }
+.pat-piece { fill: #e6f0f9; stroke: #1c2733; stroke-width: 2.4; }
+.pat-corrige .pat-piece { fill: #e6f5ea; stroke: #1d6b32; stroke-width: 3; }
+.pat-faute { stroke: #7f0a0d; stroke-width: 4; stroke-dasharray: 9 6; }
+.pat-hachure { stroke: #7f0a0d; stroke-width: 1.6; stroke-opacity: .6; }
+.pat-fin { fill: none; stroke: #44546a; stroke-width: 1.7; }
+.pat-code, .pat-angle { fill: none; stroke: #7f0a0d; stroke-width: 2; }
+.pat-accent { fill: none; stroke-width: 5; }
+.pat-a1 { stroke: #0b4f9e; }
+.pat-a2 { stroke: #a34a00; stroke-dasharray: 13 6; }
+.pat-a3 { stroke: #5b2a86; stroke-dasharray: 3 5; }
+.pat-reglage { display: flex; align-items: center; margin: 2px 14px 2px 0; padding: 0 0 0 6px; border: 1px solid transparent; border-radius: 6px; }
+.pat-reglage.corrige, .pat-reglage.bon { border: 4px double #1d6b32; padding: 4px 8px; }
+.pat-nom { margin-right: 8px; }
+.pat-valeur { display: inline-block; min-width: 64px; margin-right: 6px; text-align: center; font-weight: bold; }
+.pat-avant { margin-left: 8px; color: #7f0a0d; }
+.pat-alerte { min-height: 24px; margin: 2px 0; font-weight: bold; }
+.pat-prise { cursor: move; }
+.pat-bouton { fill: #fff; stroke: #0b4f9e; stroke-width: 2.5; }
+.pat-fleche { fill: none; stroke: #0b4f9e; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Globe */
+.globe { pointer-events: none; }
+.globe-mer { fill: #eef5fb; stroke: #1c2733; stroke-width: 2.4; }
+.globe-ligne { fill: none; stroke: #9fb0c0; stroke-width: 1; }
+.globe-equateur { fill: none; stroke: #7f0a0d; stroke-width: 3; }
+.globe-greenwich { fill: none; stroke: #1d6b32; stroke-width: 3; stroke-dasharray: 10 5; }
+.globe-trait { fill: none; stroke: #0b4f9e; stroke-width: 2.6; }
+.globe-pointille { stroke-dasharray: 4 5; }
+.globe-croix { fill: none; stroke: #0b4f9e; stroke-width: 4; stroke-linecap: round; }
+.globe-texte { paint-order: stroke; stroke: #fff; stroke-width: 4.5px; stroke-linejoin: round; }
+.globe-croix.globe-p2, .globe-trait.globe-p2 { stroke: #a34a00; }
+.globe-croix.globe-correction, .globe-trait.globe-correction { stroke: #1d6b32; }
+.globe-croix.globe-refuse { stroke: #7f0a0d; stroke-width: 2.5; stroke-dasharray: 3 5; }
+/* Perspective à tracer */
+.sol-grille { fill: none; stroke: #c3cdd7; stroke-width: 1; }
+.persp { fill: none; stroke: #0b4f9e; stroke-width: 4; stroke-linecap: round; }
+.persp-cache { stroke-dasharray: 9 7; stroke-linecap: butt; }
+.persp-donne { stroke: #1c2733; stroke-width: 3; }
+.persp-bon { stroke: #1d6b32; stroke-width: 5; }
+.persp-refus { stroke: #7f0a0d; stroke-width: 2; opacity: .8; }
+.persp-vise { opacity: .5; }
+.persp-debut { fill: none; stroke: #0b4f9e; stroke-width: 3; }
+.persp-noeud { fill: #0b4f9e; }
+.persp-curseur { fill: none; stroke: #a34a00; stroke-width: 3; }
+.persp-modele { vertical-align: middle; margin-left: 8px; }
+.persp-modele-trait { stroke: currentColor; stroke-width: 3; }
+/* Animations */
+.anim-dessin { display: block; width: 100%; max-height: 46vh; }
+.animation .commandes { align-items: center; }
+.anim-bouton { min-width: 110px !important; }
+.anim-curseur { flex: 1 1 160px; min-width: 120px; height: 44px; margin: 0 6px; }
+.anim-texte { min-height: 26px; margin: 4px 0; }
+.anim-face { fill: #dbe8f5; fill-opacity: .9; stroke: #1c2733; stroke-width: 2.2; stroke-linejoin: round; }
+.anim-racine { fill: #f7dfae; }
+.anim-lisse { fill: #dbe8f5; stroke: #dbe8f5; stroke-width: 1; }
+.anim-trait { fill: none; stroke: #1c2733; stroke-width: 2.2; stroke-linecap: round; }

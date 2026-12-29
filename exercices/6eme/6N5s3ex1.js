@@ -9,9 +9,9 @@
 (function (racine) {
   'use strict';
   const MEP = racine.MEP;
-  const T = function (n) { return MEP.problemes.T(n); };
+  const T = function (n) { return MEP.problemes6N5.T(n); };
   const d = function (n, r) { return MEP.decimal(n, r); };
-  const E = function (n) { return MEP.problemes.euros(n); };
+  const E = function (n) { return MEP.problemes6N5.euros(n); };
   // a et b : première colonne ; m et n : nombres par lesquels on la multiplie
   const tirer = function (alea) { return MEP.fractions.jusqua(function () { return { a: alea.un([3, 6, 9]), b: alea.un([7, 11, 13]), m: alea.entier(3, 10), n: alea.un([2, 3, 5, 10]) }; }, function (q) { return q.m !== q.n; }); };
   // liens(q) : pour les colonnes 2 et 3, nombre par lequel la première est multipliée, ou ['÷', nombre]
@@ -25,7 +25,7 @@
       dire: function (q) {
         const c = grille(q).colonnes, l = liens(q);
         return ['On compare chaque colonne à la colonne complète.'].concat(trous.map(function (t) {
-          const i = t[1] - 1, k = l[i - 1], su = t[0] === 'a' ? 1 : 0, ecrire = function (r) { return prix === 'ab'[r] ? MEP.problemes.prix : T; }, calcul = function (r) { return ecrire(r)(c[0][r]) + (Array.isArray(k) ? ' ÷ ' + T(k[1]) : ' × ' + T(k)) + ' = ' + ecrire(r)(c[i][r]); };
+          const i = t[1] - 1, k = l[i - 1], su = t[0] === 'a' ? 1 : 0, ecrire = function (r) { return prix === 'ab'[r] ? MEP.problemes6N5.prix : T; }, calcul = function (r) { return ecrire(r)(c[0][r]) + (Array.isArray(k) ? ' ÷ ' + T(k[1]) : ' × ' + T(k)) + ' = ' + ecrire(r)(c[i][r]); };
           return lignes[su] + ' : ' + calcul(su) + '. On fait la même opération pour l’autre grandeur. ' + lignes[1 - su] + ' : ' + calcul(1 - su) + '.';
         }));
       }
@@ -55,16 +55,16 @@
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !', place: 'Bien ! Les quatre nombres de l’énoncé sont bien placés. Calcule maintenant les deux valeurs manquantes !', mal: 'Il faut placer correctement les quatre nombres de l’énoncé dans le tableau !' },
     messages: { faux: 'Faux !', e1: 'Une erreur !', e2: 'Deux erreurs !', placement: 'Faux ! Il faut placer correctement les quatre nombres de l’énoncé dans le tableau !' },
     liste: PROBLEMES,
-    tirer: function (numero, alea, partie) { return MEP.problemes.tirer(exo, numero - 1, alea, partie); },
-    verifier: function (q, r) { return MEP.problemes.verifier(exo, q, r); },
-    solution: function (q) { return MEP.problemes.solution(exo, q); },
-    explication: function (q) { return MEP.problemes.explication(exo, q); },
-    consigne: function (q, champ) { return MEP.problemes.consigne(exo, q, champ); },
-    exemples: function (q) { return MEP.problemes.exemples(exo, q); },
-    saisie: function (q) { return MEP.problemes.saisie(exo, q); },
+    tirer: function (numero, alea, partie) { return MEP.problemes6N5.tirer(exo, numero - 1, alea, partie); },
+    verifier: function (q, r) { return MEP.problemes6N5.verifier(exo, q, r); },
+    solution: function (q) { return MEP.problemes6N5.solution(exo, q); },
+    explication: function (q) { return MEP.problemes6N5.explication(exo, q); },
+    consigne: function (q, champ) { return MEP.problemes6N5.consigne(exo, q, champ); },
+    exemples: function (q) { return MEP.problemes6N5.exemples(exo, q); },
+    saisie: function (q) { return MEP.problemes6N5.saisie(exo, q); },
     regles: function (zone) { MEP.fractions.regles(zone, true); },
     aide: function (zone) {
-      const p = MEP.problemes.p, liste = MEP.problemes.liste;
+      const p = MEP.problemes6N5.p, liste = MEP.problemes6N5.liste;
       zone.append(p('Exemple : 4 kg de fruits coûtent 9 €. Combien coûtent 12 kg ? Quelle masse peut-on acheter avec 4,50 € ?'), p('Étape 1 : on place les quatre nombres de l’énoncé.'),
         MEP.tableauDonnees([['Masse (kg)', '4', '12', '?'], ['Prix (€)', '9', '?', '4,50']], { entetes: 'colonne' }),
         p('Étape 2 : on compare chaque colonne à la colonne complète. On fait la même opération sur les deux lignes.'), liste(['12 = 4 × 3, donc le prix est 9 × 3 = 27, donc 27 €.', '4,50 = 9 ÷ 2, donc la masse est 4 ÷ 2 = 2, donc 2 kg.']),

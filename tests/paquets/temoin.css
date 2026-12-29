@@ -1,0 +1,3 @@
+/* tests/paquets/temoin.css — style du composant témoin. GNU GPL v3 ou ultérieure. */
+.temoin { display: inline-block; }
+.temoin .compte { display: inline-block; min-width: 60px; text-align: center; font-size: 28px; }
