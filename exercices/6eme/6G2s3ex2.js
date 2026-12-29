@@ -20,8 +20,8 @@
       modules: MODULES.concat('choix'),
       remarques: { vide: 'Il faut saisir une réponse !' },
       messages: { faux: 'Faux !' },
-      tirer: function (numero, alea, partie) { // sur dix questions : quatre fois les propriétés 1 et 2, deux fois la 3
-        const g2 = MEP.g2, avant = partie && partie.precedentes || [], reste = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3];
+      tirer: function (numero, alea, partie) { // sur dix questions : quatre fois les propriétés 2 et 3, deux fois la 1 (trois parallèles)
+        const g2 = MEP.g2, avant = partie && partie.precedentes || [], reste = [2, 2, 2, 2, 3, 3, 3, 3, 1, 1];
         avant.forEach(function (q) { const i = reste.indexOf(q.propriete); if (i >= 0) reste.splice(i, 1); });
         const p = alea.un(reste.length ? reste : [1, 2, 3]), vues = avant.filter(function (q) { return q.propriete === p; }).map(function (q) { return q.nom; });
         const nom = alea.un(g2.figuresDe(p).filter(function (f) { return vues.indexOf(f) < 0; }));

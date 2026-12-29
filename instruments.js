@@ -608,7 +608,8 @@
         if (mieux < 22) { // hors de la feuille : la poignée est ramenée au bord, pour rester à portée du doigt
           p[0] = Math.max(24, Math.min(L - 24, p[0]));
           p[1] = Math.max(24, Math.min(H - 24, p[1]));
-          while (prises.some(function (q) { return geo.distance(p, q) < 46; })) p[0] += p[0] > L / 2 ? -48 : 48;
+          const pas = p[0] > L / 2 ? -48 : 48; // sens choisi une fois pour toutes : sinon la poignée oscille sans fin autour du milieu
+          while (prises.some(function (q) { return geo.distance(p, q) < 46; })) p[0] += pas;
           choix = versInstrument(e, p);
         }
         prises.push(p);
