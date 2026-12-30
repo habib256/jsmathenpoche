@@ -27,6 +27,7 @@
     questions: 5,
     essais: 2,
     modules: ['figure-dynamique', 'champs', 'deroulement', 'nombres', 'figures', 'exercices/communs/6G3figures', 'exercices/communs/4G6s1figures', 'exercices/communs/4G6s1preuve'],
+    styles: ['exercices/4eme/4G6lettres'],
     tirer: function (numero) { return { rang: numero }; },
     temps: function (q) {
       const P = MEP.preuve4G6;

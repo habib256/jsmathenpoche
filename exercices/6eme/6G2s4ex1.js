@@ -61,7 +61,7 @@
       fautes: function (q, r) { const c = exo.verifier(q, r); return c === 'conclusion' ? LIGNES[2] : c === 'donnees' ? LIGNES[0].concat(LIGNES[1]) : []; },
       consigne: function (q) { return [MEP.html('p', {}, 'À partir de la propriété et de la figure, complète les phrases.'), MEP.g2.encadre(q.figure.propriete)]; },
       phrases: function (q, champ) {
-        const h = MEP.html, ligne = function (l) { return h('p', { style: 'line-height:2.5;margin:2px 0' }, ['Les droites (', champ(l[0]), ') et (', champ(l[1]), ') sont ', champ(l[2]), '.']); };
+        const h = MEP.html, ligne = function (l) { return h('p', { 'class': 'phrase', style: 'margin:2px 0' }, ['Les droites (', champ(l[0]), ') et (', champ(l[1]), ') sont ', champ(l[2]), '.']); };
         return [h('strong', {}, 'Données'), ligne(LIGNES[0]), ligne(LIGNES[1]), h('strong', {}, 'Conclusion'), ligne(LIGNES[2])];
       },
       explication: function (q) { return MEP.g2.demonstration(q); },

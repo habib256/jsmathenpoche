@@ -1,0 +1,13 @@
+/*
+ * exercices/4eme/4G6lettres.css — mots à taper à côté d’une figure (4G6s2ex5, 4G6s2ex6, 4G6s5ex4) : colonne plus large, dix lettres par rangée
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+@media (min-width: 1200px) {
+  main.avec-figure:not(.avec-outil) { grid-template-columns: minmax(0, 1fr) 526px; }
+  main.avec-figure .pave-lettres { grid-template-columns: repeat(10, 1fr); }
+  main.avec-figure .pave-lettres .large, main.avec-figure .pave-lettres .large + .large { grid-column: span 4; } /* à côté de « espace », sur la même rangée */
+}

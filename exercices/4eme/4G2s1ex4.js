@@ -86,12 +86,12 @@
       if (!b) return 'zero';
       return a * q.den === b * q.num ? 'juste' : a * q.num === b * q.den ? 'inverse' : 'faux';
     },
-    // L'original accepte une fraction juste non irréductible, et le dit.
+    // L'original accepte une fraction juste non irréductible, et le dit à la place de « Bravo ! ».
     reductible: function (q) { return !q.placer && !!derniere && derniere.q === q && derniere.pgcd > 1 && derniere.a * q.den === derniere.b * q.num; },
-    toujoursExpliquer: function (q) { return exo.reductible(q); },
+    toujoursExpliquer: function (q) { return exo.reductible(q) ? 'Bien, mais la fraction n’est pas irréductible !' : ''; },
     solution: function (q) { return q.placer ? q.cote + ':' + q.rang : { num: String(q.num), den: String(q.den) }; },
     explication: function (q) {
-      if (exo.reductible(q)) { const k = derniere, r = MEP.fraction; return ['Mais ta fraction n’est pas irréductible : ', r(String(k.a), String(k.b)), ' = ', r(String(k.a / k.pgcd), String(k.b / k.pgcd)), '.']; }
+      if (exo.reductible(q)) { const k = derniere, r = MEP.fraction; return ['Fraction simplifiée : ', r(String(k.a), String(k.b)), ' = ', r(String(k.a / k.pgcd), String(k.b / k.pgcd)), '.']; }
       const T = MEP.t4, n = function (r) { return T.nom(q, r); }, d = pgcd(q.num, q.den), petit = q.haut.indexOf(q.x) > 0 ? q.haut : q.bas, part = q.haut === petit ? q.num : q.den, total = q.parts[q.cote];
       const f = MEP.fraction(String(q.num), String(q.den)), s = MEP.fraction(String(q.num / d), String(q.den / d)), rapport = MEP.fraction(n(q.haut), n(q.bas));
       const compte = '[' + n(q.cote) + '] est partagé en ' + total + ' parts égales';

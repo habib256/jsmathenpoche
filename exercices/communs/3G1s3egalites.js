@@ -60,7 +60,7 @@
   };
   R.serre = function (l) { return MEP.html('span', { style: 'white-space:nowrap' }, l); };
   R.suite = function (q, champ) { // champ absent : tout est écrit
-    return MEP.html('p', { style: 'line-height:3.4' }, [].concat.apply([], q.t.map(function (x, i) {
+    return MEP.html('p', { 'class': 'phrase' }, [].concat.apply([], q.t.map(function (x, i) {
       const c = function (r, cle, donne) { return champ && !donne ? champ(cle + (i + 1)) : K().nom(q, r); };
       return [R.serre([MEP.fraction(c(x[0], 'n', x[2]), c(x[1], 'd', x[3])), i + 1 < q.t.length ? ' = ' : '']), ' '];
     })));

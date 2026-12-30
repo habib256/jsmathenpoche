@@ -220,6 +220,9 @@ main.tres-large { max-width: none; }
   main.trois-colonnes .outil { grid-column: 2; }
   main.trois-colonnes .panneau { grid-column: 3; }
 }
+@media (min-width: 900px) { /* calculatrice ou brouillon sans figure : colonne étroite pour l'outil, la question garde sa largeur */
+  main.avec-figure.outil-seul { grid-template-columns: 340px minmax(0, 1fr); max-width: 1120px; }
+}
 @media (min-width: 1100px) {
   .carte { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; }
   .carte > strong { grid-column: span 2; }
@@ -366,6 +369,8 @@ main.tres-large { max-width: none; }
 .proportionnel .donnees { min-width: 0; margin: 8px 0; }
 .cote { display: flex; align-items: center; }
 .coefficient { white-space: nowrap; font-weight: bold; }
+.coefficient .champ { min-width: 74px; }
+.coefficient .ancienne { display: block; margin: 0; } /* sous la case, comme dans le tableau : à côté, elle ferait sortir les coefficients de l'écran */
 .fleche-tableau { width: 30px; height: 100%; max-height: 110px; }
 .fleche-tableau path { fill: none; stroke: #1f4e79; stroke-width: 3; }
 .fleche-tableau.inverse { transform: scaleX(-1); }

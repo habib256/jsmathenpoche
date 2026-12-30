@@ -112,7 +112,7 @@
         A.nomDroite(svg, A.polaire(P, bout, l[2]), n);
       });
       if (f.donnees) zone.append(h('p', { style: 'margin:2px 10px;font-weight:bold' }, f.donnees.reduce(function (t, c, i) { return t.concat(i ? ' et ' : 'On sait que ', A.htmlDroite(c[0]), ' // ', A.htmlDroite(c[1])); }, []).concat('.')));
-      const ligne = function (l) { return h('p', { style: 'line-height:2.6;margin:2px 0' }, l); }, titre = function (t) { return h('strong', {}, t); }, c = {}, p = exo.places(q);
+      const ligne = function (l) { return h('p', { 'class': 'phrase', style: 'margin:2px 0' }, l); }, titre = function (t) { return h('strong', {}, t); }, c = {}, p = exo.places(q);
       p.donnees.concat(p.conclusion).forEach(function (n) { c[n] = champ(n); });
       const phrases = [ligne([titre('Données : '), 'les droites ', c.p, ' et ', c.q, ' sont coupées par la sécante ', c.s, '.'])];
       if (f.sens === 'direct') phrases.push(ligne(['Les droites ', c.c, ' et ', c.d, ' sont ', c.m1, '.']), ligne([titre('Conclusion : ')].concat(f.noms ? ['les angles ', c.x, ' et ', c.y, ' ont la même ', c.m2, '.'] : ['les angles coloriés sont de même ', c.m2, '.'])));

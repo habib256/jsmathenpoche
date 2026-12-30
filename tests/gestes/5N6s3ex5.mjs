@@ -22,7 +22,10 @@ export async function repondre(o, exo, q, reponse, outils) {
   const ecran = p => [x + k * p[0], y + k * p[1]];
   const [px, py] = await o.eval(position);
   if (px !== 250 || py !== 250) { // l'aimant pose le centre du rapporteur sur celui du diagramme
-    await o.geste([[px + 40, py - 25], [px + 80, py - 60], [250 + 45, 250 - 30]].map(ecran));
+    // Sur un petit écran, la zone sensible des ronds numérotés (44 px au moins) couvre une partie du rapporteur : on le prend là où il est libre, comme l'élève.
+    const libre = await o.eval("(()=>{const m=" + JSON.stringify([k, x, y]) + ",p=[" + px + "," + py + "];for(const r of [47,90,130,170])for(const a of [-32,-60,-90,-120,-148]){const d=[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)],v=document.elementFromPoint(m[1]+m[0]*(p[0]+d[0]),m[2]+m[0]*(p[1]+d[1]));if(v&&v.closest('.rapporteur')&&!v.closest('.poignee'))return d;}return null;})()");
+    assert(libre, 'aucune partie du rapporteur n’est accessible au doigt');
+    await o.geste([[px + libre[0], py + libre[1]], [px + libre[0] + 40, py + libre[1] - 35], [250 + libre[0] + 5, 250 + libre[1] - 5]].map(ecran));
     assert.deepStrictEqual((await o.eval(position)).slice(0, 2), [250, 250], 'aimantation du rapporteur');
   }
   const parts = reponse.angles.split(' ').map(Number), buts = parts.slice(0, -1).map((v, i) => parts.slice(0, i + 1).reduce((a, b) => a + b, 0));

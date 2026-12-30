@@ -294,6 +294,12 @@
     return s;
   };
 
+  // Nom d'une mesure : « Angle ABC », « Angle ^ABC^ », « angle ABC : 40° » -> l'angle porte son chapeau. Ne change que l'affichage, jamais le nom lui-même.
+  MEP.nomMesure = function (nom) {
+    const a = /^([Aa]ngle (?:.* )?)\^?((?:[A-Z]’?){3})\^?( .*)?$/.exec(nom);
+    return a ? [a[1], MEP.chapeau(a[2]), a[3] || ''] : [nom];
+  };
+
   // Fraction affichée ; haut et bas : textes, ou champs à compléter.
   MEP.fraction = function (haut, bas) {
     return h('span', { 'class': 'fraction' }, [h('span', { 'class': 'num' }, haut), h('span', { 'class': 'den' }, bas)]);
@@ -610,7 +616,8 @@
     }
     function disposer() {
       const figure = !zone.figure.hidden, ouvert = !zoneOutil.hidden, avant = principal.className;
-      principal.className = figure || ouvert ? 'avec-figure' + (figure && ouvert ? ' avec-outil' + (/^(Calculatrice|Brouillon)/.test(outil.nom.titre) ? ' trois-colonnes' : '') : '') : exo.large ? 'tres-large' : '';
+      const etroit = ouvert && /^(Calculatrice|Brouillon)/.test(outil.nom.titre); // outil qui tient dans une colonne étroite
+      principal.className = figure || ouvert ? 'avec-figure' + (figure && ouvert ? ' avec-outil' + (etroit ? ' trois-colonnes' : '') : etroit ? ' outil-seul' : '') : exo.large ? 'tres-large' : '';
       if (principal.classList.contains('trois-colonnes')) { // tableau trop large pour une colonne étroite : l'outil va au-dessus de la question
         const bord = zone.figure.getBoundingClientRect().right + 1;
         if (zone.figure.scrollWidth > zone.figure.clientWidth + 1 || [].some.call(zone.figure.querySelectorAll('table'), function (t) { return t.getBoundingClientRect().right > bord; })) principal.classList.remove('trois-colonnes');

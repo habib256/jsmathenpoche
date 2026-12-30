@@ -45,7 +45,7 @@
       const h = MEP.html;
       if (q.genre === 'choix') return q.sens === 'nom' ? 'Dans un triangle, une droite qui ' + DEF[q.s] + ' est :' : 'Dans un triangle, une ' + NOM[q.s] + ' est une droite qui :';
       return [h('p', {}, 'Complète avec les étiquettes :')].concat(q.lignes.map(function (s) {
-        return h('p', { style: 'line-height:2.6' }, q.sens === 'nom' ? ['Si une droite ' + DEF[s] + ', alors cette droite est une ', champ(s), ' du triangle.'] : ['Une droite est une ' + NOM[s] + ' du triangle si elle ', champ(s), '.']);
+        return h('p', { 'class': 'phrase', style: 'margin:2px 0' }, q.sens === 'nom' ? ['Si une droite ' + DEF[s] + ', alors cette droite est une ', champ(s), ' du triangle.'] : ['Une droite est une ' + NOM[s] + ' du triangle si elle ', champ(s), '.']);
       }));
     },
     saisie: function (q) {

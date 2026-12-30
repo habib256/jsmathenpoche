@@ -55,7 +55,7 @@
       cercle(z, PHRASES[q.n][2]);
       return [MEP.html('p', {}, PHRASES[q.n][2] === 'inscrit' ? 'Cercle inscrit : son centre est sur les bissectrices, et il touche les trois côtés.' : 'Cercle circonscrit : son centre est sur les médiatrices, et il passe par les trois sommets.'), z];
     },
-    consigne: function (q, champ) { return [MEP.html('p', {}, 'Complète la phrase :'), MEP.html('p', { style: 'line-height:2.6' }, PHRASES[q.n][0].split(/\{([abc])\}/).map(function (t, i) { return i % 2 ? champ(t) : t; }))]; },
+    consigne: function (q, champ) { return [MEP.html('p', {}, 'Complète la phrase :'), MEP.html('p', { 'class': 'phrase' }, PHRASES[q.n][0].split(/\{([abc])\}/).map(function (t, i) { return i % 2 ? champ(t) : t; }))]; },
     saisie: function (q) { const c = {}; Object.keys(q.bon).forEach(function (k, i) { c[k] = { etiquette: 'Place ' + (i + 1), classe: 'petite' }; }); return { type: 'etiquettes', cibles: c, etiquettes: q.ordre.map(function (e) { return [e, D[e]]; }) }; },
     aide: function (zone) {
       const F = MEP.fig4G6, h = MEP.html, a = h('div', { style: 'max-width:300px' }), b = h('div', { style: 'max-width:300px' });

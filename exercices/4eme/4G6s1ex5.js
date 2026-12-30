@@ -70,7 +70,7 @@
       if (q.rang === 3) return l.concat(p('c) « ' + phrase(a, a.m[0], a.m[1]) + ' »'), p('Cette affirmation est-elle vraie ou fausse ?'));
       if (q.rang === 4) return l.concat(p('d) Sa réciproque est : « ' + phrase(a, a.m[1], a.m[0]) + ' »'), p('Cette réciproque est-elle vraie ou fausse ?'));
       return l.concat(p(q.rang === 1 ? 'a) Rédige cette affirmation sous la forme « Si … alors … ».' : q.rang === 2 ? 'b) Rédige sa réciproque.' : 'e) Rédige sa contraposée.'),
-        h('p', { style: 'line-height:2.8' }, ['Si un ' + a.sujet + ' ', champ('si')]), h('p', { style: 'line-height:2.8' }, ['alors ce ' + a.sujet + ' ', champ('alors'), '.']));
+        h('p', { 'class': 'phrase' }, ['Si un ' + a.sujet + ' ', champ('si')]), h('p', { 'class': 'phrase' }, ['alors ce ' + a.sujet + ' ', champ('alors'), '.']));
     },
     saisie: function (q) {
       if (q.rang === 3 || q.rang === 4) return { type: 'choix', choix: [['vraie', 'Vraie'], ['fausse', 'Fausse']], colonnes: 2 };

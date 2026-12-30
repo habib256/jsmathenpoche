@@ -27,6 +27,7 @@
     titre: 'Centre de gravité : démonstration',
     essais: 2,
     modules: ['figure-dynamique', 'champs', 'deroulement', 'nombres', 'figures', 'exercices/communs/6G3figures', 'exercices/communs/4G6s1figures', 'exercices/communs/4G6s1preuve'],
+    styles: ['exercices/4eme/4G6lettres'],
     tirer: function (numero) { return { rang: numero }; },
     temps: function (q) { // la construction faite, ou sa correction, reste affichée pendant la suite
       const P = MEP.preuve4G6, sous = function (t) { t.ajouter = true; return t; }, un = function (d, titre, etape, dire) { return P.temps(d, titre, etape ? dessiner(etape) : null, dire); };

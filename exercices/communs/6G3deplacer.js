@@ -80,7 +80,7 @@
       }
       MEP.vider(mesures);
       (o.mesures ? o.mesures(P) : []).forEach(function (t) { // largeur fixe : la feuille ne doit pas bouger sous le doigt
-        mesures.append(h('span', { style: 'display:inline-block;white-space:nowrap;width:' + (t.indexOf('angle') ? 7 : 8.6) + 'em' }, t));
+        mesures.append(h('span', { style: 'display:inline-block;white-space:nowrap;width:' + (t.indexOf('angle') ? 7 : 8.6) + 'em' }, MEP.nomMesure(t)));
       });
     };
     const mener = function (n, p) {

@@ -16,6 +16,7 @@
     questions: 5,
     essais: 2,
     modules: ['figure-dynamique', 'champs', 'deroulement', 'demonstration', 'expressions', 'figures', 'exercices/communs/6G3figures', 'exercices/communs/4G6s1figures', 'exercices/communs/4G6s3construire', 'exercices/communs/4G6s3rediger'],
+    styles: ['exercices/4eme/4G6lettres'],
     tirer: function (numero) { return { numero: numero }; },
     // Points de la figure. Question 5 : autres droites.
     places: function (q) {

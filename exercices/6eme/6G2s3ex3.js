@@ -63,7 +63,7 @@
       },
       consigne: function () { return 'Complète la démonstration d’après les codages de la figure.'; },
       phrases: function (q, champ) {
-        const h = MEP.html, c = {}, ligne = function (l) { return h('p', { style: 'line-height:2.6;margin:2px 0' }, l); };
+        const h = MEP.html, c = {}, ligne = function (l) { return h('p', { 'class': 'phrase', style: 'margin:2px 0' }, l); };
         PHRASES[q.figure.propriete].places.forEach(function (n) { c[n] = champ(n); });
         const deux = q.figure.propriete === 2;
         return deux

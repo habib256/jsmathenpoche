@@ -227,8 +227,8 @@
         l.forEach(function (m) {
           let c = cases[m.nom];
           if (!c) {
-            const a = /^(.*)\^([^^]+)\^$/.exec(m.nom); // « Angle ^ABC^ » : le nom porte un chapeau
-            c = cases[m.nom] = MEP.html('span', { 'class': 'fd-case' }, [].concat(a ? [a[1], MEP.chapeau(a[2])] : /[/(√²]/.test(m.nom) ? MEP.formule(m.nom) : m.nom, ' = ', MEP.html('span', { 'class': 'fd-valeur' })));
+            const a = MEP.nomMesure(m.nom); // « Angle ABC » : le nom porte un chapeau
+            c = cases[m.nom] = MEP.html('span', { 'class': 'fd-case' }, [].concat(a.length > 1 ? a : /[/(√²]/.test(m.nom) ? MEP.formule(m.nom.replace(/^(cos|sin|tan)\(([A-Z]{3})\)$/, '$1(ang($2))')) : m.nom, ' = ', MEP.html('span', { 'class': 'fd-valeur' })));
             c.style.minWidth = Math.max(8, .62 * (m.nom.length + 9)) + 'em';
             noeud.append(c);
           }
@@ -644,7 +644,7 @@
       c.curseur = h('input', { type: 'range', min: 0, max: G[n].rangs, step: 1, 'aria-label': titre });
       c.curseur.addEventListener('input', function () { regler(n, Number(c.curseur.value)); });
       if (o.curseur === false) c.curseur.hidden = true;
-      c.noeud = h('div', { 'class': 'fd-grandeur', 'data-champ': n, 'data-valeur': '' }, [h('span', { 'class': 'fd-titre' }, titre), c.moins, c.valeur, c.plus, c.curseur]);
+      c.noeud = h('div', { 'class': 'fd-grandeur', 'data-champ': n, 'data-valeur': '' }, [h('span', { 'class': 'fd-titre' }, MEP.nomMesure(titre)), c.moins, c.valeur, c.plus, c.curseur]);
       reglages.append(c.noeud);
     });
     if (options.releves) { R = creerReleves(options.releves, type, s, lues, changer, dire); }

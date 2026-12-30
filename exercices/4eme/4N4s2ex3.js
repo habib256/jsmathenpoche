@@ -148,7 +148,7 @@
             essais: 2,
             consigne: function (q, champ) {
               return [MEP.html('p', {}, exo.regle(q.s)), MEP.html('p', {}, 'Complète par les bons signes :')].concat(q.calculs.map(function (c, k) {
-                return MEP.html('p', { style: 'line-height:2.6' }, c[1].reduce(function (l, v, i) { return l.concat(' ', champ(noms[3 * k + i]), ' ' + Math.abs(v)); }, [MEP.formule(gauche(c))]));
+                return MEP.html('p', { 'class': 'phrase' }, c[1].reduce(function (l, v, i) { return l.concat(' ', champ(noms[3 * k + i]), ' ' + Math.abs(v)); }, [MEP.formule(gauche(c))]));
               }));
             },
             saisie: function () {
