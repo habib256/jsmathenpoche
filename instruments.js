@@ -798,7 +798,7 @@
           reglages.append(bouton(b[0], function () { decaler(b[1], b[2]); }, { 'class': 'touche fleche-plan', 'aria-label': 'Déplacer un peu ' + b[3] }));
         });
       }
-      if (!reglages.firstChild) reglages.append(h('span', { 'class': 'plan-vide' }, 'Choisis un instrument.'));
+      if (!reglages.firstChild && outils.length) reglages.append(h('span', { 'class': 'plan-vide' }, 'Choisis un instrument.'));
       dire(attente ? 'Départ marqué. Touche maintenant l’arrivée.' : actif ? CONSEILS[actif] : '');
     };
     const dire = function (t) { conseil.textContent = t; };

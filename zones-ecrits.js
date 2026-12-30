@@ -106,6 +106,12 @@
   // Écrit la formule en remplaçant chaque élément par le nœud que rend faire(élément). La ligne peut se couper devant un signe du premier niveau.
   const ecrire = function (texte, elements, faire) {
     const ligne = MEP.html('span', { 'class': 'zone-formule' }), l = jetonsDe(texte), coupes = [];
+    const serrer = function () { // une grande parenthèse entoure la fraction, pas la place gardée pour les restes
+      [].forEach.call(ligne.querySelectorAll('.entre'), function (e) {
+        if (e.querySelector('.au-dessus')) e.classList.add('sans-haut');
+        if (e.querySelector('.au-dessous')) e.classList.add('sans-bas');
+      });
+    };
     l.forEach(function (j, i) { if (!j.prof && (operation(l, i) || j.t === 'rel')) coupes.push(j.i, j.i + j.n); });
     elements.forEach(function (e) { coupes.push(e.a, e.z); });
     // Bornes utiles : celles qui ne tombent ni dans un élément, ni dans une parenthèse, une fraction, un exposant ou une racine.
@@ -129,6 +135,7 @@
       t += texte.slice(fait, z);
       if (t.trim()) ligne.append(MEP.formule(t, function (nom) { return faire(dans.filter(function (e) { return 'z' + e.id === nom; })[0]); }));
     }
+    serrer();
     return ligne;
   };
 

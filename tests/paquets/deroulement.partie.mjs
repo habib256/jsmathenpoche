@@ -53,6 +53,7 @@ export async function partie({ exo, propre, nom, format, graine, captures, toute
     while (!p.close) {
       const e = p.etape, r = reponses(e, q), t = 'question' + n + '-temps' + (e.rang + 1), dernier = !p.temps.slice(e.rang + 1).length;
       assert.strictEqual(await o.eval('window.partie.etape.rang'), e.rang, ou + quoi + ', rang du temps');
+      if (exo.outilsPour) assert.deepStrictEqual(await o.eval("[...document.querySelectorAll('.barre-outils button[aria-pressed]')].map(b=>b.getClientRects().length>0)"), exo.outils.map(x => exo.outilsPour(q, e.rang).includes(x)), ou + t + ' : outils montrés');
       await cadre(t);
       if (n === 1 || toutes) await photo('1-' + t);
       if (e.observer) { await o.appuyer('.actions button', 'Suite'); p.valider(undefined); evenements++; continue; }

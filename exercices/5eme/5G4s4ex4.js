@@ -33,7 +33,6 @@
     explication: function (q) { return MEP.aires5.calcul(q) + ' = ' + MEP.aires.texte(exo.aire(q)) + '. L’aire est ' + MEP.aires.cm2(exo.aire(q)) + '.'; },
     consigne: function (q, champ) { const p = MEP.aires.p; return [p('Quelle est l’aire de ce ' + MEP.aires5.NOMS[q.forme] + ' ?'), p(['Aire : ', champ('reponse'), ' cm²'])]; },
     saisie: { type: 'champs', touches: '1234567890, '.split(''), max: 7, etiquette: 'Aire en centimètres carrés' },
-    outils: ['calculatrice'],
     figure: function (q, zone) { return MEP.aires5.dessinerQuadrilatere(zone, q); },
     aide: function (zone) { MEP.aires5.aideQuadrilateres(zone); zone.append(MEP.aires.p('Le côté d’un carreau du quadrillage mesure 1 cm.')); }
   };

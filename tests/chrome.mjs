@@ -102,7 +102,9 @@ export async function ouvrir(page, format, tactile) {
   o.appuyer = async (selecteur, texte) => {
     const p = await o.eval(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(selecteur)})].filter(e=>e.getClientRects().length&&(${JSON.stringify(texte || '')}===''||e.textContent===${JSON.stringify(texte || '')}))[0];
       if(!e)return null;let r=e.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect();}
-      const x=r.left+r.width/2,y=r.top+r.height/2,v=document.elementFromPoint(x,y);return e===v||e.contains(v)||v.contains(e)?[x,y]:null;})()`);
+      const viser=()=>{const x=r.left+r.width/2,y=r.top+r.height/2,v=document.elementFromPoint(x,y);return v&&(e===v||e.contains(v)||v.contains(e))?[x,y]:null;};
+      let p=viser();if(!p){e.scrollIntoView({block:'center',inline:'center'});r=e.getBoundingClientRect();p=viser();} // dans un cadre qui défile en largeur
+      return p;})()`);
     assert(p, 'élément absent ou caché : ' + selecteur + ' ' + (texte || ''));
     await o.geste([p]);
   };

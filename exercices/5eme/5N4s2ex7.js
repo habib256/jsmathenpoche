@@ -21,7 +21,7 @@
       const L = MEP.litteral5N4, l = alea.parmi(4, L.LETTRES), n = function () { return alea.entier(2, 11); }, distincts = function (t) { return t.every(function (v, i) { return t.indexOf(v) === i; }); };
       // t : a, b, c, x, y, z, tirés ensemble jusqu'à ce que la condition soit vraie.
       const tirage = function (condition) { return L.jusqua(function () { return { a: n(), b: n(), c: n(), x: n(), y: n(), z: n() }; }, condition); };
-      const q = { champs: {} };
+      const q = { numero: numero, champs: {} };
       let t, noms, lignes, e, etapes;
       const champs = function (o) { Object.keys(o).forEach(function (k) { q.champs[k] = { v: String(o[k]), genre: 'nombre' }; }); };
       if (numero < 3) {
@@ -84,7 +84,8 @@
       c[n[n.length - 1]] = String(Number(q.champs[n[n.length - 1]].v) + 1); vide[n[0]] = ''; zero[n[0]] = '0' + q.champs[n[0]].v;
       return [[L.avec(q, c), 'faux'], [L.avec(q, vide), n.length > 1 ? 'incomplet' : 'vide'], [L.avec(q, zero), 'ecriture']];
     },
-    outils: ['calculatrice', 'brouillon'],
+    outils: ['brouillon'],
+    outilsPour: function (q) { return q.numero > 5 ? ['brouillon'] : []; }, // comme dans l’original, qui n’a pas de calculatrice
     brouillon: function (q) { return { lettres: q.lettres, sans: ['√'] }; },
     aide: function (zone) {
       const L = MEP.litteral5N4, bloc = function (l) { zone.append(MEP.lignesFormules(l)); };

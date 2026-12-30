@@ -21,7 +21,6 @@
     essais: 2,
     modules: ['nombres', 'champs', 'instruments', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes', 'exercices/communs/6N5mesurer'],
     styles: ['instruments'],
-    outils: ['calculatrice'],
     remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ton nombre est mal écrit ! Attention aux espaces !', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !', unite: 'Faux ! Les deux distances doivent être dans la même unité.' },
     tirer: function (numero, alea) {

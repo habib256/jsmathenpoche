@@ -953,10 +953,13 @@
       const m = /^\s*([+−\-×*÷:/])\s*(.*)$/.exec(t);
       return m ? { op: SIGNES[m[1]] || m[1], v: nombreDe(valeur(lire(m[2]).arbre)) } : null;
     };
+    const calcul = function (n) { // une opération dans ce qui suit le signe ; un nombre relatif ou une fraction n'en est pas une
+      return estSomme(n) || n.t === 'produit' || ['n', 'num', 'den', 'base', 'exp'].some(function (c) { return !!n[c] && !!n[c].t && calcul(n[c]); });
+    };
     if (!texte.trim()) return rendre('vide', 0);
     const r = lireOp(texte), l = [].concat(attendus).map(lireOp);
     if (!r) return rendre(lire(texte).code ? 'ecriture' : 'sans_operation', 0);
-    if (!r.v) return rendre('ecriture', 0);
+    if (!r.v || calcul(lire(/^\s*.(.*)$/.exec(texte)[1]).arbre)) return rendre('ecriture', 0); // ×11+1 : un seul nombre après le signe
     const memeEffet = function (a, b) { // ÷5 et ×0,2 ; −3 et +(−3)
       const additif = function (x) { return /[+−]/.test(x.op); }, u = function (x) { return x.op === '−' ? x.v.fois(-1) : x.op === '÷' ? UN().divise(x.v) : x.v; };
       if (a.op === '÷' && nul(a.v) || b.op === '÷' && nul(b.v)) return false;

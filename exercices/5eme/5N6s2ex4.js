@@ -42,7 +42,6 @@
     titre: 'Diagramme',
     essais: 2,
     modules: ['nombres', 'champs', 'etiquettes', 'graphiques', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes', 'exercices/communs/6N6donnees', 'exercices/communs/5N5problemes', 'exercices/communs/5N6commun'],
-    outils: ['calculatrice'],
     remarques: { vide: 'Il faut donner une réponse !', ecriture: 'Ton nombre est mal écrit !', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
     // q.v[i] : valeur de noms[i] ; q.ordre : ordre sur le diagramme ; q.n : ce qui est demandé

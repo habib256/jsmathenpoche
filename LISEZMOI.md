@@ -1,6 +1,6 @@
 # Mathenpoche en JavaScript
 
-Niveaux 6e et 5e complets ; 4e, 3e et 2nde en cours de réécriture.
+Niveaux 6e, 5e, 4e, 3e et 2nde : 1 777 exercices. Restent en dehors 4G7 et 4G8, absents du menu d'origine, et 2G2s3ex1, un modèle vide.
 
 HTML, CSS et JavaScript natifs, sans bibliothèque ni Internet. D'après Mathenpoche, association Sésamath (GNU GPL v2 ou ultérieure). Réécriture : GNU GPL v3 ou ultérieure.
 
@@ -8,7 +8,7 @@ HTML, CSS et JavaScript natifs, sans bibliothèque ni Internet. D'après Mathenp
 
     python3 -m http.server 8792 --bind 127.0.0.1
 
-depuis ce dossier, puis ouvrir http://127.0.0.1:8792/. Un exercice : `exercice.html?id=6N1s1ex1` ; avec `&graine=12`, le tirage est toujours le même. L'accueil d'un niveau : `index.html?niveau=5eme` (`6eme`, `5eme`, `4eme`, `3eme`, `2nde` ; 6e sans rien).
+depuis ce dossier, puis ouvrir http://127.0.0.1:8792/. Un exercice : `exercice.html?id=6N1s1ex1` ; avec `&graine=12`, le tirage est toujours le même. L'accueil d'un niveau : `index.html?niveau=5eme` (`6eme`, `5eme`, `4eme`, `3eme`, `2nde` ; sans rien, le choix du niveau).
 
 ## Fichiers
 

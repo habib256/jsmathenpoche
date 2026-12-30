@@ -240,9 +240,29 @@
     const textes = [], ecrire = function (p, t, classe, dx, dy) { textes.push([p[0] + (dx || 0), p[1] + (dy || 0), t, classe]); };
     if (o.noms !== false) {
       const cote = Math.abs(vue[0] % 360) < 180 && vue[0] >= 0 ? -1 : 1; // loin du point étudié
-      const e = [ici(0, vue[0] + 62 * cote), ici(-52, 0)];
-      ecrire(e[0], 'Équateur', 'legende petite globe-texte', 0, 13);
-      if (devant(sphere(-52, 0))) ecrire(e[1], 'Greenwich', 'legende petite globe-texte');
+      // Un nom ne se pose ni sur la croix d'un point, ni sur sa lettre, ni sur un autre nom : la première place libre, sinon la plus dégagée.
+      const pris = [];
+      (o.points || []).forEach(function (x) {
+        const lat = Number(x.latitude), lon = Number(x.longitude), p = ici(lat, lon), t = x.nom || '';
+        if (!devant(sphere(lat, lon))) return;
+        pris.push([p[0], p[1], 10, 10]);
+        if (t) pris.push([p[0] + (p[0] > m[0] + r * .7 ? -18 - 4 * t.length : 18 + 4 * (t.length - 1)), p[1] - 14, 6 * t.length + 2, 10]);
+      });
+      const nommer = function (t, places) {
+        const large = 4 * t.length + 2;
+        let mieux = -Infinity, choix = null;
+        places.forEach(function (p) {
+          if (!p) return;
+          const libre = Math.min.apply(null, pris.map(function (b) { return Math.max(Math.abs(b[0] - p[0]) - b[2] - large, Math.abs(b[1] - p[1]) - b[3] - 8); }).concat(0));
+          if (libre > mieux) { mieux = libre; choix = p; }
+        });
+        if (!choix) return;
+        pris.push([choix[0], choix[1], large, 8]);
+        ecrire(choix, t, 'legende petite globe-texte');
+      };
+      const place = function (lat, lon, dy) { const p = ici(lat, lon); return devant(sphere(lat, lon)) ? [p[0], p[1] + dy] : null; };
+      nommer('Équateur', [[62, 13], [50, 13], [62, -13], [38, 13], [50, -13], [-62, 13], [-50, 13], [-62, -13], [25, 13]].map(function (k) { return place(0, vue[0] + k[0] * cote, k[1]); }));
+      nommer('Greenwich', devant(sphere(-52, 0)) ? [-52, -40, -62, 40, 52, -28].map(function (lat) { return place(lat, 0, 0); }) : []);
       if (devant(sphere(90, 0))) ecrire(ici(90, 0), 'N', 'lettre globe-texte', 0, -14);
       if (devant(sphere(-90, 0))) ecrire(ici(-90, 0), 'S', 'lettre globe-texte', 0, 14);
     }

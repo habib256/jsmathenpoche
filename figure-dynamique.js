@@ -247,6 +247,7 @@
     g.dans = function (x) { const p = c.P(x); return !!p && p[0] >= 0 && p[1] >= 0 && p[0] <= I.LARGE && p[1] <= I.HAUTE; };
     // Un objet construit par l'élève remplit-il la condition ? g.unTrace(n => g.parallele(n, 'BC') && g.sur('A', n))
     g.unTrace = function (f) { return g.eleve.some(function (n) { return !!v[n] && f(n); }); };
+    lireMesure(g); // g.mesures est posé par l'appelant
     Object.keys(objets).forEach(obtenir); // en dernier : « calcul » peut se servir de tout ce qui précède
     return g;
   };

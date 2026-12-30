@@ -13,7 +13,7 @@
 'use strict';
 const assert = require('assert');
 const { MEP, texte, bonne, vide, estRemarque, modifier, fausse, correction, avec, seManipule, casManipules, pourTests, trouver } = require('../commun.js');
-const MOTS_BLESSANTS = /catastrophe|\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
+const MOTS_BLESSANTS = /catastrophe|(?<!\b(non|vecteur|produit|facteurs?|terme|(produit|facteurs?|\$) (est|soit)|n’est (pas|jamais)) )\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
 
 // Cas de test d'un temps fait avec les instruments (champ etapes).
 function batisseur(e) {

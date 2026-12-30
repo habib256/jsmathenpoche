@@ -36,7 +36,7 @@
 .plan-feuille[data-actif="crayon"], .plan-feuille[data-actif="gomme"] { cursor: crosshair; }
 .instrument.choisi > g > .corps, .instrument.choisi .coulisse .corps { stroke-width: 2.4; }
 .chiffre { font-size: 11px; font-weight: bold; }
-.mot { font-size: 9px; font-weight: bold; }
+text.mot { font-size: 9px; font-weight: bold; } /* texte écrit sur un instrument, pas les touches « mot » du pavé */
 .crayon { cursor: move; }
 .touche-crayon { fill: none; stroke: transparent; stroke-width: 40; stroke-linecap: round; pointer-events: visibleStroke; }
 .bois { fill: #ecd2a6; stroke: #1c2733; stroke-width: .8; }

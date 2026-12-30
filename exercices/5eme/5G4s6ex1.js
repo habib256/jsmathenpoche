@@ -118,7 +118,7 @@
     },
     consigne: function (q, champ) {
       const A = MEP.aires, suite = [];
-      exo.termes(q).forEach(function (t, i) { suite.push(MEP.html('span', { style: 'white-space:nowrap' }, [t.signe ? ' ' + t.signe + ' ' : '', champ('a' + (i + 1)), t.cotes ? '' : ' × π']), ' '); });
+      exo.termes(q).forEach(function (t, i) { suite.push(MEP.html('span', { style: 'display:inline-block;white-space:nowrap;margin-bottom:5px' }, [t.signe ? ' ' + t.signe + ' ' : '', champ('a' + (i + 1)), t.cotes ? '' : ' × π']), ' '); });
       suite.push(MEP.html('span', { style: 'white-space:nowrap' }, [exo.approche(q) ? ' ≈ ' : ' = ', champ('total'), (exo.approche(q) ? '' : ' × π') + ' cm²']));
       const guide = { 1: 'La partie coloriée est un disque auquel on a ôté un disque de même centre.', 2: 'La partie coloriée est un disque auquel on a ôté un rectangle.', 3: 'La figure est formée d’un rectangle et de deux demi-disques de même rayon.', 4: 'La partie coloriée est formée de quatre quarts de disque.', 5: 'La partie coloriée est formée de trois tiers de disque.' }[q.genre];
       return [A.p('Mesure avec la règle, au millimètre près, puis complète le calcul de l’aire coloriée.'), A.p(guide + (q.genre < 3 ? ' Le centre du disque est marqué.' : ' Les centres sont marqués.') + (exo.approche(q) ? ' Arrondis le résultat au dixième, avec π ≈ ' + A.PI + '.' : ''), 'mode'), A.p(suite)];

@@ -40,6 +40,7 @@
     note: 'dernier', // comme dans l'original : le tableau prépare le calcul, la réponse seule est notée
     modules: ['deroulement', 'champs', 'nombres', 'tableaux', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes', 'exercices/communs/5N5problemes', 'exercices/communs/5N5tableau'],
     outils: ['calculatrice'],
+    outilsPour: function (q, rang) { return rang ? ['calculatrice'] : []; }, // pour le calcul, pas pour remplir le tableau, comme dans l’original
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit !', zeros: 'Supprime les zéros inutiles !' },
     messages: { e1: 'Faux !' },
     tirer: function (numero, alea) { return Object.assign({ rang: numero - 1 }, PROBLEMES[numero - 1].tirer(alea)); },

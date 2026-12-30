@@ -38,7 +38,7 @@
       else if (numero < 9) champs.s1 = { v: etape, genre: 'libre', titre: 'Expression développée' };
       champs[numero < 9 ? 's4' : 'reponse'] = { v: v, titre: 'Expression réduite' };
       return {
-        enonce: 'Développe et réduis ' + E + ' :', lettres: lettres, sans: ['×', '(', ')', '²'], max: 26, champs: champs, somme: somme, etape: etape,
+        numero: numero, enonce: 'Développe et réduis ' + E + ' :', lettres: lettres, sans: ['×', '(', ')', '²'], max: 26, champs: champs, somme: somme, etape: etape,
         lignes: [E + ' = ' + depart].concat(numero < 3 ? [E + ' = {s1}+{s2}+{s3}'] : numero < 9 ? [E + ' = {s1}'] : [], [E + ' = {' + (numero < 9 ? 's4' : 'reponse') + '}']),
         ensemble: numero < 3 ? [{ noms: ['s1', 's2', 's3'], calcul: '{s1}+{s2}+{s3}', v: etape }] : [],
         note: (numero > 8 ? 'Développe d’abord au brouillon, puis note directement le résultat réduit. ' : '') + L.designe(lettres),
@@ -57,7 +57,8 @@
       return [[avec(n, v + '+' + l + '−' + l), 'non_reduite'], [avec(n, q.etape), 'non_reduite'], [avec(n, v + '+1'), 'faux'], [avec(n, v + '+0'), 'zero'], [avec(n, l + '2'), 'envers'], [avec(n, v + '−'), 'ecriture']]
         .concat(n === 's4' ? [[avec('s1', '99'), 'faux'], [avec('s1', ''), 'incomplet']] : []);
     },
-    outils: ['calculatrice', 'brouillon'],
+    outils: ['brouillon'],
+    outilsPour: function (q) { return q.numero > 2 ? ['brouillon'] : []; }, // comme dans l’original, qui n’a pas de calculatrice
     brouillon: function (q) { return { lettres: q.lettres, sans: ['√'] }; },
     aide: function (zone) {
       const L = MEP.litteral5N4;

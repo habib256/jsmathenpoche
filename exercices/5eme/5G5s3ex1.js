@@ -56,7 +56,7 @@
       };
       return { objets: o, mobiles: ['B', 'D'], titre: 'Droites (AB) et (CD) coupées par la droite (EF)', conseil: 'Tire le point B ou le point D.',
         accepte: function (g) { const u = g.point('G'), v = g.point('H'); return droite(g, 'B') && droite(g, 'D') && !!u && !!v && v[1] - u[1] > 60 && u[1] > 25 && v[1] < 395 && g.point('B')[1] < g.point('D')[1] - 30; },
-        mesures: n.map(function (a) { return { nom: 'Angle ' + a, valeur: function (g) { return g.angle(a[0], a[1], a[2]); }, unite: '°' }; }) };
+        mesures: n.map(function (a) { return { nom: 'Angle ^' + a + '^', valeur: function (g) { return g.angle(a[0], a[1], a[2]); }, unite: '°' }; }) };
     },
     placer: function (q) { // D sur la parallèle à (AB) passant par C
       const p = exo.coords(q), k = (p.D[0] - p.C[0]) / (p.B[0] - p.A[0]);

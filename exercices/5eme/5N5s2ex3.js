@@ -50,7 +50,7 @@
     },
     exemples: function (q) {
       const s = exo.solution(q), avec = function (o) { return Object.assign({}, s, o); }, l = [[avec({ u: '77' }), 'e1'], [avec({ u: '77', r: '78' }), 'e2'], [avec({ u: '' }), 'incomplet'], [avec({ u: '0' + s.u }), 'zeros'], [avec({ u: '1,' }), 'ecriture']];
-      return q.op ? l.concat([[avec({ o1: '×' + q.a }), 'e1'], [avec({ o1: '−' + (q.a - 1) }), 'e1'], [avec({ o1: '×3', o2: '÷3', u: '77' }), 'e3'], [avec({ o1: '×3', o2: '÷3', u: '77', r: '78' }), 'e4'], [avec({ o2: String(q.c) }), 'signe'], [avec({ o1: '÷' }), 'ecriture']]) : l;
+      return q.op ? l.concat([[avec({ o1: '×' + q.a }), 'e1'], [avec({ o1: '−' + (q.a - 1) }), 'e1'], [avec({ o1: '×3', o2: '÷3', u: '77' }), 'e3'], [avec({ o1: '×3', o2: '÷3', u: '77', r: '78' }), 'e4'], [avec({ o2: String(q.c) }), 'signe'], [avec({ o1: '÷' }), 'ecriture'], [avec({ o2: '×' + q.c + '+1' }), 'ecriture']]) : l;
     },
     autresJustes: function (q) { return q.op ? [Object.assign(exo.solution(q), { o1: { 5: '×0,2', 10: '×0,1', 20: '×0,05' }[q.a] || '÷' + q.a })] : []; },
     consigne: function (q, champ) {

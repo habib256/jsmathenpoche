@@ -16,6 +16,7 @@
     essais: 2,
     modules: ['nombres', 'exercices/communs/5N4trous'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 3 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', ecriture: 'Ton nombre est mal écrit ! Vérifie la virgule et les espaces.', zeros: 'Supprime les zéros inutiles !' },
     // Entiers, puis dixièmes, puis décimaux quelconques. connu + ? = somme (questions impaires) ou ? + connu = somme.
     tirer: function (numero, alea) {
@@ -27,7 +28,7 @@
       } else {
         do { connu = MEP.trous5N4.decimal(alea, 999, 1, 3); somme = MEP.trous5N4.decimal(alea, 999, 1, 3); } while (connu.compare(somme) >= 0);
       }
-      return { connu: connu.texte(), somme: somme.texte(), avant: numero % 2 === 0 };
+      return { numero: numero, connu: connu.texte(), somme: somme.texte(), avant: numero % 2 === 0 };
     },
     cherche: function (q) { return MEP.nb(q.somme).moins(q.connu); },
     verifier: function (q, reponse) { return MEP.trous5N4.verifier(reponse, exo.cherche(q)); },

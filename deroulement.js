@@ -93,7 +93,7 @@
   /* ---------- Nombre dont l'élève choisit la forme ---------- */
 
   const DECIMAL = CHIFFRES.concat(',', '−'), ENTIER = CHIFFRES.concat('−'), POSITIF = CHIFFRES;
-  const NOMBRE = '(−?[\\d ]+(?:,\\d+)?)', PARFOIS = '\\(?' + NOMBRE + '\\)?', PLUS = '([\\d ]+)', RELATIF = '(−?[\\d ]+)';
+  const NOMBRE = '(−?[\\d ]+(?:,[\\d ]+)?)', PARFOIS = '\\(?' + NOMBRE + '\\)?', PLUS = '([\\d ]+)', RELATIF = '(−?[\\d ]+)';
   const motif = function (t) { return new RegExp('^' + t + '$'); };
   const entoure = function (x) { return /^−|[+−×÷/]/.test(x) ? '(' + x + ')' : x; };
   const haut = function (x) { return /.[+−×÷/]/.test(x) ? '(' + x + ')' : x; }; // un calcul au numérateur (touches de l'exercice) : « 3−1 » sur 5 se lit (3−1)/5

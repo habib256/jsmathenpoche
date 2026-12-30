@@ -16,9 +16,11 @@
     essais: 2,
     modules: ['nombres', 'exercices/communs/5N4trous'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 4 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', ecriture: 'Ton nombre est mal écrit ! Vérifie la virgule et les espaces.', zeros: 'Supprime les zéros inutiles !' },
     // Questions impaires : depart − ? = resultat. Questions paires : ? − enleve = resultat.
-    tirer: function (numero, alea) {
+    tirer: function (numero, alea) { return Object.assign(exo.tirage(numero, alea), { numero: numero }); },
+    tirage: function (numero, alea) {
       const N = MEP.trous5N4, entier = numero < 5, max = entier ? 21 : 100, rang = entier ? 0 : 1;
       let a, b;
       if (numero % 2 === 0) {

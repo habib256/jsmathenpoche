@@ -36,6 +36,8 @@
 .sol-niveau { fill: #c9e0f6; stroke: #0b4f9e; stroke-width: 1.8; }
 .sol-droit, .sol-angle { fill: none; stroke: #7f0a0d; stroke-width: 1.8; }
 .sol-point { fill: #1c2733; }
+.sol-rappel { fill: none; stroke: #7f0a0d; stroke-width: 1.4; }
+.sol-rappel-point { fill: #7f0a0d; }
 .sol-marque { fill: #a85f00; stroke: #fff; stroke-width: 1.5; }
 .sol-m-fort { fill: #0b4f9e; }
 .sol-m-correction { fill: #1d6b32; }

@@ -65,10 +65,15 @@
       if (j.t === 'champ') { k++; return { t: 'champ', v: j.v, a: j.i, z: j.i + j.n }; }
       if (j.t === 'nom' && j.genre) {
         k++;
-        const c = /^\{(\w+)\}$/.exec(j.v);
-        return { t: 'nom', genre: j.genre, v: j.v, a: j.i, z: Math.min(long, j.i + j.n), ferme: j.i + j.n <= long, champ: c ? c[1] : '' };
+        const parts = j.v.split(/\{(\w+)\}/); // « A{b} » : textes aux rangs pairs, champs aux rangs impairs
+        return { t: 'nom', genre: j.genre, v: j.v, a: j.i, z: Math.min(long, j.i + j.n), ferme: j.i + j.n <= long, champ: parts.length > 1, parts: parts };
       }
-      return feuille();
+      const f = feuille(), i = jetons[k + 1];
+      if (f.genre === 'lettre' && est('inconnu', '_') && i && /^(nombre|lettre|nom)$/.test(i.t) && !i.genre) { // x_A : A en indice, pour l'affichage seulement
+        k++;
+        return { t: 'indice', base: f, i: feuille() };
+      }
+      return f;
     };
     const facteur = function () {
       let n = est('expo') ? { t: 'vide' } : atome();
@@ -107,9 +112,11 @@
   // À compléter : un champ de l'exercice, où qu'il soit (nœud donné compris).
   const aChamp = function (n) { return n.t === 'champ' || n.champ || n.t === 'noeud' && n.saisie || enfants(n).some(aChamp); };
 
+  const aFraction = function (n) { return n.t === 'fraction' || enfants(n).some(aFraction); };
+
   /* ---------- Mesures ---------- */
 
-  const AXE = 0.3, HAUT = 0.76, BAS = 0.2, SIGNE = 0.6, CHAPEAU = 0.34; // AXE : hauteur du trait de fraction, du signe =
+  const AXE = 0.3, HAUT = 0.76, BAS = 0.2, SIGNE = 0.6, CHAPEAU = 0.34, INDICE = 0.7; // AXE : hauteur du trait de fraction, du signe =
   const LARGEURS = {};
   [['fijlt’.,;: ', 0.28], ['()[]r', 0.33], ['ckszxyvJ', 0.51], ['+−×÷=≠<>≤≥≈', 0.584], ['mM%', 0.84], ['wABEKPSVXYπ', 0.69], ['CDHNRUÉ', 0.72], ['GOQ', 0.78], ['W…', 0.97], ['°²³⁻¹', 0.36]]
     .forEach(function (c) { c[0].split('').forEach(function (s) { LARGEURS[s] = c[1]; }); });
@@ -128,13 +135,15 @@
     } else if (n.t === 'feuille') poser(largeur(n.v) + 2 * marges(n), HAUT, BAS);
     else if (n.t === 'champ') { if (exposants) poser(3.2, 2, 1.1); else poser(3, 1.4, 0.8); }
     else if (n.t === 'noeud') poser(n.saisie ? 3 : 1, n.haut || (n.saisie ? exposants ? 2 : 1.4 : HAUT), n.bas || (n.saisie ? exposants ? 1.1 : 0.8 : BAS));
-    else if (n.t === 'nom') poser(n.champ ? 3 : Math.max(0.7, largeur(nomDe(n))) + 0.06, (n.champ ? 1.4 : HAUT) + CHAPEAU, n.champ ? 0.8 : BAS);
+    else if (n.t === 'indice') { mesurer(n.base, etages, exposants); poser(n.base.l_ + 0.02 + INDICE * largeur(n.i.v), HAUT, 0.36); }
+    else if (n.t === 'nom') poser(n.champ ? n.parts.reduce(function (s, p, i) { return s + (i % 2 ? 3 : largeur(p)); }, 0) : Math.max(0.7, largeur(nomDe(n))) + 0.06, (n.champ ? 1.4 : HAUT) + CHAPEAU, n.champ ? 0.8 : BAS);
     else if (n.t === 'fraction') {
       n.e = etages ? 0.9 : 1;
       mesurer(n.num.n, etages + 1, exposants);
       mesurer(n.den.n, etages + 1, exposants);
       const u = n.num.n, d = n.den.n;
-      poser(n.e * (Math.max(u.l_, d.l_) + 0.3) + 0.2, AXE + 0.12 + n.e * (u.h + u.b), 0.12 - AXE + n.e * (d.h + d.b));
+      n.double = aFraction(u) || aFraction(d); // trait principal nettement plus long que les autres
+      poser(n.e * (Math.max(u.l_, d.l_) + (n.double ? 1 : 0.3)) + 0.2, AXE + 0.12 + n.e * (u.h + u.b), 0.12 - AXE + n.e * (d.h + d.b));
     } else if (n.t === 'puissance') {
       n.e = exposants ? 0.88 : 0.72;
       mesurer(n.base, etages, exposants);
@@ -170,8 +179,9 @@
     if (n.t === 'ligne') return n.l.map(dire).join(' ') || 'vide';
     if (n.t === 'feuille') return SIGNES[n.v] || (n.genre === 'lettre' || n.genre === 'nom' ? epeler(n.v) : n.v);
     if (n.t === 'champ') return 'à compléter';
+    if (n.t === 'indice') return dire(n.base) + ' indice ' + dire(n.i);
     if (n.t === 'noeud') return n.saisie ? 'à compléter' : n.dit;
-    if (n.t === 'nom') return (n.genre === 'vec' ? 'vecteur ' : 'angle ') + (n.champ ? 'à compléter' : n.v === '0' ? 'nul' : epeler(n.v));
+    if (n.t === 'nom') return (n.genre === 'vec' ? 'vecteur ' : 'angle ') + (n.champ ? n.parts.map(function (p, i) { return i % 2 ? 'à compléter' : epeler(p); }).filter(Boolean).join(' ') : n.v === '0' ? 'nul' : epeler(n.v));
     if (n.t === 'groupe') return SIGNES[n.c] + ' ' + dire(n.n) + ', ' + SIGNES[n.c === '(' ? ')' : ']'] + ',';
     if (n.t === 'fonction') return FONCTIONS[n.v] + ' ' + (n.n ? n.n.t === 'groupe' && court(n.n.n) ? dire(n.n.n) : dire(n.n) : 'vide');
     if (n.t === 'racine') return court(n.c.n) ? 'racine carrée de ' + dire(n.c.n) : 'racine carrée de : ' + dire(n.c.n) + ', fin de la racine,';
@@ -207,11 +217,15 @@
     else if (n.t === 'feuille') {
       const classe = n.genre === 'rel' ? n.v === ';' ? 'signe-rel separe' : 'signe-rel' : n.genre === 'op' && !n.unaire ? 'signe-op' : (n.genre === 'lettre') && estPenchee(n.v) ? 'penchee' : '';
       c.poser(classe || c.tait ? boite(classe) : ou, n.a, n.z, n.v, c.tait);
+    } else if (n.t === 'indice') {
+      rendre(n.base, ou, c);
+      const e = boite('indice');
+      c.poser(e, n.i.a - 1, n.i.z, n.i.v, c.tait);
     } else if (n.t === 'champ') { c.poser(ou, n.a, n.z, ''); ou.append(c.champ(n.v)); }
     else if (n.t === 'noeud') ou.append(n.n);
     else if (n.t === 'nom') {
       const e = boite('surmonte ' + (n.genre === 'vec' ? 'vecteur' : 'angle')), debut = n.a + 4;
-      if (n.champ) { c.poser(e, n.a, n.z, ''); e.append(c.champ(n.champ)); }
+      if (n.champ) { c.poser(e, n.a, n.z, ''); n.parts.forEach(function (p, i) { if (i % 2) e.append(c.champ(p)); else if (p) { const s = boite(estPenchee(p) ? 'penchee' : '', e); s.append(p); if (c.tait) s.setAttribute('aria-hidden', 'true'); } }); }
       else {
         c.poser(e, n.a, debut, '');
         const nom = boite(estPenchee(n.v) ? 'penchee' : '', e);
@@ -238,7 +252,7 @@
       if (n.n) rendre(n.n, ou, c);
     } else if (n.t === 'fraction') {
       // Une petite table : le numérateur en est la légende, le trait la première ligne. Le trait est donc à la hauteur du signe =, même si les étages sont inégaux.
-      const f = boite('etagee' + (n.e < 1 ? ' petite' : '')), haut = boite('haut', f), trait = boite('barre', boite('rang', f)), bas = boite('bas', boite('rang', f));
+      const f = boite('etagee' + (n.e < 1 ? ' petite' : '') + (n.double ? ' double' : '')), haut = boite('haut', f), trait = boite('barre', boite('rang', f)), bas = boite('bas', boite('rang', f));
       dedans(n.num, haut);
       if (n.num.f >= 0) c.poser(haut, n.num.f, n.num.f + 1, '');
       const apres = n.den.o >= 0 || n.den.n.l.length ? trait : bas;
@@ -382,12 +396,15 @@
       const nom = l[0] === null ? null : analyser(l[0]), signe = nom && nom.l.length && nom.l[nom.l.length - 1];
       return { nom: nom, signe: signe && signe.genre === 'rel' ? nom.l.pop() : null, n: typeof l[1] === 'object' ? morceau(l[1]) : analyser(l[1]), note: l[2] };
     });
+    // Aucun nom nulle part : une suite d'équations, chacune avec son propre signe, aligné sur les autres.
+    if (lus.every(function (l) { return !l.nom || !l.nom.l.length && !l.signe; })) lus.forEach(function (l) { if (l.nom) l.parts = couper(l.n.l); });
     const saisie = lus.some(function (l) { return aChamp(l.n) || l.nom && aChamp(l.nom); }), c = contexte('', champ || inconnu, saisie);
     const egal = { t: 'feuille', genre: 'rel', v: '=', a: 0, z: 1 }, notes = lus.some(function (l) { return l.note; });
     const e = h('span', { 'class': 'formule lignes' }, table(lus.map(function (l) {
-      return h('tr', {}, [cellule('gauche', l.nom ? l.nom.l : null, c), cellule('milieu', l.nom ? [l.signe || egal] : null, c), cellule('droite', l.n.l, c)].concat(notes ? cellule('note', l.note, c) : []));
+      const p = l.parts || [l.nom ? l.nom.l : null, l.nom ? [l.signe || egal] : null, l.n.l];
+      return h('tr', {}, [cellule('gauche', p[0], c), cellule('milieu', p[1], c), cellule('droite', p[2], c)].concat(notes ? cellule('note', l.note, c) : []));
     })));
-    return envelopper(e, lus.map(function (l) { return (l.nom ? (l.nom.l.length ? dire(l.nom) + ' ' : '') + dire(l.signe || egal) + ' ' : '') + dire(l.n); }).join(' ; '), saisie || notes);
+    return envelopper(e, lus.map(function (l) { return (l.nom && !l.parts ? (l.nom.l.length ? dire(l.nom) + ' ' : '') + dire(l.signe || egal) + ' ' : '') + dire(l.n); }).join(' ; '), saisie || notes);
   };
 
   /* ---------- Dans une figure ---------- */
@@ -404,10 +421,22 @@
     const g = d.gras;
     if (n.t === 'ligne') n.l.reduce(function (p, e) { dessiner(e, p, y, t, d); return p + e.l_ * t * g; }, x);
     else if (n.t === 'feuille') texte(n.v, x + marges(n) * t * g, t, n.genre === 'lettre' && estPenchee(n.v));
-    else if (n.t === 'champ') { d.champs[n.v] = [x + n.l_ * t * g / 2, y - AXE * t]; }
+    else if (n.t === 'indice') {
+      dessiner(n.base, x, y, t, d);
+      const i = n.i, x0 = x + (n.base.l_ + 0.02) * t * g, y0 = y;
+      y = y0 + 0.22 * t;
+      texte(i.v, x0, INDICE * t, i.genre === 'lettre' && estPenchee(i.v));
+      y = y0;
+    } else if (n.t === 'champ') { d.champs[n.v] = [x + n.l_ * t * g / 2, y - AXE * t]; }
     else if (n.t === 'nom') {
       const haut = y - (n.h - 0.12) * t, l = n.l_ * t * g;
-      if (n.champ) d.champs[n.champ] = [x + l / 2, y - AXE * t];
+      if (n.champ) {
+        n.parts.reduce(function (p, v, i) {
+          const w = (i % 2 ? 3 : largeur(v)) * t * g;
+          if (i % 2) d.champs[v] = [p + w / 2, y - AXE * t]; else texte(v, p, t, estPenchee(v));
+          return p + w;
+        }, x + 0.03 * t * g);
+      }
       else texte(n.v, x + (l - largeur(n.v) * t * g) / 2, t, estPenchee(n.v));
       if (n.genre === 'vec') trait(['M', x, haut, 'H', x + l, 'M', x + l - 0.24 * t, haut - 0.12 * t, 'L', x + l, haut, 'L', x + l - 0.24 * t, haut + 0.12 * t]);
       else trait(['M', x, haut + 0.1 * t, 'L', x + l / 2, haut - 0.1 * t, 'L', x + l, haut + 0.1 * t]);

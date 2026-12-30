@@ -29,7 +29,6 @@
     essais: 2,
     modules: ['deroulement', 'champs', 'nombres', 'exercices/communs/6N4fractions', 'exercices/communs/5N2fractions', 'exercices/communs/5N2simplifier'],
     styles: ['exercices/communs/5N2fractions'],
-    outils: ['calculatrice'],
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Ta réponse est incomplète !', sansNum: 'Ta réponse est incomplète !', sansDen: 'Ta réponse est incomplète !', zeros: 'Supprime les zéros inutiles !',
       ecriture: 'Écris une seule opération en haut et une seule en bas, par exemple 3 × 5 ou 15 ÷ 3.', un: 'Mettre 1 en facteur ne sert à rien !', diviser1: 'Diviser par 1 ne sert à rien !',
       methode: 'Correct, mais tu dois écrire la méthode utilisée pour simplifier !', non_simplifie: 'C’est égal, mais ta fraction n’est pas simplifiée !' },

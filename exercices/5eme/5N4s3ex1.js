@@ -82,7 +82,8 @@
     },
     figure: function (q, zone) {
       if (q.n === 5) { zone.hidden = true; return; }
-      const deux = q.n > 1, haut = q.moins ? 250 : 215, svg = MEP.svg('svg', { viewBox: '0 0 420 ' + (deux ? 2 * haut : haut), role: 'img', 'aria-label': (q.moins ? 'Rectangle AMND de largeur k et de longueur a. À droite, on lui enlève le rectangle MBCN de longueur b ; il reste le rectangle ABCD.' : 'Rectangle ABCD de largeur k, partagé en deux rectangles : AMND de longueur a et MBCN de longueur b.') }, zone);
+      const deux = q.n > 1, haut = q.moins ? (deux ? 212 : 250) : 215, svg = MEP.svg('svg', { viewBox: q.moins && deux ? '0 25 420 432' : '0 0 420 ' + (deux ? 2 * haut : haut), role: 'img', 'aria-label': (q.moins ? 'Rectangle AMND de largeur k et de longueur a. À droite, on lui enlève le rectangle MBCN de longueur b ; il reste le rectangle ABCD.' : 'Rectangle ABCD de largeur k, partagé en deux rectangles : AMND de longueur a et MBCN de longueur b.') }, zone);
+      if (deux) svg.style.maxHeight = '410px'; // les deux figures et la réponse sur un écran de 800 × 1280
       const une = function (i, coupe) {
         const y = i * haut + (q.moins ? 80 : 45);
         MEP.aires5N4(svg, y, { moins: q.moins, coupe: coupe, a: 'a', b: 'b', k: 'k' });

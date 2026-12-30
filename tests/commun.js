@@ -17,7 +17,11 @@ class Noeud {
     const classes = new Set();
     this.classList = { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c), toggle: () => {} };
   }
-  append(...n) { this.enfants.push(...n); }
+  append(...n) {
+    // La page écrirait « [object HTMLSpanElement] » : MEP.html et la consigne n'aplatissent qu'un niveau de liste.
+    if (n.some(Array.isArray)) throw new Error('liste dans une liste : ' + n.filter(Array.isArray).map(l => l.map(e => e && e.textContent || String(e)).join(' ')).join(' ; '));
+    this.enfants.push(...n);
+  }
   setAttribute(n, v) { this.attributs[n] = String(v); }
   getAttribute(n) { return this.attributs[n]; }
   appendChild(n) { this.enfants.push(n); return n; }
@@ -42,7 +46,7 @@ class Noeud {
 globalThis.document = globalThis.document || { createElement: b => new Noeud(b), createElementNS: (e, b) => new Noeud(b) };
 
 const MEP = require('../moteur.js');
-const texte = c => [].concat(c).map(t => typeof t === 'string' ? t : t.textContent).join('');
+const texte = c => [].concat(c).map(t => { if (Array.isArray(t)) throw new Error('liste dans une liste de la consigne ou de l’explication'); return typeof t === 'string' ? t : t.textContent; }).join('');
 
 const reprises = {}; // identifiant -> exercice repris (copie_de, voir GUIDE.md)
 function charger(id) {

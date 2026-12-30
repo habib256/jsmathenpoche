@@ -17,9 +17,11 @@
     essais: 2,
     modules: ['champs', 'nombres', 'expressions', 'nombres-reels', 'formules', 'fonctions-et-donnees', 'exercices/communs/5N4equations'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 4 && q.numero < 9 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', incomplet: 'Réponse incomplète !', operation: 'Dans la première case, il faut écrire une opération !', ecriture: 'Un nombre ou une opération est mal écrit !', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
-    tirer: function (numero, alea, partie) {
+    tirer: function (numero, alea, partie) { return Object.assign(exo.tirage(numero, alea, partie), { numero: numero }); },
+    tirage: function (numero, alea, partie) {
       const jusqua = MEP.equations5N4.jusqua;
       const g = numero < 3 || numero === 5 || numero === 7 || numero === 9 ? 'x*a' : 'ax', cent = function () { return alea.entier(2, 999); };
       if (numero < 5) return jusqua(function () { return { g: g, a: numero < 3 ? alea.entier(2, 10) : alea.entier(3, 11), b: alea.entier(5, 99), r: 0 }; }, function (q) { return q.b % q.a === 0 && q.b !== q.a && q.b / q.a < 11 && !(numero % 2 === 0 && partie.precedentes.length && partie.precedentes[partie.precedentes.length - 1].b === q.b); }); // questions 2 et 4 : pas le même résultat que la précédente

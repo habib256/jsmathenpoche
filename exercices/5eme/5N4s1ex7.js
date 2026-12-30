@@ -16,13 +16,14 @@
     essais: 2,
     modules: ['nombres', 'exercices/communs/5N4trous'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 3 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', ecriture: 'Ton nombre est mal écrit ! Vérifie la virgule et les espaces.', zeros: 'Supprime les zéros inutiles !' },
     // dividende ÷ ? = quotient (questions impaires) ou ? ÷ diviseur = quotient.
     tirer: function (numero, alea) {
       const N = MEP.trous5N4, dixieme = function () { return N.decimal(alea, 100, 1, 1); };
       const quotient = numero < 4 ? MEP.nb(alea.entier(2, 10)) : numero < 9 ? dixieme() : N.decimal(alea, 999, 1, 3);
       const diviseur = numero < 4 ? MEP.nb(alea.entier(2, 10)) : numero < 7 ? MEP.nb(alea.entier(2, 11)) : numero < 9 ? dixieme() : N.decimal(alea, 999, 1, 3);
-      return { quotient: quotient.texte(), diviseur: diviseur.texte(), avant: numero % 2 === 0 };
+      return { numero: numero, quotient: quotient.texte(), diviseur: diviseur.texte(), avant: numero % 2 === 0 };
     },
     dividende: function (q) { return MEP.nb(q.quotient).fois(q.diviseur); },
     cherche: function (q) { return q.avant ? exo.dividende(q) : MEP.nb(q.diviseur); },

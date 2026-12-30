@@ -4,6 +4,7 @@
 .bloc-redaction { display: flex; border: 2px solid #1f4e79; border-radius: 8px; background: #fff; overflow: hidden; }
 .titre-bloc { flex: 0 0 140px; display: flex; align-items: center; padding: 8px 10px; background: #dce9f5; font-weight: bold; }
 .contenu-bloc { flex: 1; min-width: 0; padding: 6px 10px; line-height: 2.7; }
+.contenu-bloc p { margin: 3px 0; }
 .ligne-bloc + .ligne-bloc { border-top: 1px solid #b9c6d3; }
 .redaction.etroite .bloc-redaction { display: block; }
 .redaction.etroite .titre-bloc { padding: 4px 10px; }

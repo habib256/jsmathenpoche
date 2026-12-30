@@ -16,6 +16,7 @@
     essais: 2,
     modules: ['champs', 'nombres', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux', 'exercices/communs/6N3arrondi', 'operations-posees'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 6 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut écrire une réponse !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: {
       tronque0: 'Tu as donné la troncature à l’unité !', tronque1: 'Tu as donné la troncature au dixième !', tronque2: 'Tu as donné la troncature au centième !', tronque3: 'Tu as donné la troncature au millième !',
@@ -28,7 +29,8 @@
       const suivant = function (r) { return r % 3 + 1; }, x = alea.entier(1, 2), y = alea.entier(1, 3), z = alea.entier(1, 3);
       return [x, suivant(x), 0, y, suivant(y), 0, z, suivant(z), suivant(suivant(z)), 0];
     },
-    tirer: function (numero, alea, partie) {
+    tirer: function (numero, alea, partie) { return Object.assign(exo.tirage(numero, alea, partie), { numero: numero }); },
+    tirage: function (numero, alea, partie) {
       const A = MEP.arrondir, r = partie.serie[numero - 1];
       if (numero < 4) return { a: numero === 1 ? A.nombre(alea, 1000, 10000, [3, 4], r) : A.nombre(alea, 10000, 100000, numero === 2 ? [3, 4] : [2, 3], r), b: 1, rang: r, arrondi: !r };
       const place = Math.pow(10, 4 - Math.max(r, 1)); // le quotient posé garde au plus six chiffres

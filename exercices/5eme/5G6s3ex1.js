@@ -32,11 +32,12 @@
       const e = alea.entier, C = MEP.cylindres5, d = C.dixiemes;
       const m = numero === 1 || numero === 7 ? [e(2, 10), e(2, 10)] : numero === 2 ? [5, d(e(10, 100))] : numero < 5 ? [d(e(10, 100)), d(e(10, 100))]
         : numero < 7 ? [C.centiemes(e(100, 1000)), alea.un([5, 50])] : numero === 8 ? [alea.un([5, 50]), d(e(10, 100))] : [d(e(100, 1000)), alea.un(['0,01', '0,1', 1])];
-      return { r: String(m[0]), h: String(m[1]), diametre: numero > 6, tronquee: e(0, 1) === 1, forme: partie.serie[numero] || 0 };
+      return { numero: numero, r: String(m[0]), h: String(m[1]), diametre: numero > 6, tronquee: e(0, 1) === 1, forme: partie.serie[numero] || 0 };
     },
     consigne: function (q) { return commun().consigne(q); },
     temps: function (q) { return commun().temps(q); },
     outils: ['calculatrice-scientifique'],
+    outilsPour: function (q, rang) { return rang || [3, 4].indexOf(q.numero) >= 0 ? ['calculatrice-scientifique'] : []; }, // valeur exacte : questions 3 et 4 seulement, comme dans l’original
     calculatrice: { avec: ['π', '²'] },
     figure: function (q, zone) { commun().figure(q, zone); },
     aide: function (zone) { commun().aide(zone); }

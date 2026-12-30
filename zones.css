@@ -65,6 +65,13 @@
 .zone-fini .zone-etage { min-width: 0; } .zone-fini .au-dessus { margin-top: 26px; } .zone-fini .au-dessous { margin-bottom: 26px; }
 .zone-etage > .zone-reste, .zone-etage > .zone-petit { position: absolute; left: 0; width: 100%; }
 .au-dessus > .zone-reste, .au-dessus > .zone-petit { bottom: 100%; } .au-dessous > .zone-reste, .au-dessous > .zone-petit { top: 100%; }
+/* Grandes parenthèses : sans la place des restes. */
+.sans-haut > .cote-gauche, .sans-haut > .cote-droit { top: 44px; height: calc(100% - 44px); }
+.sans-bas > .cote-gauche, .sans-bas > .cote-droit { height: calc(100% - 44px); }
+.sans-haut.sans-bas > .cote-gauche, .sans-haut.sans-bas > .cote-droit { height: calc(100% - 88px); }
+.zone-fini .sans-haut > .cote-gauche, .zone-fini .sans-haut > .cote-droit { top: 22px; height: calc(100% - 22px); }
+.zone-fini .sans-bas > .cote-gauche, .zone-fini .sans-bas > .cote-droit { height: calc(100% - 22px); }
+.zone-fini .sans-haut.sans-bas > .cote-gauche, .zone-fini .sans-haut.sans-bas > .cote-droit { height: calc(100% - 44px); }
 .zone-reste .champ { min-width: 48px; padding: 6px 4px; font-size: 20px; border-style: dashed; }
 .zone-reste.cache { visibility: hidden; }
 .zone-facteur { position: relative; display: inline-block; padding: 0 5px; }

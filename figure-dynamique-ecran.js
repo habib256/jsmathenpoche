@@ -92,6 +92,14 @@
       if (m[0] - large < 4 || m[1] < 14 || m[0] + large > I.LARGE - 4 || m[1] > I.HAUTE - 14) e -= 40;
       return e;
     };
+    // Écart e réduit s'il y a un point près du nom, dont large est la demi-largeur (0 : on compte depuis son milieu, pour la lettre d'un point). Le nom d'un trait s'éloigne davantage.
+    const ecartPoints = function (m, large, sauf, e) {
+      pris.forEach(function (k) {
+        const p = g.objets[k].p;
+        if (k !== sauf) e = Math.min(e, G.distance([Math.max(Math.abs(p[0] - m[0]) - large, 0), Math.max(Math.abs(p[1] - m[1]) - (large ? 8 : 0), 0)], [0, 0]) - (large ? 20 : v.mobiles.indexOf(k) < 0 ? 6 : 13));
+      });
+      return e;
+    };
     // Mesures d'angle, longueurs, codages : placés avant les noms, qui s'en écartent.
     decors.forEach(function (x) { DECORS[x[0]](x[1], x[2], { g: g, d: d, fond: fond, traits: traits, noms: noms, place: place, lignes: lignes, centre: centre, vus: v.vus }); });
     aNommer.forEach(function (n) {
@@ -104,8 +112,7 @@
         if (op.lettre) but = [o.p[0] + op.lettre[0], o.p[1] + op.lettre[1]];
         else for (let c = 0; c < 360; c += 15) {
           const m = G.polaire(o.p, r + Math.max(0, large - 8) * Math.abs(Math.cos(c * Math.PI / 180)), c);
-          let e = libre(m, large);
-          pris.forEach(function (k) { if (k !== n) e = Math.min(e, G.distance(g.objets[k].p, m) - (v.mobiles.indexOf(k) < 0 ? 6 : 13)); });
+          const e = ecartPoints(m, 0, n, libre(m, large));
           const note = e + 3 * Math.cos((c - dehors) * Math.PI / 180) + (c === ici ? 4 : 0);
           if (note > mieux) { mieux = note; cap = c; but = m; }
         }
@@ -130,7 +137,7 @@
       } else if (I.estRond(o)) for (let c = -60; c < 300; c += 20) l.push(G.polaire(o.centre, o.rayon + 14 + large / 2, c));
       else l.push(centre);
       let but = l[0], mieux = -1e9;
-      l.forEach(function (m, i) { const e = libre(m, large) - i / 4 + (v.memoire[n] === i ? 4 : 0); if (e > mieux) { mieux = e; but = m; v.memoire[n] = i; } });
+      l.forEach(function (m, i) { const e = ecartPoints(m, large, n, libre(m, large)) - i / 4 + (v.memoire[n] === i ? 4 : 0); if (e > mieux) { mieux = e; but = m; v.memoire[n] = i; } });
       ecrire(noms, but[0], but[1], nom, classe);
       place.push([but[0], but[1], large]);
     });
@@ -220,7 +227,8 @@
         l.forEach(function (m) {
           let c = cases[m.nom];
           if (!c) {
-            c = cases[m.nom] = MEP.html('span', { 'class': 'fd-case' }, [/[/(√²]/.test(m.nom) ? MEP.formule(m.nom) : m.nom, ' = ', MEP.html('span', { 'class': 'fd-valeur' })]);
+            const a = /^(.*)\^([^^]+)\^$/.exec(m.nom); // « Angle ^ABC^ » : le nom porte un chapeau
+            c = cases[m.nom] = MEP.html('span', { 'class': 'fd-case' }, [].concat(a ? [a[1], MEP.chapeau(a[2])] : /[/(√²]/.test(m.nom) ? MEP.formule(m.nom) : m.nom, ' = ', MEP.html('span', { 'class': 'fd-valeur' })));
             c.style.minWidth = Math.max(8, .62 * (m.nom.length + 9)) + 'em';
             noeud.append(c);
           }
@@ -270,8 +278,14 @@
     F.ecrirePositions = function () { return d.mobiles.map(function (n) { return I.ecrirePosition(n, F.position(n)); }).join(' '); };
     F.valeur = function () { return F.bouge ? F.ecrirePositions() : ''; };
     F.noter = function (texte) { s.noeud.setAttribute('data-valeur', texte === undefined ? (o.valeur || F.valeur)() : texte); };
-    const change = F.change = function () {
+    // fautes : 'figure' (toute la figure) ou 'figure:E' (ce point seulement ; E : son nom dans « objets »)
+    F.marquer = function (fautes) {
+      if (fautes.indexOf(o.nom) >= 0) s.noeud.classList.add('faute');
+      Object.keys(prises).forEach(function (n) { if (fautes.indexOf(o.nom + ':' + n) >= 0) prises[n].classList.add('faute'); });
+    };
+    const change = F.change = function () { // le point touché n'est plus marqué ; aucun ne l'est quand la figure est remise au départ
       s.noeud.classList.remove('faute');
+      Object.keys(prises).forEach(function (n) { if (n === F.choisi || !F.bouge) prises[n].classList.remove('faute'); });
       F.montrer();
       F.noter();
       F.surChangement.forEach(function (f) { f(); });
@@ -300,6 +314,7 @@
     const permis = function (pos) {
       if (!d.accepte && !d.garder) return true;
       const g = F.calculer(pos);
+      if (d.accepte) g.mesures = I.mesurer(d, g);
       return (d.garder || []).every(function (n) { return g.dans(n); }) && (!d.accepte || !!d.accepte(g));
     };
     const essayer = function (n, v) { // va jusqu'à la dernière position permise sur le chemin
@@ -493,6 +508,8 @@
     const table = h('table', { 'class': 'tableau donnees' }), cadre = h('div', { 'class': 'fd-tableau' }, table), zone = h('div', { 'class': 'fd-graphique' }), R = { noeud: noeud, lignes: [] };
     let repere = null, traces = [], courbe = null;
     noeud.append(cadre, zone);
+    s.noeud.classList.toggle('avec-releves', !!o.graphique);
+    if (!o.graphique) noeud.removeChild(zone);
     if (o.graphique) repere = MEP.dessinerRepere(zone, o.graphique);
     const complet = function () { return R.lignes.length >= min; };
     const montrer = function () {
@@ -542,14 +559,15 @@
     if (R) { R.montrer(); R.boutons(); }
     F.boutonsDeplacer(); F.boutonAnimer(); F.boutonsMontrer(); F.boutonDepart();
     F.noter();
-    F.dire(R ? 'Déplace ' + (F.d.mobiles.length > 1 ? 'un point' : 'le point ' + F.d.mobiles[0]) + ', puis appuie sur « Relever ».' : conseil(F));
+    const seul = F.d.mobiles[0];
+    F.dire(R && F.d.conseil === undefined ? 'Déplace ' + (F.d.mobiles.length > 1 ? 'un point' : 'le point ' + (I.options(F.d.objets[seul]).nom || seul)) + ', puis appuie sur « Relever ».' : conseil(F));
     elements[nom] = F.noeud;
     if (R) elements.releves = R.noeud;
     return {
       elements: elements, ou: 'reponse',
       lire: function () { const r = {}; r[nom] = F.noeud.getAttribute('data-valeur'); if (R) r.releves = R.valeur(); return r; },
       clavier: function (e) { return F.clavier(e); },
-      marquer: function (fautes) { if (fautes.indexOf(nom) >= 0) F.noeud.classList.add('faute'); },
+      marquer: F.marquer,
       corriger: function (bonne) {
         corrige = true;
         if (R && bonne.releves !== undefined) R.corriger(bonne.releves);

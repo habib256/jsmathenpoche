@@ -28,7 +28,7 @@
     // r : rayon en dixièmes de centimètre ; diametre : c'est le diamètre qui est donné ; rang : 0 unité, 1 dixième, 2 centième.
     tirer: function (numero, alea) {
       const e = alea.entier;
-      return { r: numero === 1 || numero === 7 ? 10 * e(2, 10) : numero === 2 ? 50 : numero === 8 ? 50 * alea.un([1, 10]) : e(10, 100), diametre: numero > 6, aire: e(0, 1) === 1, rang: e(0, 2), tronquee: e(0, 1) === 1 };
+      return { numero: numero, r: numero === 1 || numero === 7 ? 10 * e(2, 10) : numero === 2 ? 50 : numero === 8 ? 50 * alea.un([1, 10]) : e(10, 100), diametre: numero > 6, aire: e(0, 1) === 1, rang: e(0, 2), tronquee: e(0, 1) === 1 };
     },
     rayon: function (q) { return MEP.decimal(q.r, 1); },
     devant: function (aire, r) { return aire ? r.fois(r) : r.fois(2); }, // nombre placé devant π
@@ -82,6 +82,7 @@
       ];
     },
     outils: ['calculatrice-scientifique'],
+    outilsPour: function (q, rang) { return rang || [3, 4].indexOf(q.numero) >= 0 ? ['calculatrice-scientifique'] : []; }, // valeur exacte : questions 3 et 4 seulement, comme dans l’original
     calculatrice: { avec: ['π', '²'] },
     figure: function (q, zone) { MEP.aires5.disque(zone, MEP.aires.cm(exo.rayon(q).fois(q.diametre ? 2 : 1)), q.diametre); },
     aide: function (zone) {

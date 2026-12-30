@@ -54,6 +54,7 @@
     essais: 2,
     modules: ['champs', 'choix', 'nombres', 'tableaux', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes', 'exercices/communs/5N5problemes', 'exercices/communs/5N6commun'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.rang !== 1 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
     liste: PROBLEMES,

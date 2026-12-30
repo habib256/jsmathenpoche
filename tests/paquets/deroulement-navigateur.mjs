@@ -26,6 +26,24 @@ async function monter(format, saisie, plus) {
 let code = 0;
 try {
   for (const format of [[1280, 800, 1.5], [800, 1280, 1.5]]) {
+    // Outil réservé à un temps : le bouton paraît avec lui ; un outil ouvert se ferme s'il n'est plus permis.
+    let c = await monter(format, 'undefined', "{outils:['calculatrice'],outilsPour:(q,rang)=>rang===1?['calculatrice']:[],verifier:undefined,temps:()=>[0,1,2].map(i=>({consigne:(q,champ)=>['Temps '+i+' : ',champ('reponse')],saisie:{type:'champs',touches:['1','2']},verifier:(q,r)=>r==='1'?'juste':'faux',solution:()=>'1',explication:()=>'',messages:{},remarques:{}}))}");
+    const etat = () => c.eval("[[...document.querySelectorAll('.barre-outils button')].filter(b=>b.getClientRects().length).map(b=>b.textContent).join(),!document.querySelector('.outil').hidden]");
+    assert.deepStrictEqual(await etat(), ['', false]);
+    await c.taper('1'); await c.touche('Enter'); await pause(200);
+    assert.deepStrictEqual(await etat(), ['Calculatrice', false]);
+    await c.appuyer('.barre-outils button', 'Calculatrice');
+    assert.deepStrictEqual(await etat(), ['Calculatrice', true]);
+    await c.appuyer('.pave .touche', '1'); await c.appuyer('.actions button', 'Valider'); await pause(200);
+    assert.deepStrictEqual(await etat(), ['', false]);
+    await c.finir('outil par temps');
+    // Outil ouvert à côté d'une figure : trois colonnes sur un écran large, sauf si la figure est un tableau qui n'y tient pas.
+    for (const [mots, trois] of [['12', true], ['une grandeur assez longue', false]]) {
+      c = await monter(format, "{type:'champs',touches:['1']}", "{outils:['calculatrice'],figure:(q,zone)=>{zone.append(MEP.html('table',{style:'white-space:nowrap'},MEP.html('tr',{},[0,1,2].map(()=>MEP.html('td',{},'" + mots + "')))));}}");
+      await c.appuyer('.barre-outils button', 'Calculatrice');
+      assert.strictEqual(await c.eval("document.querySelector('main').classList.contains('trois-colonnes')"), format[0] < 1200 || trois, 'trois colonnes, ' + mots);
+      await c.finir('outil et tableau, ' + mots);
+    }
     // Liste : les boutons marchent au clavier ; après le doigt, Entrée valide au lieu d'ajouter.
     let o = await monter(format, "{type:'deroulement:liste',nom:'f',min:2,max:10,separateur:'×',ajouter:'Ajouter un facteur',enlever:'Enlever un facteur'}", "{solution:()=>({f:'2 ; 3 ; 7'})}");
     await o.eval("document.querySelector('.ajouter').focus()");

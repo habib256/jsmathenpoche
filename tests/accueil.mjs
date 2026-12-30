@@ -33,16 +33,32 @@ try {
     await o.photo('accueil-' + n + '-' + f[0] + 'x' + f[1]);
     await o.fermer();
   }
-  // Sans niveau : le premier (6e). Retour d'un exercice : son niveau, et son chapitre ouvert. Niveau inconnu : dit, et remplacé.
-  for (const [adresse, n, ouvert] of [['', niveaux[0], null]].concat(niveaux.map(n => { const id = tous.find(i => MEP.niveauDe(i) === n); return ['#' + id, n, id.split('s')[0]]; }), [['?niveau=1ere', niveaux[0], null]])) {
+  // Sans niveau, ou niveau inconnu : le choix du niveau, avec le nombre d'exercices, sans aucun catalogue.
+  for (const f of [[1280, 800, 1.5], [800, 1280, 1.5], [360, 640, 2]]) for (const adresse of ['', '?niveau=1ere']) {
+    const o = await ouvrir('index.html' + adresse, f, true), ou = 'choix du niveau ' + adresse + ' ' + f;
+    await attendre(o, '.pied');
+    assert.deepStrictEqual(await o.eval("[...document.querySelectorAll('.cartes-niveaux a')].map(a=>[a.getAttribute('href'),a.querySelector('.nom').textContent,a.querySelector('.nombre').textContent])"),
+      niveaux.map(n => ['index.html?niveau=' + n, nom(n), tous.filter(id => MEP.niveauDe(id) === n).length + ' exercices']), ou);
+    assert.deepStrictEqual(catalogues(o), [], ou);
+    assert.strictEqual(await o.eval("!!document.querySelector('[role=alert]')"), adresse !== '', ou);
+    assert.deepStrictEqual(o.erreurs, [], ou);
+    await miseEnPage(o, ou);
+    if (!adresse) await o.photo('accueil-choix-' + f[0] + 'x' + f[1]);
+    await o.fermer();
+  }
+  // Retour d'un exercice : son niveau, et son chapitre ouvert.
+  for (const [adresse, n, ouvert] of niveaux.map(n => { const id = tous.find(i => MEP.niveauDe(i) === n); return ['#' + id, n, id.split('s')[0]]; })) {
     const o = await accueil(adresse, [800, 1280, 1.5]);
     assert.deepStrictEqual(catalogues(o), [n + '.js'], 'adresse index.html' + adresse);
     assert.deepStrictEqual(await o.eval("[...document.querySelectorAll('details[open]')].map(d=>d.id)"), ouvert ? [ouvert] : [], 'chapitre ouvert, ' + adresse);
-    assert.strictEqual(await o.eval("!!document.querySelector('[role=alert]')"), adresse === '?niveau=1ere', 'niveau inconnu, ' + adresse);
     await o.fermer();
   }
-  if (niveaux.length > 1) { // changer de niveau au doigt
-    const o = await accueil('', [800, 1280, 1.5]);
+  if (niveaux.length > 1) { // choisir, puis changer de niveau au doigt
+    const o = await ouvrir('index.html', [800, 1280, 1.5], true);
+    await attendre(o, '.pied');
+    await o.appuyer('.cartes-niveaux a .nom', nom(niveaux[0]));
+    for (let i = 0; i < 60 && await o.eval('document.title') !== 'Mathenpoche ' + nom(niveaux[0]); i++) await pause(50);
+    await attendre(o, '.liste details');
     await o.appuyer('.niveaux a', nom(niveaux[1]));
     for (let i = 0; i < 60 && await o.eval('document.title') !== 'Mathenpoche ' + nom(niveaux[1]); i++) await pause(50);
     assert.strictEqual(await o.eval('document.title'), 'Mathenpoche ' + nom(niveaux[1]));

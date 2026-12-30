@@ -83,7 +83,7 @@
     consigne: function (q, champ) {
       const h = MEP.html, n = exo.noms(q), f = exo.lire(q), p = function (t) { return h('p', {}, MEP.angles5.chapeaux(t, n)); };
       if (q.numero === 1) return p('Place les points ' + f.a + '’, ' + f.b + '’ et S’, symétriques de ' + f.a + ', ' + f.b + ' et S par rapport au point O.');
-      if (q.numero === 2) return [p('La symétrie centrale transforme une droite qui ne passe pas par le centre en une droite qui lui est parallèle. Nomme deux droites parallèles de la figure :'), p(['(', champ('d1'), ') // (', champ('d2'), ')'])];
+      if (q.numero === 2) return [p('La symétrie centrale transforme une droite qui ne passe pas par le centre en une droite qui lui est parallèle. Nomme deux droites parallèles de la figure :'), h('p', {}, [h('span', { style: 'display:inline-block;white-space:nowrap;margin-bottom:4px' }, ['(', champ('d1'), ') //']), ' ', h('span', { style: 'display:inline-block;white-space:nowrap' }, ['(', champ('d2'), ')'])])];
       if (q.numero === 3) return p('Touche l’angle symétrique de l’angle ' + n[0] + ' par rapport à O. L’angle ' + n[0] + ' est colorié.');
       if (q.numero === 4) return [p('La symétrie centrale conserve la mesure des angles. Les angles ' + n[0] + ' et ' + n[1] + ' sont symétriques par rapport à O.'), p(['Si ' + n[0] + ' = ' + f.mesure + '°, alors ' + n[1] + ' = ', champ('mesure')]), h('p', { style: 'font-size:.9em' }, 'N’oublie pas l’unité.')];
       return [p('Les angles ' + n[0] + ' et ' + n[1] + ' sont dits « alternes-internes ». Complète la propriété :'), p('Si deux droites parallèles sont coupées par une sécante, alors elles forment des angles alternes-internes…'), champ('propriete')];

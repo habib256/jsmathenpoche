@@ -11,7 +11,7 @@
 const assert = require('assert');
 const { MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier, fausse, estConstruction, construction, correction, avec, seManipule, casManipules, pourTests } = require('./commun.js');
 const TIRAGES = Number((process.argv.find(a => /^--tirages=\d+$/.test(a)) || '=1000').split('=')[1]);
-const MOTS_BLESSANTS = /catastrophe|\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
+const MOTS_BLESSANTS = /catastrophe|(?<!\b(non|vecteur|produit|facteurs?|terme|(produit|facteurs?|\$) (est|soit)|n’est (pas|jamais)) )\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
 
 function controler(id) {
   const exo = charger(id), codes = {}, vues = new Set();

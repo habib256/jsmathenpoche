@@ -60,6 +60,8 @@ solution: function (q) { return { axe: q.i }; }
 
 L’élève pose les bornes, tourne les crochets et colorie. Options : `pas`, `nombre` (de bornes, 2), `etiquettes`. Deux parties voisines coloriées n’en font qu’une : « tous les nombres sauf 2 » ne se dessine pas, il s’écrit au clavier. Dans la réponse au doigt : `-` et `.`, sans espace.
 Codes : `juste vide incomplet ecriture echange nombre cote crochets bornes faux` (`echange` : bornes dans le mauvais ordre ; `cote` : autre demi-droite).
+`MEP.axe` avec `bandes` laisse à gauche la place des noms (sauf si `x0` est donné) et les lit dans son étiquette.
+
 Intervalle au clavier : `{ type: 'champs', touches: MEP.touchesIntervalles(), max: 14 }` et le même comparateur. Dessin seul ou proposition d’un choix : `MEP.axe(']-∞;2[', { bornes: ['2'] })`. Pour l’élève : `MEP.montrerIntervalles`. Deux inéquations : `MEP.intersectionIntervalles(i, j)`, et `MEP.axe(null, { bornes, bandes: [{ intervalles, nom }] })`.
 
 ## Système

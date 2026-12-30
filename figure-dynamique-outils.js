@@ -134,6 +134,10 @@
       if (e && [def[1], def[2]].every(function (x) { return typeof x === 'string' && !anonyme(x); })) return (def[0] === 'vecteur' ? 'vecteur ' : '') + e[0] + def[1] + def[2] + e[1];
       const rang = Object.keys(objets).filter(function (k) { return !estPoint(k) && objets[k][0] === def[0]; }).indexOf(n) + 1;
       const mot = OUTILS[def[0]] && CREE[def[0]] ? OUTILS[def[0]].nom.toLowerCase() : def[0] === 'image' || def[0] === 'symetrique' ? 'image' : MOTS[(F.g.objets[n] || {}).type] || def[0];
+      if (!rang && /^[a-z]+\d+$/.test(n)) { // objet de départ sans nom : son nom interne ne dit rien à l'élève
+        const autres = Object.keys(d.objets).filter(function (k) { return d.objets[k][0] === def[0] && /^[a-z]+\d+$/.test(k) && !I.options(d.objets[k]).nom && !I.options(d.objets[k]).cache; });
+        return mot + ' de départ' + (autres.length > 1 ? ' ' + (autres.indexOf(n) + 1) : '');
+      }
       return mot + ' ' + (rang || n);
     };
     const ecart = function (o, p) {
@@ -337,7 +341,7 @@
       elements: elements, ou: 'reponse',
       lire: function () { const r = {}; r[nom] = F.noeud.getAttribute('data-valeur'); return r; },
       clavier: function (e) { return F.clavier(e); },
-      marquer: function (fautes) { if (fautes.indexOf(nom) >= 0) F.noeud.classList.add('faute'); },
+      marquer: F.marquer,
       corriger: function (bonne) { // la construction attendue se refait objet par objet
         if (!bonne[nom]) return;
         const r = I.lireReponse(bonne[nom]), ordre = Object.keys(r.objets);

@@ -130,7 +130,7 @@ essai('comparerLongueurs', [['BA²=CB²+CA²', ['MN=3', 'AB²=AC²+BC²'], 'just
 essai('comparerNoms', [['[AB]', 'AB', 'longueur', 'crochets'], ['[AB]', 'AB', 'droite', 'crochets'], ['(AB)', 'AB', 'droite', 'juste'], ['(AB', 'AB', 'droite', 'crochets'], ['[AB)', 'AB', 'demi-droite', 'juste'], ['(ABC)', 'ABC', 'triangle', 'crochets']]);
 essai('comparerRelatif', [['+3', 3, 'oubli_parentheses'], ['+3', 3, { premier: true }, 'juste']]);
 essai('comparerProduit', [['6²', { valeur: 36, facteurs: [6] }, 'juste'], ['(−3)²', { valeur: 9 }, 'juste'], ['−3²', { valeur: 9 }, 'faux']]);
-essai('comparerOperateur', [['÷0', '×0', 'operation'], ['÷0', '×4', 'faux']]);
+essai('comparerOperateur', [['÷0', '×0', 'operation'], ['÷0', '×4', 'faux'], ['×11+1', '×12', 'ecriture'], ['×11+1', '×11', 'ecriture'], ['×3×4', '×12', 'ecriture'], ['×(11+1)', '×12', 'ecriture'], ['÷5−1', '÷4', 'ecriture'], ['×−3', '×(−3)', 'juste'], ['× 12', '×12', 'juste'], ['×(3/5)', '×0,6', 'juste'], ['+3/5+1', '+1,6', 'ecriture'], ['11+1', '×12', 'sans_operation']]);
 essai('verifierCompte', [['5²', { nombres: [5, 3, 2], resultat: 25 }, 'ecriture']]);
 ['√(4x+4)', '√(2x+2)', '√(x²+x²y)', '√(x/2+1/3)', '√x×√(x+1)'].forEach(t => assert.strictEqual(MEP.comparerExpressions(MEP.developper(t), t, R).code, 'juste', t + ' ' + MEP.developper(t)));
 assert.strictEqual(rates.length, 0, rates.join('\n'));

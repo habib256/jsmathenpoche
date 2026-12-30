@@ -125,30 +125,32 @@
   //   angles { BAC: { traits: 1, texte: '50°' } } ; mesures { AB: '3,5 cm' } ; dedans { AB: '4' } (mesure du côté du centre) ; cotes { AB: '4' } (avec une flèche) ;
   //   lettres false ou { O: [dx, dy] } ; croquis true : tracé à main levée.
   G.dessiner = function (svg, f) {
-    const P = f.points, noms = Object.keys(P), c = f.centre || G.centre((f.polygones && f.polygones[0] || noms.join('')).split('').map(function (n) { return P[n]; }));
+    // Les points d'un nom : 'BA’C' -> B, A’, C.
+    const L = function (nom) { return Array.isArray(nom) ? nom : nom.match(/.[’'′]*/g) || []; };
+    const P = f.points, noms = Object.keys(P), c = f.centre || G.centre((f.polygones && f.polygones[0] ? L(f.polygones[0]) : noms).map(function (n) { return P[n]; }));
     const ligne = function (a, b, i, extra) {
       const d = G.distance(a, b), e = f.croquis ? (i % 2 ? 4 : -4) : 0, m = G.milieu(a, b);
       const k = [m[0] - (b[1] - a[1]) / d * e, m[1] + (b[0] - a[0]) / d * e];
       MEP.svg('path', Object.assign({ 'class': 'trait', d: 'M' + a.join(' ') + 'Q' + k[0].toFixed(1) + ' ' + k[1].toFixed(1) + ' ' + b.join(' ') }, extra), svg);
     };
     let rang = 0;
-    (f.polygones || []).forEach(function (nom) { nom.split('').forEach(function (n, i) { ligne(P[n], P[nom[(i + 1) % nom.length]], rang++); }); });
-    (f.segments || []).forEach(function (s) { ligne(P[s[0]], P[s[1]], rang++); });
-    (f.tirets || []).forEach(function (s) { ligne(P[s[0]], P[s[1]], 0, { 'stroke-dasharray': '6 5' }); });
+    (f.polygones || []).forEach(function (nom) { L(nom).forEach(function (n, i, l) { ligne(P[n], P[l[(i + 1) % l.length]], rang++); }); });
+    (f.segments || []).map(L).forEach(function (s) { ligne(P[s[0]], P[s[1]], rang++); });
+    (f.tirets || []).map(L).forEach(function (s) { ligne(P[s[0]], P[s[1]], 0, { 'stroke-dasharray': '6 5' }); });
     Object.keys(f.marques || {}).forEach(function (s) {
-      const a = P[s[0]], b = P[s[1]], d = G.distance(a, b), u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], m = G.milieu(a, b), n = f.marques[s];
+      const a = P[L(s)[0]], b = P[L(s)[1]], d = G.distance(a, b), u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], m = G.milieu(a, b), n = f.marques[s];
       if (n === 'o') MEP.svg('circle', { 'class': 'trait codage', cx: m[0].toFixed(1), cy: m[1].toFixed(1), r: 6, fill: 'none' }, svg); // petit rond
       for (let i = 0; i < n; i++) {
         const x = m[0] + u[0] * 6 * (i - (n - 1) / 2), y = m[1] + u[1] * 6 * (i - (n - 1) / 2), v = [-u[1] * 8 + u[0] * 3, u[0] * 8 + u[1] * 3];
         MEP.svg('path', { 'class': 'trait codage', d: 'M' + (x - v[0]).toFixed(1) + ' ' + (y - v[1]).toFixed(1) + 'L' + (x + v[0]).toFixed(1) + ' ' + (y + v[1]).toFixed(1) }, svg);
       }
     });
-    (f.droits || []).forEach(function (nom) {
+    (f.droits || []).map(L).forEach(function (nom) {
       const s = P[nom[1]], u = [nom[0], nom[2]].map(function (n) { const d = G.distance(P[n], s); return [(P[n][0] - s[0]) / d * 14, (P[n][1] - s[1]) / d * 14]; });
       MEP.svg('path', { 'class': 'trait codage', d: 'M' + [[s[0] + u[0][0], s[1] + u[0][1]], [s[0] + u[0][0] + u[1][0], s[1] + u[0][1] + u[1][1]], [s[0] + u[1][0], s[1] + u[1][1]]].map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') }, svg);
     });
     Object.keys(f.angles || {}).forEach(function (nom) {
-      const o = f.angles[nom], s = P[nom[1]], d1 = MEP.direction(s, P[nom[0]]), e = ((MEP.direction(s, P[nom[2]]) - d1 + 540) % 360 + 360) % 360 - 180, r = o.rayon || 24;
+      const o = f.angles[nom], l = L(nom), s = P[l[1]], d1 = MEP.direction(s, P[l[0]]), e = ((MEP.direction(s, P[l[2]]) - d1 + 540) % 360 + 360) % 360 - 180, r = o.rayon || 24;
       const p = MEP.polaire(s[0], s[1], r, d1), q = MEP.polaire(s[0], s[1], r, d1 + e), t = function (v) { return v[0].toFixed(1) + ' ' + v[1].toFixed(1); };
       MEP.svg('path', { 'class': 'arc', d: 'M' + t(p) + 'A' + r + ' ' + r + ' 0 0 ' + (e > 0 ? 1 : 0) + ' ' + t(q) }, svg);
       for (let i = 0; i < (o.traits || 0); i++) {
@@ -159,12 +161,12 @@
     });
     [['mesures', 1], ['dedans', -1]].forEach(function (g) {
       Object.keys(f[g[0]] || {}).forEach(function (s) {
-        const a = P[s[0]], b = P[s[1]], m = G.milieu(a, b), vers = g[1] > 0 ? c : [2 * m[0] - c[0], 2 * m[1] - c[1]];
-        ecrire(G.aCote(a, b, vers, 9.6 * f[g[0]][s].length, 18, f.marques && (f.marques[s] || f.marques[s[1] + s[0]]) ? 13 : 7), f[g[0]][s], svg);
+        const a = P[L(s)[0]], b = P[L(s)[1]], m = G.milieu(a, b), vers = g[1] > 0 ? c : [2 * m[0] - c[0], 2 * m[1] - c[1]];
+        ecrire(G.aCote(a, b, vers, 9.6 * f[g[0]][s].length, 18, f.marques && (f.marques[s] || f.marques[L(s)[1] + L(s)[0]]) ? 13 : 7), f[g[0]][s], svg);
       });
     });
     Object.keys(f.cotes || {}).forEach(function (s) { // longueur totale, avec une double flèche
-      const a = P[s[0]], b = P[s[1]], m = G.aCote(a, b, c, 0, 0, 14), k = G.milieu(a, b), e = [m[0] - k[0], m[1] - k[1]], d = G.distance(a, b), u = [(b[0] - a[0]) / d * 7, (b[1] - a[1]) / d * 7], v = [-u[1] * 0.6, u[0] * 0.6];
+      const a = P[L(s)[0]], b = P[L(s)[1]], m = G.aCote(a, b, c, 0, 0, 14), k = G.milieu(a, b), e = [m[0] - k[0], m[1] - k[1]], d = G.distance(a, b), u = [(b[0] - a[0]) / d * 7, (b[1] - a[1]) / d * 7], v = [-u[1] * 0.6, u[0] * 0.6];
       const bout = function (p, w) { return 'M' + (p[0] + e[0] + w * u[0] + v[0]) + ' ' + (p[1] + e[1] + w * u[1] + v[1]) + 'L' + (p[0] + e[0]) + ' ' + (p[1] + e[1]) + 'L' + (p[0] + e[0] + w * u[0] - v[0]) + ' ' + (p[1] + e[1] + w * u[1] - v[1]); };
       MEP.svg('path', { 'class': 'fleche', 'stroke-width': 1.5, d: 'M' + (a[0] + e[0]) + ' ' + (a[1] + e[1]) + 'L' + (b[0] + e[0]) + ' ' + (b[1] + e[1]) + bout(a, 1) + bout(b, -1) }, svg);
       ecrire([m[0] + e[0] * (0.3 + Math.abs(e[0]) / 14 * 0.35 + 0.35), m[1] + e[1] * 0.8], f.cotes[s], svg);

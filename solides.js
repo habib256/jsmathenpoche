@@ -770,7 +770,7 @@
     }
     const degagement = function (x, y, large) { // distance libre autour d'un texte
       let d = 99;
-      [-large, 0, large].forEach(function (k) { traits.forEach(function (t) { const e = distanceSegment([x + k, y], t); if (e < d) d = e; }); });
+      [-1, 0, 1].forEach(function (k) { traits.forEach(function (t) { const e = distanceSegment([x + k * large, y], t); if (e < d) d = e; }); });
       places.forEach(function (b) { d = Math.min(d, Math.max(b[0] - x - large, x - large - b[2], b[1] - y - 9, y - 9 - b[3]) + 9); });
       if (x - large < cadre[0] - 32 || x + large > cadre[0] + cadre[2] + 32 || y < cadre[1] - 26 || y > cadre[1] + cadre[3] + 26) d -= 30;
       return d;
@@ -794,6 +794,53 @@
     liste(o.sommets).forEach(function (x) { const l = Array.isArray(x) ? x : [x], p = ecran(pt(l[0])); MEP.svg('circle', { 'class': 'sol-marque sol-m-' + (l[1] || 'fort'), cx: arr(p[0]), cy: arr(p[1]), r: 8 }, dessus); });
 
     // Mesures : true (celles du genre), ou [[a, b, '5 cm'], …] ; le segment est tracé s'il n'existe pas déjà.
+    // 4e élément : style du segment, 'sans' ou rien ; 5e : côté où écrire, 'gauche', 'droite', 'haut' ou 'bas'.
+    // Un trait passe-t-il dans le rectangle du texte (demi-largeur large, demi-hauteur 8) ?
+    const coupe = function (x, y, large) {
+      return traits.some(function (t) {
+        let debut = 0, fin = 1;
+        return [[t[0] - x, t[2] - t[0], large + 2], [t[1] - y, t[3] - t[1], 8]].every(function (k) {
+          if (Math.abs(k[1]) < 1e-9) return Math.abs(k[0]) < k[2];
+          const u = (-k[2] - k[0]) / k[1], v = (k[2] - k[0]) / k[1];
+          debut = Math.max(debut, Math.min(u, v)); fin = Math.min(fin, Math.max(u, v));
+          return debut < fin;
+        });
+      });
+    };
+    // Le texte recouvre-t-il un texte déjà écrit ?
+    const pose = function (x, y, large) { return places.some(function (p) { return x - large < p[2] && x + large > p[0] && y - 8 < p[3] - 1 && y + 8 > p[1] + 1; }); };
+    // Aucune place le long du segment : la mesure est écrite à l'écart, un trait de rappel la relie à un point du segment.
+    const reporter = function (a, b, large, cote) {
+      let mieux = -Infinity, choix = null;
+      const bord = enveloppe2(traits.reduce(function (l, t) { return l.concat([[t[0], t[1]], [t[2], t[3]]]); }, []));
+      const dansContour = function (x, y) { let s = 0; return bord.every(function (p, i) { const q = bord[(i + 1) % bord.length], c = (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]); if (Math.abs(c) < 1e-9) return true; if (!s) s = c > 0 ? 1 : -1; return c * s > 0; }); };
+      [.5, .35, .65].forEach(function (t, i) {
+        const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        for (let k = 0; k < 32; k++) for (let d = 24; d <= 220; d += 7) {
+          const u = [Math.cos(k * Math.PI / 16), Math.sin(k * Math.PI / 16)], x = p[0] + (d + large * Math.abs(u[0])) * u[0], y = p[1] + (d + large * Math.abs(u[0])) * u[1];
+          if (cote && cote[0] * u[0] + cote[1] * u[1] < .1) continue;
+          if (x - large < cadre[0] - 32 || x + large > cadre[0] + cadre[2] + 32 || y < cadre[1] - 26 || y > cadre[1] + cadre[3] + 26 || coupe(x, y, large) || pose(x, y, large)) continue;
+          // Le trait s'arrête au bord du texte, ne suit pas le segment mesuré et ne traverse aucun texte.
+          const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, biais = Math.abs(u[0] * (b[1] - a[1]) - u[1] * (b[0] - a[0])) / l;
+          const s = Math.min((large + 3) / Math.max(1e-6, Math.abs(u[0])), 11 / Math.max(1e-6, Math.abs(u[1]))), fin = [x - s * u[0], y - s * u[1]];
+          if (biais < .4) continue;
+          const long = Math.hypot(fin[0] - p[0], fin[1] - p[1]);
+          if (long < 8 || (fin[0] - p[0]) * u[0] + (fin[1] - p[1]) * u[1] < 0) continue;
+          let barre = false;
+          for (let j = 0; j <= 20 && !barre; j++) barre = pose(p[0] + (fin[0] - p[0]) * j / 20, p[1] + (fin[1] - p[1]) * j / 20 , 1);
+          if (barre) continue;
+          const v = -long - 14 * i + 12 * biais + Math.min(12, degagement(x, y, large)) - (dansContour(x, y) ? 110 : 0); // plutôt hors du solide
+          if (v > mieux) { mieux = v; choix = [x, y, p, fin]; }
+        }
+      });
+      if (!choix) return null;
+      const p = choix[2], fin = choix[3];
+      noter([p, fin]);
+      MEP.svg('path', { 'class': 'sol-rappel', d: chemin([p, fin]) }, dessus);
+      MEP.svg('circle', { 'class': 'sol-rappel-point', cx: arr(p[0]), cy: arr(p[1]), r: 3 }, dessus);
+      return choix;
+    };
+    const COTES = { gauche: [-1, 0], droite: [1, 0], haut: [0, -1], bas: [0, 1] };
     const cotes = o.cotes === true ? (s.cotesAuto || []).filter(function (c) { return c[2] !== undefined; }).map(function (c) { return [c[0], c[1], ecrit(c[2]) + (o.unite ? ' ' + o.unite : '')]; }) : liste(o.cotes);
     const aretesConnues = {};
     s.aretes.forEach(function (a) { const c = s.sommets[a[0]].concat(s.sommets[a[1]]).map(arr), d = s.sommets[a[1]].concat(s.sommets[a[0]]).map(arr); aretesConnues[c.join()] = aretesConnues[d.join()] = true; });
@@ -804,15 +851,29 @@
     aNommer.forEach(function (x) { nommer(x[0], x[1]); });
     cotes.forEach(function (c) {
       const a = ecran(pt(c[0])), b = ecran(pt(c[1])), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l], large = 4.6 * String(c[2]).length;
+      const cote = COTES[c[4]] || null; // côté demandé par l'exercice
       let mieux = -Infinity, choix = null;
-      [.5, .4, .6, .3, .7].forEach(function (t, i) {
+      const chercher = function (places, ecarts, noter) { places.forEach(function (t, i) {
         [1, -1].forEach(function (sens) {
-          [0, 6, 13].forEach(function (d, j) {
-            const e = sens * (12 + d + large * Math.abs(n[0])), x = a[0] + (b[0] - a[0]) * t + e * n[0], y = a[1] + (b[1] - a[1]) * t + e * n[1], v = Math.min(12, degagement(x, y, large)) - i - 1.5 * j + ((x - centre[0]) * n[0] * sens + (y - centre[1]) * n[1] * sens > 0 ? 1 : 0);
+          if (cote && (cote[0] * n[0] + cote[1] * n[1]) * sens < -1e-6) return;
+          ecarts.forEach(function (d, j) {
+            const e = sens * (12 + d + large * Math.abs(n[0])), pied = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], x = pied[0] + e * n[0], y = pied[1] + e * n[1], v = noter(x, y, i, j, pied, sens, d);
             if (v > mieux) { mieux = v; choix = [x, y]; }
           });
         });
-      });
+      }); };
+      chercher([.5, .4, .6, .3, .7], [0, 6, 13], function (x, y, i, j, pied, sens) { return Math.min(12, degagement(x, y, large)) - i - 1.5 * j + ((x - centre[0]) * n[0] * sens + (y - centre[1]) * n[1] * sens > 0 ? 1 : 0); });
+      // À cheval sur un trait : on cherche une place tout à fait libre, sans autre trait entre la longueur et son segment (on la lirait sur ce trait).
+      if (coupe(choix[0], choix[1], large) || pose(choix[0], choix[1], large)) {
+        const autres = traits.filter(function (t) { return [[t[0], t[1]], [t[2], t[3]]].some(function (p) { return Math.abs((p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1]) > 1; }); });
+        const cote2 = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); };
+        const separe = function (p, q) { return autres.some(function (t) { const u = [t[0], t[1]], w = [t[2], t[3]]; return cote2(p, q, u) * cote2(p, q, w) < 0 && cote2(u, w, p) * cote2(u, w, q) < 0; }); };
+        mieux = -Infinity;
+        const avant = choix;
+        choix = null;
+        chercher([.5, .45, .55, .4, .6, .35, .65, .3, .7, .25, .75, .2, .8, .15, .85], [0, -4, 4, -7, 8, 13], function (x, y, i, j, pied, sens, d) { return (d < 0 && Math.abs(n[0]) < .9) || coupe(x, y, large) || pose(x, y, large) || separe(pied, [x, y]) ? -Infinity : -i - 1.5 * j; });
+        choix = choix || reporter(a, b, large, cote) || avant;
+      }
       ecrire(choix[0], choix[1], c[2], 'legende sol-cote');
     });
 

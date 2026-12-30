@@ -17,12 +17,13 @@
     essais: 2,
     modules: ['champs', 'nombres', 'expressions', 'nombres-reels', 'formules', 'fonctions-et-donnees', 'exercices/communs/5N4equations'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 6 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', incomplet: 'Réponse incomplète !', operation: 'Dans la première case, il faut écrire une opération !', ecriture: 'Un nombre ou une opération est mal écrit !', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
     tirer: function (numero, alea) {
       const jusqua = MEP.equations5N4.jusqua;
       const plus = alea.entier(0, 1) === 0, dec = numero > 6, a = numero < 4 || numero === 7 || numero === 8; // a : l'inconnue est le second terme
-      return { g: a ? plus ? 'a+x' : 'a-x' : plus ? 'x+a' : 'x-a', a: dec ? alea.entier(2, 999) : alea.entier(3, 21), b: alea.signe() * (dec ? alea.entier(2, 999) : alea.entier(5, 23)), r: dec ? 2 : 0, relatif: true };
+      return { numero: numero, g: a ? plus ? 'a+x' : 'a-x' : plus ? 'x+a' : 'x-a', a: dec ? alea.entier(2, 999) : alea.entier(3, 21), b: alea.signe() * (dec ? alea.entier(2, 999) : alea.entier(5, 23)), r: dec ? 2 : 0, relatif: true };
     },
     verifier: function (q, r) { return MEP.equations5N4.juger(q, r); },
     solution: function (q) { return MEP.equations5N4.solution(q); },

@@ -75,6 +75,7 @@
       o[f] = '999'; z[f] = '0' + q.sol[q.sol.length - 1]; v[f] = ''; e[f] = '3,,';      return [[avec(o), 'faux'], [avec(z), 'zeros'], [avec(v), 'incomplet'], [avec(e), 'ecriture'], [avec({ r1: '99' }), 'faux']].concat(q.calcul ? [[avec({ r2: '1,1' }), 'faux']] : [], q.calcul && q.sol[0] === '7' ? [[avec({ r2: '43,9' }), 'tronque'], [avec({ r2: '43,98' }), 'rang']] : []);
     },
     outils: ['calculatrice-scientifique'],
+    outilsPour: function (q) { return q.rang === 2 ? ['calculatrice-scientifique'] : []; }, // valeur approchée avec π, comme dans l’original
     calculatrice: { avec: ['π'] },
     figure: function (q, zone) {
       const alt = ['Rectangle de longueur L et de largeur l', 'Cercle de rayon r', 'Triangle rectangle dont les côtés de l’angle droit sont nommés a et b', 'Rectangle de longueur L et de largeur l', 'Carré de côté a'][q.rang - 1];

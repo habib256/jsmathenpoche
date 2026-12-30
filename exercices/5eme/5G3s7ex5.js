@@ -49,6 +49,7 @@
     titre: 'Démontrer pour déduire une particularité',
     questions: 5,
     essais: 2,
+    styles: ['exercices/5eme/5G3organigrammes'],
     modules: ['demonstration', 'etiquettes', 'champs', 'deroulement', 'figures', 'exercices/communs/6G3figures', 'exercices/communs/5G3regler', 'exercices/communs/5G3rediger', 'exercices/communs/5G3prouver'],
     remarques: { vide: 'Il faut placer des étiquettes !', incomplet: 'Ta réponse est incomplète !' },
     messages: { faux: function (q, r) { return MEP.direFautes(juger(q, r).nombre); } },

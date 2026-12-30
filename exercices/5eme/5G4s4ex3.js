@@ -38,7 +38,6 @@
     },
     consigne: function (q, champ) { const p = MEP.aires.p; return [p('Quelle est l’aire de ce ' + MEP.aires5.NOMS[q.forme] + ' ?'), p('La figure n’est pas en vraie grandeur.', 'mode'), p(['Aire : ', champ('reponse'), ' cm²'])]; },
     saisie: { type: 'champs', touches: '1234567890, '.split(''), max: 7, etiquette: 'Aire en centimètres carrés' },
-    outils: ['calculatrice'],
     figure: function (q, zone) {
       const P = MEP.aires5, cm = MEP.aires.cm, c = P.contour(q), titre = P.NOMS[q.forme] + ' avec ses longueurs';
       const cote = q.cote ? [{ a: c[1], b: c[2], texte: cm(q.cote) }] : [];

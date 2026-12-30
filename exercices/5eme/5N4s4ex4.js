@@ -17,9 +17,11 @@
     essais: 2,
     modules: ['champs', 'nombres', 'expressions', 'nombres-reels', 'formules', 'fonctions-et-donnees', 'exercices/communs/5N4equations'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 6 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', incomplet: 'Réponse incomplète !', operation: 'Dans la première case, il faut écrire une opération !', ecriture: 'Un nombre ou une opération est mal écrit !', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
-    tirer: function (numero, alea) {
+    tirer: function (numero, alea) { return Object.assign(exo.tirage(numero, alea), { numero: numero }); },
+    tirage: function (numero, alea) {
       const jusqua = MEP.equations5N4.jusqua;
       const plus = alea.entier(0, 1) === 0, dec = numero > 6, x = numero < 4 || numero === 7 || numero === 8; // x : l'inconnue est le premier terme
       return jusqua(function () {

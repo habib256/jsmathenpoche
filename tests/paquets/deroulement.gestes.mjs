@@ -14,7 +14,7 @@ async function taper(o, nom, texte) {
   if (await lu() === texte) return;
   await o.appuyer(champ(nom));
   if (await lu()) await o.appuyer('.reponse .pave .touche', 'Tout effacer');
-  for (const c of texte) await o.appuyer('.reponse .pave .touche', c);
+  for (const c of texte) await o.appuyer('.reponse .pave .touche', c === ' ' ? 'espace' : c);
   assert.strictEqual(await lu(), texte, 'saisie de ' + nom);
 }
 async function cocher(o, nom, valeur) {

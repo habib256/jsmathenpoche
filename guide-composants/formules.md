@@ -16,8 +16,8 @@ Toutes ces fonctions s’appellent **dans** `consigne`, `explication`, `aide`, `
 | Appel | Résultat |
 |---|---|
 | `MEP.formule('(x+1)/{den} = √(x²+1)', champ)` | formule ; `{den}` devient `champ('den')`, à n’importe quel étage |
-| `MEP.formule(texte, null, { bloc: true })` | seule sur sa ligne ; défile au doigt si elle est trop longue. Sinon elle passe à la ligne devant + − =, jamais dans une fraction |
-| `MEP.lignesFormules([['A', '3(x+2)'], ['', '3x+6', 'on développe'], ['A ≈', '4,2']], champ)` | lignes alignées sur le signe ; nom `''` : même nom qu’au-dessus ; `null` : pas de signe ; 3e élément : indication (texte ou nœud) |
+| `MEP.formule(texte, null, { bloc: true })` | seule sur sa ligne ; défile au doigt si elle est trop longue. Sinon elle passe à la ligne devant + − =, jamais dans une fraction, ni dans un élément dont l’attribut `style` contient `white-space:nowrap` |
+| `MEP.lignesFormules([['A', '3(x+2)'], ['', '3x+6', 'on développe'], ['A ≈', '4,2']], champ)` | lignes alignées sur le signe ; nom `''` : même nom qu’au-dessus ; `null` : pas de signe ; aucun nom dans toute la liste : suite d’équations (`['', 'x²+16 = 25']`), alignées sur leur propre signe ; 3e élément : indication (texte ou nœud) |
 | `MEP.systeme(['2x+3y = 5', 'x = {x}'], champ)` | accolade, signes alignés |
 | `MEP.puissance(base, exposant)`, `MEP.racine(contenu)`, `MEP.vecteur('AB')` | textes en ligne, ou nœuds (champ, formule déjà faite) |
 | `MEP.direFormule(texte)` | ce que dit un lecteur d’écran (déjà posé sur chaque formule) |
@@ -30,6 +30,8 @@ saisie: q => ({ type: 'choix', choix: q.ordre.map(c => [c, MEP.formule(q.textes[
 
 - Une fraction empilée : `(1/2)/3`, `1/((2/3))` (parenthèses montrées), `1/(2/3)` (sans). Fraction au carré : `((3)/(4))²` ou `(3/4)²`. Les parenthèses grandissent avec leur contenu.
 - Minuscule : italique ; majuscule et π : droites. **Une unité ou un mot s’écrit entre guillemets droits** : `'AB = 3 "cm"'`, sinon c et m seraient deux lettres. L’espace écrite à côté des guillemets se voit ; les autres espaces ne comptent pas.
+- Nom de vecteur ou d’angle à demi donné : `'vec(A{b})'`, `'vec({a}B)'`. Lettre indicée, **à l’affichage seulement** : `'x_A'`, `'x_1'` ; `MEP.lireFormule` la refuse (`ecriture`), l’élève ne peut donc pas la taper.
+- Racine ou parenthèse longue : elle ne passe jamais à la ligne (quatre champs sous une racine débordent d’une colonne de réponse). Écris `√(S+T)`, avec S et T à compléter dessous.
 - Signe moins : `−` (le tiret ordinaire est converti). Nombre à virgule : `'3,5'`, jamais un nombre JavaScript.
 - Un signe hors grammaire (`…`, `°`) s’affiche tel quel ; coordonnées : `'(3 ; −2)'`.
 - Après l’échec, la réponse de l’élève s’affiche barrée **sous** le champ.

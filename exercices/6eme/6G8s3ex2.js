@@ -16,9 +16,10 @@
     essais: 2,
     modules: ['champs', 'nombres', 'figures', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux', 'exercices/communs/6G8aires'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 5 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', ecriture: 'Ton nombre est mal écrit ! Pense aux espaces !', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !', rectangle: 'C’est l’aire du rectangle, pas celle du triangle !' },
-    tirer: function (numero, alea) { return MEP.aires.deux(numero < 6 ? function () { return MEP.nb(alea.entier(1, 10)); } : function () { return MEP.decimal(alea.entier(15, 114), 1); }); },
+    tirer: function (numero, alea) { return Object.assign(MEP.aires.deux(numero < 6 ? function () { return MEP.nb(alea.entier(1, 10)); } : function () { return MEP.decimal(alea.entier(15, 114), 1); }), { numero: numero }); },
     aire: function (q) { return MEP.aires.aire(q).divise(2); },
     pieges: function (q) { return [[MEP.aires.aire(q), 'rectangle']]; },
     verifier: function (q, r) { return MEP.aires.verifier(r, exo.aire(q), exo.pieges(q)); },

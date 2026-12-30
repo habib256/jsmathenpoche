@@ -175,8 +175,7 @@
     const m = o.centre || [cadre[0] + cadre[2] / 2 - e * (b[0] + b[2]) / 2, cadre[1] + cadre[3] / 2 - e * (b[1] + b[3]) / 2]; // où tombe (0 ; 0)
     const ecran = function (q) { return [m[0] + e * q[0], m[1] + e * q[1]]; }, pt = function (cle) { return ecran(p.point(cle)); };
     const g = MEP.svg('g', { 'class': 'pat' + (o.classe ? ' ' + o.classe : '') }, svg), textes = [], traits = [];
-    const no = ++numero;
-    if (o.faute) { const t = MEP.svg('pattern', { id: 'patron-' + no, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, MEP.svg('defs', {}, g)); MEP.svg('path', { 'class': 'pat-hachure', d: 'M0 0V9' }, t); }
+    const no = ++numero;    if (o.faute) { const t = MEP.svg('pattern', { id: 'patron-' + no, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, MEP.svg('defs', {}, g)); MEP.svg('path', { 'class': 'pat-hachure', d: 'M0 0V9' }, t); }
     p.pieces.forEach(function (x) {
       const l = x.contour.map(ecran);
       MEP.svg('path', { 'class': 'pat-piece', d: U.chemin(l, true), 'data-piece': x.id }, g);
@@ -187,17 +186,17 @@
       if (/[√/^]/.test(t) && MEP.formuleSvg) { const f = MEP.formuleSvg(U.formule(t), { x: x, y: y, taille: 19, ancre: 'milieu' }); g.append(f); return; }
       MEP.svg('text', { 'class': classe, x: U.arrondir(x), y: U.arrondir(y), dy: '.35em' }, g, String(t));
     };
-    const libre = function (x, y, large) {
+    const libre = function (x, y, large, autres) { // autres : places prises, [gauche, droite, haut, bas]
       let d = 60;
       [-large, 0, large].forEach(function (k) { traits.forEach(function (t) { d = Math.min(d, U.distanceSegment([x + k, y], t)); }); });
-      textes.forEach(function (c) { d = Math.min(d, Math.max(c[0] - x - large, x - large - c[1], c[2] - y - 9, y - 9 - c[3]) + 9); });
+      textes.concat(autres || []).forEach(function (c) { d = Math.min(d, Math.max(c[0] - x - large, x - large - c[1], c[2] - y - 9, y - 9 - c[3]) + 9); });
       if (x - large < cadre[0] - 28 || x + large > cadre[0] + cadre[2] + 28 || y < cadre[1] - 22 || y > cadre[1] + cadre[3] + 22) d -= 40;
       return d;
     };
-    const poserTexte = function (essais, t, classe) {
+    const poserTexte = function (essais, t, classe, autres) {
       const large = 4.8 * String(t).length;
       let mieux = -Infinity, c = null;
-      essais(large).forEach(function (q, i) { const v = Math.min(13, libre(q[0], q[1], large)) - .15 * i; if (v > mieux) { mieux = v; c = q; } });
+      essais(large).forEach(function (q, i) { const v = Math.min(13, libre(q[0], q[1], large, autres)) - .15 * i; if (v > mieux) { mieux = v; c = q; } });
       textes.push([c[0] - large, c[0] + large, c[1] - 9, c[1] + 9]);
       ecrire(c[0], c[1], t, classe);
     };
@@ -257,11 +256,12 @@
       const nomme = c.length === 2, l = nomme ? ligneDe(c[0]) : [pt(c[0]), pt(c[1])], t = c[c.length - 1];
       if (nomme && c[0] === 'rayon') MEP.svg('path', { 'class': 'pat-fin', d: U.chemin(l) }, g);
       const a = l[0], z = l[l.length - 1], k = nomme && (c[0] === 'arc' || c[0] === 'perimetre') ? l[Math.floor(l.length / 2)] : null, n = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1, w = [(z[1] - a[1]) / n, (a[0] - z[0]) / n];
+      const gene = c[0] === 'rayon' && o.eviter; // la poignée du rayon est au bout du trait : on écrit plus loin, ou plus près du centre
       poserTexte(k ? autourDe(k, 16) : function (large) {
         const r = [];
-        [.5, .35, .65].forEach(function (f) { [1, -1].forEach(function (sens) { [0, 6].forEach(function (d) { const q = sens * (14 + d + large * Math.abs(w[0])); r.push([a[0] + (z[0] - a[0]) * f + q * w[0], a[1] + (z[1] - a[1]) * f + q * w[1]]); }); }); });
+        (gene ? [.5, .35, .2, 0] : [.5, .35, .65]).forEach(function (f) { [1, -1].forEach(function (sens) { (gene ? [0, 6, 11] : [0, 6]).forEach(function (d) { const q = sens * (14 + d + large * Math.abs(w[0])); r.push([a[0] + (z[0] - a[0]) * f + q * w[0], a[1] + (z[1] - a[1]) * f + q * w[1]]); }); }); });
         return r;
-      }, t, 'legende sol-cote');
+      }, t, 'legende sol-cote', gene);
     });
     return {
       groupe: g, patron: p, echelle: e, centre: m, ecran: pt,
@@ -325,19 +325,25 @@
     };
     // Plus grande échelle qui convient à ces longueurs.
     let dessusCone = 0, echelle = 0, tire = false;
-    const echellePour = function (v) {
+    const echellePour = function (v, large) { // large : compter la plus grande place que la base peut prendre
       const W = s.largeur - (genre === 'prisme' ? 120 : 90), H = s.hauteur - (genre === 'cone' ? 60 : 40);
       if (genre === 'cylindre') return Math.min(W / v.longueur, H / (v.hauteur + 4 * v.rayon));
       if (genre === 'cone') { dessusCone = v.angle > 180 ? -Math.cos(rad(v.angle / 2)) * v.generatrice : 0; return Math.min(W / (2 * v.generatrice), H / (dessusCone + v.generatrice + 2 * v.rayon)); }
+      const p = large ? null : patronDe(v);
+      if (p) { // la place vraiment prise : les bases peuvent dépasser à gauche ou à droite des rectangles
+        const b = bornes(p), g = Math.min.apply(null, p.pieces[2].contour.map(function (c) { return c[0]; }));
+        return Math.min(W / (b[2] - g), 62 / Math.max(g - b[0], .01), H / (2 * Math.max(-b[1], b[3])));
+      }
       let tour = 0, cote = 0;
       const n = o.base;
       n.forEach(function (x, i) { const c = o.regulier ? v.cote : v[x + n[(i + 1) % n.length]] || v[n[(i + 2) % 4] + n[(i + 3) % 4]]; tour += c; cote = Math.max(cote, c); });
       return Math.min(W / tour, H / (v.hauteur + 2 * cote * (n.length < 5 ? 1 : n.length / 3)));
     };
-    // L'échelle ne change pas pendant que l'on tire ; elle diminue, avec de la place en réserve, si le patron ne tient plus.
+    // L'échelle ne change pas pendant que l'on tire ; elle diminue, avec de la place en réserve, si le patron ne tient plus,
+    // et augmente s'il est devenu bien trop petit : les poignées se chevaucheraient.
     const ajuster = function () {
       const v = valeurs(), e = echellePour(v);
-      if (!tire && (!echelle || e < echelle)) echelle = Math.max(echellePour(Object.assign({}, v, valeurs(true))), e / 1.35);
+      if (!tire && (!echelle || e < echelle || e > 1.6 * echelle)) echelle = Math.max(echellePour(Object.assign({}, v, valeurs(true)), true), e / 1.35);
       echellePour(v);
     };
     const dessin = MEP.svg('g', {}, svg), prises = MEP.svg('g', {}, svg);
@@ -408,7 +414,12 @@
       if (genre === 'cone') centre = [milieu[0], 36 + echelle * dessusCone];
       if (genre !== 'prisme') ['rayon', 'longueur', 'hauteur', 'generatrice'].forEach(function (n) { if (R[n]) cotes.push([n, ecrit(R[n])]); });
       else liste.forEach(function (n) { const f = p.pieces[2], i = o.base.indexOf(n[0]); if (n === 'hauteur') cotes.push([f.points[0].cles[0], f.points[f.points.length - 1].cles[0], ecrit(R[n])]); else { const k = p.pieces[2 + (n === 'cote' ? 0 : i)]; cotes.push([k.id + ':' + k.noms[0], k.id + ':' + k.noms[1], ecrit(R[n])]); } });
-      courant = MEP.dessinerPatron(dessin, p.solide, { patron: p, cadre: [0, 0, s.largeur, s.hauteur], echelle: echelle, centre: centre, cotes: options.cotes === false ? [] : cotes, noms: genre === 'prisme' ? options.noms !== false : false, marqueAngle: R.angle ? ecrit(R.angle) : false });
+      courant = { patron: p };
+      const pris = liste.filter(function (n) { return R[n].prise; }).map(function (n) { // la place des poignées, flèche comprise
+        const but = poignee(n), x = centre[0] + echelle * but.p[0], y = centre[1] + echelle * but.p[1], l = but.sens === 'v' ? 13 : but.sens === 'h' ? 21 : 18, k = but.sens === 'h' ? 13 : but.sens === 'v' ? 21 : 18;
+        return [x - l, x + l, y - k, y + k];
+      });
+      courant = MEP.dessinerPatron(dessin, p.solide, { eviter: pris, patron: p, cadre: [0, 0, s.largeur, s.hauteur], echelle: echelle, centre: centre, cotes: options.cotes === false ? [] : cotes, noms: genre === 'prisme' ? options.noms !== false : false, marqueAngle: R.angle ? ecrit(R.angle) : false });
       liste.forEach(function (n) {
         const r = R[n];
         r.vu.textContent = ecrit(r);

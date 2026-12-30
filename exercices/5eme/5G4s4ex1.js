@@ -18,7 +18,8 @@
     styles: ['instruments'],
     remarques: { vide: 'Il faut saisir une réponse !', ecriture: 'Ton nombre est mal écrit ! Pense aux espaces !', zeros: 'Supprime les zéros inutiles !' },
     messages: { perimetre: 'Tu confonds avec le périmètre !' },
-    tirer: function (numero, alea) {
+    tirer: function (numero, alea) { return Object.assign(exo.tirage(numero, alea), { numero: numero }); },
+    tirage: function (numero, alea) {
       const e = alea.entier, carre = numero % 2 === 1;
       if (numero > 6) return Object.assign(MEP.aires.tirerMesure(alea, carre ? 'carre' : 'rectangle'), { mode: 'mesure' });
       const d = numero < 5 ? function () { return e(1, 10); } : function () { return MEP.decimal(e(15, 114), 1).texte(); };
@@ -35,6 +36,7 @@
     consigne: function (q, champ) { const p = MEP.aires.p; return [p('Quelle est l’aire de ce ' + (q.forme === 'carre' ? 'carré' : 'rectangle') + ' ?'), MEP.aires5.mixte.note(q), p(['Aire : ', champ('reponse'), ' cm²'])]; },
     saisie: { type: 'champs', touches: '1234567890, '.split(''), max: 7, etiquette: 'Aire en centimètres carrés' },
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 4 ? ['calculatrice'] : []; }, // comme dans l’original
     figure: function (q, zone) { return MEP.aires5.mixte.figure(q, zone); },
     aide: function (zone) {
       const A = MEP.aires;

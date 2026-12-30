@@ -64,7 +64,8 @@ export const gestes = {
         else { await o.eval('document.querySelector(' + js('[data-borne="' + i + '"]') + ').focus()'); await o.touche(' '); }
       }
     }
-    for (const i of l) await o.geste([await prise(o, T, 'partie', i.a.infini ? 0 : rang(i.a.texte) + 1)]);
+    // Toutes les parties d'un intervalle, même coupées par une borne donnée qui ne sert pas.
+    for (const i of l) for (let k = i.a.infini ? 0 : rang(i.a.texte) + 1, fin = i.b.infini ? noms.length : rang(i.b.texte); k <= fin; k++) await o.geste([await prise(o, T, 'partie', k)]);
     assert.strictEqual(await lire(o, nom), but, 'axe, ' + nom);
   },
   'equations:balance': async (o, r, d, { MEP, lire }) => {

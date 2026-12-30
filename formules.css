@@ -1,7 +1,9 @@
 /* formules.css — formules : fractions, exposants, racines, vecteurs, systèmes. GNU GPL v3 ou ultérieure. */
 .terme { white-space: nowrap; }
+[style*="nowrap"] .formule:not(.bloc) > wbr, .fd-case .formule > wbr { display: none; } /* <wbr> coupe même dans un élément qui interdit de couper */
 .formule.bloc { display: block; max-width: 100%; padding: 4px 0; overflow-x: auto; overflow-y: hidden; }
 .penchee { font-style: italic; padding-right: .04em; }
+.indice { margin-left: .02em; font-size: .7em; line-height: 1; vertical-align: -.25em; }
 .signe-op { margin: 0 .2em; }
 .signe-rel { margin: 0 .26em; }
 .signe-rel.separe { margin: 0 .2em; }
@@ -11,6 +13,7 @@
 .etagee.petite { font-size: .9em; }
 .etagee > .haut { display: table-caption; caption-side: top; padding: 0 .15em .06em; }
 .etagee > .rang { display: table-row; }
+.etagee.double > .haut, .etagee.double > .rang > .bas { padding-left: .5em; padding-right: .5em; } /* fraction de fractions : le trait principal dépasse nettement */
 .etagee .barre { display: table-cell; height: 0; padding: 0; border-top: 2px solid currentColor; line-height: 0; }
 .etagee .bas { display: table-cell; padding: .06em .15em 0; }
 .exposant { display: inline-block; margin-left: .06em; font-size: .72em; line-height: 1.15; white-space: nowrap; }

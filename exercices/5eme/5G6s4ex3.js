@@ -43,7 +43,6 @@
         P.p('Calcule son volume.'), P.p(['Son volume est : ', champ('reponse'), ' ' + U[q.u] + '³'])];
     },
     saisie: { type: 'champs', touches: '1234567890, '.split(''), max: 16 },
-    outils: ['calculatrice'],
     regles: function (zone) { MEP.decimaux.regles(zone); },
     figure: function (q, zone) { MEP.prismes5.illustrer(zone, q.figure); },
     aide: function (zone) {

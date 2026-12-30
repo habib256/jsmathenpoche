@@ -1,10 +1,10 @@
 # Écrire un exercice Mathenpoche en JavaScript
 
-Ce guide suffit pour écrire un chapitre **sans modifier le moteur**. S'il manque quelque chose, ne bricole pas : note-le dans ton journal (« Besoin non couvert ») et passe à l'exercice suivant.
+Ce guide suffit pour écrire un chapitre **sans modifier le moteur**. S'il manque quelque chose dans le moteur, mieux vaut le signaler que le contourner.
 
-Tu écris : `exercices/<niveau>/<id>.js`, au besoin `exercices/communs/<chapitre><nom>.js` (données partagées par ton chapitre), `tests/gestes/<id>.mjs` et `tests/constructions/<id>.js` (figures à manipuler, constructions), et `ecarts/<chapitre>.md`. Rien d'autre : ni moteur, ni `style.css`, ni `catalogue*.js` (fabriqués par le coordinateur), ni inventaires, ni `originaux/`.
+Tu écris : `exercices/<niveau>/<id>.js`, au besoin `exercices/communs/<chapitre><nom>.js` (données partagées par ton chapitre), `tests/gestes/<id>.mjs` et `tests/constructions/<id>.js` (figures à manipuler, constructions), et `ecarts/<chapitre>.md`. Rien d'autre : ni moteur, ni `style.css`, ni `catalogue*.js` (fabriqués par `outils/catalogue.py`), ni inventaires, ni `originaux/`.
 
-**Tous tes fichiers commencent par ton code de chapitre** (`4N3s1ex2.js`, `4N3puissances.js`, `4N3.md`) : jusqu'à 30 agents travaillent en même temps dans le même dossier. Tu peux charger un fichier commun d'un autre chapitre ou d'un autre niveau (`modules: ['exercices/communs/6N1decimaux']`), jamais le modifier. Si tu dois le changer, copie-le sous ton code.
+**Tous tes fichiers commencent par ton code de chapitre** (`4N3s1ex2.js`, `4N3puissances.js`, `4N3.md`) : cela évite les conflits de noms. Tu peux charger un fichier commun d'un autre chapitre ou d'un autre niveau (`modules: ['exercices/communs/6N1decimaux']`), jamais le modifier. Si tu dois le changer, copie-le sous ton code.
 
 ### Niveaux
 
@@ -103,7 +103,7 @@ Quand l'inventaire donne `copie_de`, le SWF est identique, octet pour octet, à 
 | `figure(q, zone, champ)` | dessine dans `zone` ; peut renvoyer `{ lire(saisi), corriger(), bloquer() }` : `lire` fabrique alors la réponse |
 | `fautes(q, r)` | noms des champs à marquer après un essai manqué, si l'original les montre |
 | `aide(zone)` | aide fixe (obligatoire) ; `regles(zone)` : bouton « Consignes » disponible dès le début |
-| `outils` | boutons facultatifs, jamais notés : `'calculatrice'`, `'tableau'` (entiers), `'tableau-decimaux'`, `'conversion-longueurs'`, `'conversion-masses'` (avec les capacités), `'conversion-capacites'`, `'conversion-aires'`, `'conversion-volumes'` (avec les capacités). Exemple : `outils: ['conversion-longueurs']`, sans rien d'autre ; démonstration `demo10` |
+| `outils` | boutons facultatifs, jamais notés : `'calculatrice'`, `'tableau'` (entiers), `'tableau-decimaux'`, `'conversion-longueurs'`, `'conversion-masses'` (avec les capacités), `'conversion-capacites'`, `'conversion-aires'`, `'conversion-volumes'` (avec les capacités). Exemple : `outils: ['conversion-longueurs']`, sans rien d'autre ; démonstration `demo10`. Outil ouvert à côté d’une figure : trois colonnes à partir de 1 200 px de large (calculatrice, brouillon ; si la figure est un tableau trop large, l’outil reste au-dessus de la question) ; de 700 à 1 199 px, la figure en haut, l’outil et la question côte à côte dessous |
 | `duree` | secondes par question, ou fonction(q, paramètres). Ajoute `presentation(zone)` : le temps part après « Commencer » |
 | `parametres` | niveaux et réglages, voir `parametres.js` et `6N2s1ex3` |
 | `total`, `points(q, r)` | une validation qui vaut plusieurs points, voir `6G4s3ex2` |
@@ -127,9 +127,9 @@ consigne: function (q, champ) { return ['Écris la fraction : ', MEP.fraction(ch
 champs: { op: { choix: [['p', 'addition'], ['m', 'multiplication']] } }                          // liste déroulante
 ```
 
-Autres options : `initial`, `montrer(texte)`, `classe` (`'chiffre'`, `'long'`), `facultatif`, `ordre`, `avance`, `curseur`, `majuscules`. Signe négatif : touche `'−'`. Champ posé sur un dessin : `MEP.surFigure(svg, champ('A'), x, y)` (module `champs`).
+Autres options : `initial`, `montrer(texte)`, `classe` (`'chiffre'`, `'long'`), `facultatif`, `ordre`, `avance`, `curseur`, `majuscules`. Signe négatif : touche `'−'`. Phrase à trous : `MEP.html('p', { 'class': 'phrase' }, […])` ; les lignes s'écartent sans que les champs grandissent (ne mets pas d'interligne dans `style` : les champs en hériteraient). Champ posé sur un dessin : `MEP.surFigure(svg, champ('A'), x, y)` (module `champs`).
 
-**Choix** (`choix.js`) : `{ type: 'choix', choix: [['a', 'aigu'], …], colonnes: 3 }` ; plusieurs réponses : `type: 'cases'` (se lit comme une liste) ; plusieurs groupes : `groupes: { f1: {}, f2: { choix: […] } }`. Tire l'ordre dans `tirer`, pas dans `saisie`.
+**Choix** (`choix.js`) : `{ type: 'choix', choix: [['a', 'aigu'], …], colonnes: 3 }` (moins de colonnes si la place manque) ; plusieurs réponses : `type: 'cases'` (se lit comme une liste) ; plusieurs groupes : `groupes: { f1: {}, f2: { choix: […] } }`. Tire l'ordre dans `tirer`, pas dans `saisie`.
 
 **Étiquettes** (`etiquettes.js`) : `{ type: 'etiquettes', etiquettes: [['s', 'sommet'], …], cibles: ['r1', 'r2'], plusieurs: true }`. Glissé et deux appuis sont gérés. Voir `6G4s1ex1` (phrase) et `6G4s1ex3` (figure).
 

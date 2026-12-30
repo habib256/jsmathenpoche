@@ -1,0 +1,19 @@
+/*
+ * exercices/3eme/3Gcalculs.css — calculs rédigés à côté d’une figure (3G2) : colonne plus large et lignes plus serrées
+ * Copyright (C) 2026, réécriture en JavaScript d'après Mathenpoche (2005),
+ * association Sésamath, publié sous licence GNU GPL version 2 ou ultérieure.
+ * Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+@media (min-width: 900px) {
+  main.avec-figure { grid-template-columns: minmax(0, 1fr) 560px; }
+  main.avec-figure .consigne p { margin: 6px 0; }
+  main.avec-figure .consigne .phrase { line-height: 1.7; }
+  main.avec-figure .ligne-modele { padding: 3px 0; }
+  main.avec-figure .titre-modele { flex-basis: 128px; }
+  main.avec-figure .contenu-modele { line-height: 2.2; }
+  main.avec-figure .pave { margin-top: 6px; grid-template-columns: repeat(8, 1fr); }
+  main.avec-figure .pave .large { grid-column: 1 / span 4; }
+  main.avec-figure .pave .large + .large { grid-column: 5 / span 4; }
+}

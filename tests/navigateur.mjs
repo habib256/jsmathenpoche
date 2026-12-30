@@ -269,6 +269,12 @@ async function partie(id, format, graine) {
       assert.strictEqual(await o.message(), '', ou + 'message resté de la question précédente');
       await cadre(quoi);
       if (tour === 1 && (n === 1 || TOUTES)) await o.photo(nom + '-1-question' + n);
+      if (TOUTES && tour === 1 && n > 1 && !exo.duree) for (const t of ['Calculatrice', 'Calculatrice scientifique']) { // ouverte, elle rétrécit la colonne de la question
+        if (!await o.eval('[...document.querySelectorAll(".barre-outils button")].some(b=>b.textContent===' + js(t) + '&&b.getClientRects().length)')) continue;
+        await o.appuyer('.barre-outils button', t);
+        await cadre(quoi + ', calculatrice ouverte');
+        await o.appuyer('.outil button', 'Fermer');
+      }
       if (tour === 1 && n === 1) {
         if (!exo.duree) {
           // Réponse vide : une remarque, qui s'efface dès que l'élève commence à répondre.
@@ -319,7 +325,9 @@ async function partie(id, format, graine) {
           await o.touche('Enter');
           const attendu = p.valider(juste);
           evenements++;
-          assert.strictEqual(await o.message(), net(attendu.texte), ou + 'touche Entrée');
+          const dit = await o.message(), suit = typeof exo.toujoursExpliquer === 'function' ? exo.toujoursExpliquer(q, juste) : exo.toujoursExpliquer;
+          if (suit) assert(dit.startsWith(net(attendu.texte)) && dit.length > net(attendu.texte).length + 5, ou + 'touche Entrée, explication attendue : « ' + dit + ' »');
+          else assert.strictEqual(dit, net(attendu.texte), ou + 'touche Entrée');
         } else assert.strictEqual((await valider(juste, exo.duree ? {} : undefined)).type, 'juste', ou + quoi);
         if (tour === 1 && n === 3) await o.photo(nom + '-6-juste');
       }
@@ -339,6 +347,7 @@ async function partie(id, format, graine) {
   // Outils (tableau, calculatrice) et consignes, sur une nouvelle question.
   await o.appuyer('.actions button', 'Recommencer');
   for (const t of (exo.outils || []).map(n => (require('../' + MEP.FICHIERS_OUTILS[n] + '.js'), MEP.outils[n].titre)).concat(exo.regles ? ['Consignes'] : [])) {
+    if (exo.outilsPour && !await o.eval('[...document.querySelectorAll(".barre-outils button")].some(b=>b.textContent===' + js(t) + '&&b.getClientRects().length)')) continue; // pas à cette question
     await o.appuyer('.barre-outils button', t);
     if (t === 'Calculatrice') {
       for (const c of '12,5×4') await o.appuyer('.outil .touche', c);

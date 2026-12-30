@@ -26,6 +26,7 @@
     essais: 2,
     modules: ['choix', 'champs', 'nombres', 'exercices/communs/6N4fractions'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 6 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut choisir un calcul !', incomplet: 'Ta réponse est incomplète !', poursuis: 'Bien ! Tu peux poursuivre le calcul !', ecriture: 'Un nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !' },
     messages: {
       methode: 'Ce quotient n’est pas un nombre simple ! Choisis une méthode plus appropriée !', long: 'Ce n’est pas le calcul le plus simple !',
@@ -34,7 +35,7 @@
     // d × e/f ; methode : 'ef' (e ÷ f d'abord), 'df' (d ÷ f d'abord) ou 'de' (d × e d'abord)
     tirer: function (numero, alea) {
       const F = MEP.fractions, t = TIRAGES[numero], v = F.jusqua(function () { return [alea.entier(t.d[0], t.d[1]), alea.entier(t.e[0], t.e[1]), alea.entier(t.f[0], t.f[1])]; }, function (c) { return t.si(c[0], c[1], c[2]); });
-      return { d: v[0], e: v[1], f: v[2], methode: t.methode, ordre: alea.melange(['ef', 'df', 'de']), entierDevant: alea.entier(0, 1) === 1 };
+      return { numero: numero, d: v[0], e: v[1], f: v[2], methode: t.methode, ordre: alea.melange(['ef', 'df', 'de']), entierDevant: alea.entier(0, 1) === 1 };
     },
     premier: function (q) { return q.methode === 'ef' ? q.e / q.f : q.methode === 'df' ? q.d / q.f : q.d * q.e; },
     verifier: function (q, r) {

@@ -108,6 +108,15 @@ egal(MEP.racine(MEP.formule('x+1')).getAttribute('aria-label'), 'racine carrée 
 egal(MEP.vecteur('AB').getAttribute('aria-label'), 'vecteur A B');
 egal(MEP.systeme(['3x+2y=5', 'x−y=1']).getAttribute('aria-label'), 'système : 3 x plus 2 y égale 5 ; et : x moins y égale 1');
 egal(MEP.lignesFormules([['A', '3(x+2)'], ['', '3x+6'], ['A ≈', '4']]).textContent, 'A=3(x+2)=3x+6A≈4');
+// Nom de vecteur à demi donné, lettre indicée.
+{
+  const lus = [], champ = n => { lus.push(n); return MEP.html('span', { 'data-champ': n }, '?'); };
+  const f = MEP.formule('vec(A{b}) = vec({c}D)', champ);
+  egal([lus.join(), f.textContent, f.getAttribute('aria-label')], ['b,c', 'A?=?D', 'vecteur A à compléter égale vecteur à compléter D']);
+  egal(MEP.formule('vec({v})', champ).textContent, '?');
+  egal(Object.keys(MEP.formuleSvg('vec(A{b})', { taille: 40 }).champs), ['b']);
+  egal([MEP.formule('(x_B−x_A)²').textContent, MEP.direFormule('x_A²'), MEP.lireFormule('x_A').code], ['(xB−xA)2', 'x indice A au carré', 'ecriture']);
+}
 
 /* ---------- Puissances ---------- */
 

@@ -109,6 +109,8 @@
     modules: ['deroulement', 'zones', 'champs', 'nombres', 'exercices/communs/6N4fractions', 'exercices/communs/5N2fractions', 'exercices/communs/5N2simplifier'],
     styles: ['exercices/communs/5N2fractions'],
     outils: ['calculatrice', 'brouillon'],
+    // Calculatrice aux questions 1, 3 et 5, comme dans l’original. Brouillon à la question 5, et à la question 4 pour les étapes de la première méthode.
+    outilsPour: function (q) { return [[], ['calculatrice'], [], ['calculatrice'], ['brouillon'], ['calculatrice', 'brouillon']][q.numero]; },
     // Mêmes nombres aux questions 1 et 2, puis 3 et 4. q.p : diviseur commun du premier numérateur et du second dénominateur ; q.k : l'autre.
     preparer: function (alea) {
       const N = function () { return alea.entier(2, 10); }, pgcd = MEP.fractions.pgcd, lettres = alea.parmi(3, 'ABCDEFGHJKLMNPQRSTUVWXYZ'.split(''));

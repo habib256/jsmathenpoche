@@ -1,0 +1,16 @@
+/*
+ * accueil.css — page d'accueil : choix du niveau
+ * Copyright (C) 2026. Ce fichier est un logiciel libre, distribué sous licence GNU GPL version 3
+ * ou (à votre choix) toute version ultérieure, SANS AUCUNE GARANTIE.
+ * https://www.gnu.org/licenses/
+ */
+.invite { margin: 10px 0; }
+.fil { margin: 0; }
+.fil a { display: inline-block; padding: 12px 12px 12px 0; color: #1f4e79; }
+.cartes-niveaux { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); grid-gap: 12px; margin: 16px 0 24px; }
+.cartes-niveaux a { display: block; padding: 22px 12px; border: 2px solid #1f4e79; border-radius: 10px; background: #fff; color: #1f4e79; text-align: center; text-decoration: none; }
+.cartes-niveaux a:hover, .cartes-niveaux a:focus { background: #1f4e79; color: #fff; }
+.cartes-niveaux .nom { display: block; font-size: 34px; font-weight: bold; }
+.cartes-niveaux .nombre { display: block; margin-top: 4px; }
+.pied { margin-top: 28px; border-top: 1px solid #b9c6d3; font-size: 16px; }
+.pied a { display: inline-block; padding: 13px 0; color: #1f4e79; }

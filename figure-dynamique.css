@@ -67,6 +67,14 @@
 .fd-tableau td { min-width: 46px; height: 36px; }
 .fd-tableau th { text-align: left; }
 .fd-graphique > svg { display: block; width: 100%; max-height: 44vh; }
+@media (min-width: 600px) and (max-width: 899px) { .fd-graphique > svg { max-height: 30vh; } }
+@media (min-width: 1200px) { /* figure, puis tableau et graphique côte à côte : tout tient presque dans l'écran ; plus étroit, les nombres des axes seraient illisibles */
+  .figure .avec-releves > svg { max-height: 44vh; }
+  .fd-releves { display: flex; align-items: flex-start; }
+  .fd-tableau { flex: 1 1 0; min-width: 0; margin-right: 8px; }
+  .fd-graphique { flex: 0 0 46%; }
+  .fd-graphique > svg { max-height: 42vh; }
+}
 .fd-grandeur { display: flex; flex-wrap: wrap; align-items: center; margin: 4px 0; padding: 2px 6px; border: 2px solid transparent; border-radius: 8px; }
 .fd-grandeur .fd-titre { min-width: 150px; margin-right: 10px; }
 .fd-grandeur .fd-valeur { min-width: 84px; text-align: center; }

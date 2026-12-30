@@ -186,7 +186,7 @@
 
   const machine = function (q) { // -2.5 si le nombre est décimal, sinon 5/3
     const d = q.decimal();
-    return (d ? MEP.saisi(d) : String(q.num) + '/' + String(q.den)).replace('−', '-').replace(',', '.');
+    return (d ? MEP.saisi(d).replace(/\s/g, '') : String(q.num) + '/' + String(q.den)).replace('−', '-').replace(',', '.');
   };
   MEP.ecrireMachine = machine;
   const lireBorne = function (t) {

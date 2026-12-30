@@ -108,4 +108,7 @@ j = jouer({ temps: () => [t('a'), t('b', { essais: (q, r, etat) => etat.echecs ?
 egal(j.types, ['etape-ratee', 'faux'], 'essais selon le temps précédent');
 j = jouer({ gratuites: { proche: 1 }, remarques: { proche: 'Presque' }, messages: { proche: (q, r, reponses) => 'Proche ' + reponses[0] }, temps: () => [t('a'), t('b')] }, ['ok1', 'proche']);
 egal(j.p.valider('proche').texte, 'Proche ok1 Regarde bien la correction.');
+/* ---------- toujoursExpliquer : la question et la réponse ; un texte remplace « Bravo ! » ---------- */
+const simplifiable = { essais: 2, messages: {}, remarques: {}, solution: () => '1/2', verifier: (q, r) => (/^(1\/2|2\/4)$/.test(r) ? 'juste' : 'faux'), toujoursExpliquer: (q, r) => r !== '1/2' && 'Bien, mais…' };
+egal([jouer(simplifiable, []).p.valider('2/4').texte, jouer(simplifiable, []).p.valider('1/2').texte, jouer(simplifiable, ['1']).p.valider('1/2').texte], ['Bien, mais…', 'Bravo !', 'Bien ! Tu as corrigé ton erreur !']);
 console.log('Déroulement : OK');

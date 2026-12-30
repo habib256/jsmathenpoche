@@ -20,6 +20,7 @@
     essais: 1,
     modules: ['choix', 'etiquettes', 'nombres', 'surface', 'exercices/communs/6N4fractions', 'exercices/communs/5N2fractions'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.genre === 'calcul' ? ['calculatrice'] : []; }, // questions 1 et 2, comme dans l’original
     remarques: { vide: 'Il faut choisir une réponse !', videPhrase: 'Tu dois placer deux étiquettes !', incompletPhrase: 'La phrase est incomplète !' },
     // e/f à comparer à g/h
     tirer: function (numero, alea) {

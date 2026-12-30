@@ -14,6 +14,8 @@ NIVEAUX = [('6eme', '6e'), ('5eme', '5e'), ('4eme', '4e'), ('3eme', '3e'), ('2nd
 PARTIES = {'numerique': 'Nombres et calculs', 'geometrie': 'Géométrie et mesures'}
 # Le menu d'origine de 2nde réunit 2G3 et 2G4 ; celui de 4e ne montre ni 4G7 (première version de 4G5), ni 4G8.
 CHAPITRES = {'2G3': 'Vecteurs', '2G4': 'Repérage', '4G7': 'Pyramides et cônes (première version)', '4G8': 'Dictionnaire'}
+# Hors menu d'origine (4G7, 4G8) ou modèle vide (2G2s3ex1) : ni proposés, ni comptés.
+EXCLUS = re.compile(r'^(?:4G7|4G8|2G2s3ex1$)')
 COQUILLES = {'Propriétes': 'Propriétés'}
 
 MAJUSCULES = re.compile(r'\bE(?=(?:chelle|crire|cri(?:s|t|ture)|l[ée]ment|galit|querre|valuer|tude|tudier|tablir|tape|nonc|quidistan|quation|quilibr|nigme|tendue)\w*)')
@@ -42,7 +44,7 @@ def menu(niveau):   # titres des chapitres et des séries, par dossier (chapN/se
 
 def catalogue(niveau):
     chemin = os.path.join(ESSAI, 'inventaire-' + niveau + '.json')
-    inventaire = [e for e in json.load(open(chemin, encoding='utf-8')) if e['id']]
+    inventaire = [e for e in json.load(open(chemin, encoding='utf-8')) if e['id'] and not EXCLUS.match(e['id'])]
     chapitres, series = menu(niveau); parties = []; faits = 0
     inconnus = {n[:-3] for n in os.listdir(os.path.join(JS, 'exercices', niveau)) if n.endswith('.js')} - {e['id'] for e in inventaire}
     if inconnus: raise SystemExit('Fichiers absents de l\'inventaire : ' + ', '.join(sorted(inconnus)))
@@ -72,6 +74,6 @@ presents = []
 for niveau, nom in NIVEAUX:
     c = catalogue(niveau); sortie = 'catalogue-' + niveau + '.js'
     print('%-5s %d exercices réécrits sur %d' % (nom, c['reecrits'], c['total']))
-    if c['reecrits']: presents.append([niveau, nom]); ecrire(sortie, 'CATALOGUE', c)
+    if c['reecrits']: presents.append([niveau, nom, c['reecrits']]); ecrire(sortie, 'CATALOGUE', c)
     elif os.path.exists(os.path.join(JS, sortie)): os.remove(os.path.join(JS, sortie))
 ecrire('catalogue.js', 'NIVEAUX', presents)

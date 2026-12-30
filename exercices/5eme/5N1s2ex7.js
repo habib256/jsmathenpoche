@@ -71,7 +71,7 @@
       parentheses_inutiles: 'Enlève les parenthèses inutiles !'
     },
     messages: { faux: 'Faux !', oubli_parentheses: 'Tu as oublié des parenthèses indispensables !', effectue: 'Il ne faut pas effectuer le calcul !', sans_operation: 'Écris un calcul, pas un seul nombre !',
-      autre_calcul: 'Faux ! Ce n’est pas le même calcul.', operation: 'Les nombres sont bons, mais pas les opérations !', ordre: 'Les nombres ne sont pas dans le bon ordre !' },
+      autre_calcul: 'Faux ! Ce n’est pas le même calcul.' },
     preparer: function (alea) { return [1].concat(alea.melange([2, 3, 4, 5, 6]).slice(0, 4)).concat(alea.melange([1, 2, 3, 4, 5])); },
     tirer: function (numero, alea, partie) {
       const n = partie.serie[numero - 1], un = function (t) { return alea.un(t.split('')); };
@@ -105,6 +105,7 @@
     exemples: function (q) {
       if (q.choix) return [['1', 'faux'], ['2', 'faux']];
       const nu = q.expr.replace(/[()]/g, ''), l = [['(' + q.expr, 'parenthese'], ['5+÷2', 'signes'], ['98765', 'sans_operation'], [q.expr + '+0', 'autre_calcul']];
+      if (nu !== q.expr) l.push([q.expr.replace(/\((\d+)([+−])(\d+)\)/, function (m, a, s, b) { return s === '+' ? Number(a) + Number(b) : a - b; }), 'effectue']);
       if (nu !== q.expr) l.push([nu, 'oubli_parentheses']); else l.push([q.expr.replace(/\d+÷\d+/, '($&)'), 'parentheses_inutiles']);
       return l;
     },

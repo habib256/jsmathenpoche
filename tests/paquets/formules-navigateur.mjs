@@ -11,7 +11,7 @@ import assert from 'node:assert';
 import { ouvrir, arreter, miseEnPage, pause } from '../chrome.mjs';
 
 const FORMULES = ['3x²+2(x−1) = 5', '(x+1)/(x−2) = √(x²+1)+10^(−3)', '1+1/(1+1/(1+1/2)) = 8/5', '((3)/(4))²−(1/2+x)^(n+1)', '(1+3/4)/5−3/((2/7)/(3)) = A', '2^((3)^(4))+(a^m)^n', 'vec(AB)+vec(BC) = vec(AC)+2vec(u)+vec(0)',
-  'ang(ABC) = cos⁻¹(5÷8)', '√(12)+√(1/2)+√(√(5)+1)+(√3)/2', '[2x−(1/2)]²×[x+1]', 'A’B’ = (A’C’)/2 "cm"'];
+  'ang(ABC) = cos⁻¹(5÷8)', '√(12)+√(1/2)+√(√(5)+1)+(√3)/2', '[2x−(1/2)]²×[x+1]', 'A’B’ = (A’C’)/2 "cm"', '√((x_B−x_A)²+(y_B−y_A)²) = x_1/2'];
 let echec = 0;
 try {
   for (const format of [[1280, 800, 1.5], [800, 1280, 1.5]]) {
@@ -30,8 +30,8 @@ try {
         const b = g.getBBox();
         r.svg.push([t, b.x >= 6, b.x + b.width <= 14 + g.largeur, b.y >= 55 - g.haut - 6, b.y + b.height <= 55 + g.bas + 6]); // le texte SVG compte aussi l'interligne de la police
       });
-      const s = MEP.saisies.champs({ champs: { num: {}, den: {}, n: {}, r: {}, v: {}, a: {} } }, {}, () => {});
-      page.append(MEP.html('p', {}, MEP.formule('({num}+1)/{den} = 2^({n})+√({r}×3) = vec({v})−(3/{a})²', n => s.elements[n])));
+      const s = MEP.saisies.champs({ champs: { num: {}, den: {}, n: {}, r: {}, v: {}, a: {}, b: {} } }, {}, () => {});
+      page.append(MEP.html('p', {}, MEP.formule('({num}+1)/{den} = 2^({n})+√({r}×3) = vec({v})−(3/{a})²+vec(A{b})', n => s.elements[n])));
       page.append(MEP.html('p', {}, [MEP.systeme(['3x+2y = 5', 'x−y = −1/2']), ' ou ', MEP.systeme(['x ≤ 3', 'y > √(2)'])]), MEP.lignesFormules([['A', '3(x+2)−5'], ['', '3x+6−5', 'on développe'], ['A ≈', '(3x)/2', 'on réduit']]));
       // Trait de chaque fraction du premier niveau, comparé au milieu du signe = de sa ligne : une fraction inégale ne descend pas.
       page.querySelectorAll('p .formule').forEach(f => [].forEach.call(f.querySelectorAll('.terme > .etagee > .rang > .barre'), t => r.traits.push(boite(t).top)

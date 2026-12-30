@@ -98,7 +98,7 @@ MEP.verifierCompte(r, { nombres: [5, 3, 2, 7], resultat: 16, paires: 1 })       
 ```
 
 - `comparerProduit` : `juste vide ecriture parenthese signes effectue` (résultat seul) `un` (1 × n, n ÷ 1) `sans_facteur` (juste, sans le facteur utile) `faux`. `nombre` : nombre de facteurs exigé. `6²` compte pour 6×6.
-- `comparerOperateur` : `juste vide ecriture sans_operation operation equivalent` (÷5 pour ×0,2) `faux`.
+- `comparerOperateur` : `juste vide ecriture sans_operation operation equivalent` (÷5 pour ×0,2) `faux`. Un seul nombre après le signe : « ×11+1 » et « ×3×4 » donnent `ecriture`.
 - `verifierCompte` : `juste vide ecriture` (aussi pour un carré ou une racine : seulement + − × ÷) `parenthese signes zero` (division par 0) `etranger` (nombre non proposé) `repete manque` (avec `tous: true`) `paires` (trop de parenthèses) `parentheses_inutiles` (sauf `inutiles: true`) `faux`.
 - `MEP.analyserCalcul(texte)` → `{ code, place, valeur, nombres, operations, paires, inutiles, termes, facteurs }` pour les autres cas ; `valeur` et `nombres` sont des `MEP.quotient`, `termes` et `facteurs` des `{ signe, valeur }`.
 - Somme de relatifs sans parenthèses, dans l'ordre : `comparerExpressions(r, '−7+3−12', { forme: 'identique' })`. Démonstrations `demo47`, `demo49`.

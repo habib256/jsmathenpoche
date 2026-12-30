@@ -91,7 +91,7 @@
     },
     consigne: function (q, champ) {
       const e = G.equation(q), f = MEP.formule;
-      return [p(['Calcule la valeur du nombre ', f('x'), ', solution de l’équation ', f(e), '. C’est la valeur de ', f('x'), ' pour laquelle cette égalité est vérifiée.']), p('Observe le schéma, puis complète.'), G.schema(q),
+      return [p(['Calcule la valeur du nombre ', f('x'), ', solution de l’équation ', f(e), '. C’est la valeur de ', f('x'), ' pour laquelle cette égalité est vérifiée. Observe, puis complète.']), G.schema(q),
         p(['Pour retrouver la valeur de ', f('x'), ', il faut effectuer l’opération : ', champ('op')])].concat(
         q.frac ? p(['Donc le nombre ', MEP.fraction(champ('num'), champ('den')), ' est la solution de l’équation ', f(e), '.'])
           : [p(['Le résultat de cette opération est ', champ('res')]), p(['donc le nombre ', champ('sol'), ' est la solution de l’équation ', f(e), '.'])]);
@@ -102,7 +102,7 @@
     },
     saisie: function (q) {
       const chiffres = '1234567890'.split(''), nombre = chiffres.concat(',', q.relatif ? ['−'] : []), ops = chiffres.concat(',', '+', '−', '×', '÷', q.relatif ? ['(', ')'] : []);
-      const champs = { op: { max: 14, touches: ops, etiquette: 'Opération à effectuer', classe: 'long' } };
+      const champs = { op: { max: 14, touches: ops, etiquette: 'Opération à effectuer' } };
       if (q.frac) { champs.num = { max: 3, touches: chiffres, etiquette: 'Numérateur de la solution' }; champs.den = { max: 3, touches: chiffres, etiquette: 'Dénominateur de la solution' }; }
       else { champs.res = { max: 8, touches: nombre, etiquette: 'Résultat de l’opération' }; champs.sol = { max: 8, touches: nombre, etiquette: 'Solution de l’équation' }; }
       return { type: 'champs', touches: ops, champs: champs, curseur: true };

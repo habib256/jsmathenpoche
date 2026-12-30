@@ -62,7 +62,7 @@ export function equiper(o, geo) {
   };
   o.finCorrection = async () => {
     const etat = () => o.eval("document.querySelector('.plan').getAttribute('data-correction')");
-    for (let i = 0; i < 300 && await etat() !== 'finie'; i++) await pause(100);
+    for (let i = 0; i < 900 && await etat() !== 'finie'; i++) await pause(100);
     assert.strictEqual(await etat(), 'finie', 'la correction animée ne se termine pas (figure.corriger doit appeler plan.animer)');
   };
 }

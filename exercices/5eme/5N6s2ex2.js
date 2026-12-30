@@ -54,7 +54,6 @@
     questions: 5,
     essais: 2,
     modules: ['nombres', 'champs', 'tableaux', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes'],
-    outils: ['calculatrice'],
     remarques: { vide: 'Tu n’as pas répondu à la question !', ailleurs: 'Écris ta réponse dans la case demandée !', ecriture: 'Ton nombre est mal écrit !', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !' },
     tirer: function (numero, alea) {

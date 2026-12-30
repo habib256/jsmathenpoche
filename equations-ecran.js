@@ -298,13 +298,18 @@
     const changerMasse = function (cote, m, sens) {
       const suite = Object.assign({}, ici), l = cote === 'deux' ? ['gauche', 'droite'] : [cote];
       l.forEach(function (c) { const p = MEP.polynome(ici[c]); suite[c] = (sens > 0 ? p.plus(m) : p.moins(m)).texte(); });
-      if (l.some(function (c) { const p = MEP.polynome(suite[c]); return p.lettres().concat('').some(function (x) { const t = p.terme(x); return t.compare(0) < 0 || x && t.compare(6) > 0; }); })) return;
+      let refus = ''; // une touche sans effet dit pourquoi
+      l.forEach(function (c) { const p = MEP.polynome(suite[c]); p.lettres().concat('').forEach(function (x) { const t = p.terme(x); if (t.compare(0) < 0) refus = 'Il n’y a pas ' + ACCORD(m).replace('une', 'de') + ' à retirer' + (l.length > 1 ? ' des deux côtés' : '') + '.'; else if (x && t.compare(6) > 0) refus = 'Pas plus de 6 masses ' + x + ' par plateau.'; }); });
+      note.textContent = refus;
+      note.hidden = !refus;
+      if (refus) return;
       ici = suite;
       touche = true;
       etat = 'bloque';
       montrer();
       changer();
     };
+    const note = h('p', { 'class': 'eq-note eq-refus', role: 'status', hidden: '' });
     const ACCORD = function (m) { return /\d/.test(m) ? 'une masse de ' + m : 'une masse ' + m; };
     const rangee = function (cote, m) {
       const b2 = function (s) {
@@ -318,8 +323,8 @@
     const commandes = h('div', { 'class': 'eq-commandes' }, options.ensemble ? h('div', { 'class': 'eq-cote' }, [h('p', {}, 'Des deux côtés')].concat(masses.map(function (m) { return rangee('deux', m); })))
       : cotes.map(function (c) { return h('div', { 'class': 'eq-cote' }, [h('p', {}, 'Plateau de ' + c)].concat(masses.map(function (m) { return rangee(c, m); }))); }));
     const actions = h('div', { 'class': 'eq-actions' }, [valeurs ? h('button', { type: 'button', 'class': 'touche eq-peser', clic: function () { if (bloque) return; etat = MEP.etatBalance(ici.gauche, ici.droite, valeurs); montrer(); } }, 'Vérifier l’équilibre') : '',
-      h('button', { type: 'button', 'class': 'touche', clic: function () { if (bloque) return; ici = Object.assign({}, debut); touche = false; etat = 'bloque'; montrer(); changer(); } }, 'Recommencer')]);
-    noeud.append(commandes, actions);
+      h('button', { type: 'button', 'class': 'touche', clic: function () { if (bloque) return; ici = Object.assign({}, debut); touche = false; etat = 'bloque'; note.hidden = true; montrer(); changer(); } }, 'Recommencer')]);
+    noeud.append(commandes, note, actions);
     const valeur = function () { return touche ? ici.gauche + '|' + ici.droite : ''; };
     function montrer() { b.charger(ici.gauche, ici.droite); b.pencher(options.etat && etat === 'bloque' ? options.etat : etat); noeud.setAttribute('data-valeur', valeur()); }
     montrer();
@@ -341,7 +346,7 @@
         montrer();
         noeud.setAttribute('data-valeur', bonnes[nom]);
       },
-      bloquer: function () { bloque = true; commandes.hidden = actions.hidden = true; }
+      bloquer: function () { bloque = true; commandes.hidden = actions.hidden = note.hidden = true; }
     };
   };
   MEP.saisies['equations:balance'].gestes = true;
@@ -400,9 +405,12 @@
   // Dessin seul, pour un choix : MEP.axe(']-∞;2[', { bornes: ['2'] })
   MEP.axe = function (intervalles, options) {
     const o = Object.assign({ x0: 10, x1: 310, y: 34, nombres: true }, options), n = (o.bandes || []).length, l = MEP.lireIntervalles(intervalles || '∅').liste;
+    // Les noms des bandes sont écrits à gauche de l'axe : il commence après le plus long, sauf si x0 est donné.
+    if (n && !(options && options.x0 !== undefined)) o.x0 = Math.max(10, Math.min(150, Math.ceil(Math.max.apply(null, o.bandes.map(function (b) { return b.nom ? MEP.formuleSvg(b.nom, { taille: 20 }).largeur : 0; }))) + 14));
     if (!o.bornes) o.bornes = l.reduce(function (t, i) { return t.concat(i.a.infini ? [] : i.a.texte, i.b.infini || i.a.texte === i.b.texte ? [] : i.b.texte); }, []);
     o.y += 36 * n;
-    const dit = !l.length ? 'aucune partie coloriée' : 'partie coloriée : ' + l.map(function (i) { return (i.a.infini ? 'à gauche de ' : 'de ' + versEleve(i.a.texte) + (i.ouvertA ? ' exclu' : ' compris') + ' ') + (i.b.infini ? 'vers la droite' : (i.a.infini ? '' : 'à ') + versEleve(i.b.texte) + (i.ouvertB ? ' exclu' : ' compris')); }).join(', puis ');
+    const dire = function (l) { return !l.length ? 'aucune partie coloriée' : 'partie coloriée : ' + l.map(function (i) { return (i.a.infini ? 'à gauche de ' : 'de ' + versEleve(i.a.texte) + (i.ouvertA ? ' exclu' : ' compris') + ' ') + (i.b.infini ? 'vers la droite' : (i.a.infini ? '' : 'à ') + versEleve(i.b.texte) + (i.ouvertB ? ' exclu' : ' compris')); }).join(', puis '); };
+    const dit = (o.bandes || []).map(function (b, i) { return (b.nom ? MEP.direFormule(b.nom) : 'ligne ' + (i + 1)) + ', ' + dire(MEP.lireIntervalles(b.intervalles || '∅').liste); }).concat(n && !l.length ? [] : dire(l)).join(' ; ');
     const svg = MEP.svg('svg', { viewBox: '0 0 320 ' + (o.y + (o.bornes.some(function (b) { return /\//.test(b); }) ? 82 : 62)), 'class': 'eq-axe', role: 'img', 'aria-label': 'Axe, ' + dit });
     MEP.dessinerAxe(svg, Object.assign({}, o, { intervalles: l.length ? intervalles : '' }));
     return svg;

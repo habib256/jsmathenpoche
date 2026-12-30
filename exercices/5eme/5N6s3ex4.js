@@ -30,6 +30,7 @@
     essais: 2,
     modules: ['champs', 'choix', 'nombres', 'tableaux', 'graphiques', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes', 'exercices/communs/5N5problemes', 'exercices/communs/5N6commun'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.rang > 1 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Tu n’as pas encore répondu !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !', regler: 'Règle aussi les parts du diagramme !' },
     messages: { faux: 'Le diagramme est faux !', e1: 'Une erreur !', e2: 'Deux erreurs !', e3: 'Trois erreurs !', e4: 'Quatre erreurs !', e5: 'Cinq erreurs !', e6: 'Six erreurs !', diagramme: 'Le tableau est bien rempli, mais le diagramme est faux !' },
     get liste() { return problemes || (problemes = fabriquer()); },

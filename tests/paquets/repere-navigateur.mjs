@@ -97,6 +97,11 @@ for (const f of FORMATS) {
   await o.geste([await o.lieu(3, 3), await o.lieu(2, 4), await o.lieu(.5, 5)]);
   await lu({ droite: '3;0' });
   await finir(o);
+  // Toutes les graduations écrites : « −1 » et le « O » de l'origine ne se lisent pas « −10 ».
+  await monter('repere:points', "{points:['A'],repere:{x:{min:-5,max:5,unite:34,ecrire:1},y:{min:-3,max:3,unite:34,ecrire:1},origine:'O'}}");
+  const vide = await o.eval("(()=>{const s=document.querySelector('.repere svg'),t=[...s.querySelectorAll('.rep-nombre')],a=t.find(x=>x.textContent==='−1').getBBox(),b=t.find(x=>x.textContent==='O').getBBox();return b.x-a.x-a.width})()");
+  assert(vide >= 6, '−1 et O trop proches : ' + vide);
+  await finir(o);
   console.log('repere ' + nom + ' : OK');
 }
 await arreter();

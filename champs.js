@@ -169,7 +169,7 @@
         rafraichir(c);
       });
       champs[nom] = c;
-      elements[nom] = h('span', { 'class': 'enveloppe' + (d.classe === 'long' ? ' enveloppe-longue' : '') }, c.noeud);
+      elements[nom] = h('span', { 'class': 'enveloppe' + ((d.classe || options.classe) === 'long' ? ' enveloppe-longue' : '') }, c.noeud);
       rafraichir(c);
     });
     const saisis = Object.keys(champs).filter(function (n) { return !champs[n].liste; });
@@ -195,7 +195,7 @@
         b.setAttribute('data-touche', t[0]);
         return b;
       }
-      return touche(t === ' ' ? 'espace' : t, t.length > 1 || t === ' ' ? 'mot' : '', '', function () { ajouter(t); });
+      return touche(t === ' ' ? 'espace' : t, t === ' ' ? 'mot espace' : t.length > 1 ? 'mot' : '', '', function () { ajouter(t); });
     });
     if (options.curseur) lignes.push(touche('◄', '', 'Curseur à gauche', function () { decaler(-1); }), touche('►', '', 'Curseur à droite', function () { decaler(1); }));
     lignes.push(touche('Effacer', 'large', '', enlever), touche('Tout effacer', 'large', '', toutEffacer));

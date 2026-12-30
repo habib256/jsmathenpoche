@@ -113,7 +113,13 @@
     if (o.repere) {
       const z = p(0, 0), x = p(o.colonnes, 0), y = p(0, o.lignes);
       MEP.svg('path', { 'class': 'trait', d: 'M' + z.join(' ') + 'H' + (x[0] + 16) + 'm-8 -5l8 5l-8 5M' + z.join(' ') + 'V' + (y[1] - 16) + 'm-5 8l5 -8l5 8' }, svg);
-      etiquettes(o.repere.x, function (r, v) { MEP.texteSvg(svg, p(r, 0)[0], z[1] + 18, v); });
+      // Étiquettes voisines trop longues pour le pas : toutes en caractères plus petits.
+      const vus = [], demi = function (v) { return Array.isArray(v) ? 0 : String(v).length * 4.9; };
+      let serre = 1;
+      etiquettes(o.repere.x, function (r, v) { vus.push([p(r, 0)[0], demi(v)]); });
+      vus.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (e, i) { if (i) serre = Math.min(serre, (e[0] - vus[i - 1][0] - 7) / Math.max(1, e[1] + vus[i - 1][1])); });
+      const taille = serre >= 1 ? undefined : serre >= .86 ? 'legende petite' : 'legende petite mini';
+      etiquettes(o.repere.x, function (r, v) { MEP.texteSvg(svg, p(r, 0)[0], z[1] + 18, v, taille); });
       etiquettes(o.repere.y, function (r, v) { MEP.texteSvg(svg, z[0] - 8, p(0, r)[1], v, 'legende a-droite'); });
       if (o.repere.titreX) MEP.texteSvg(svg, x[0] + 16, z[1] + 44, o.repere.titreX, 'legende a-droite');
       if (o.repere.titreY) MEP.texteSvg(svg, 6, 14, o.repere.titreY, 'legende a-gauche');

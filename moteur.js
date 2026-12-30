@@ -105,13 +105,14 @@
       }
       let retour;
       if (code === 'juste') {
+        const dit = appel(exo.toujoursExpliquer, p.question, reponse); // un texte remplace « Bravo ! »
         p.score += exo.points ? exo.total : 1;
         p.close = true;
         if (o.dixiemes !== undefined) {
           p.meilleur = p.meilleur === null ? o.dixiemes : Math.min(p.meilleur, o.dixiemes);
           p.cumul += o.dixiemes;
         }
-        retour = { type: 'juste', texte: p.erreurs ? 'Bien ! Tu as corrigé ton erreur !' : 'Bravo !' };
+        retour = { type: 'juste', texte: typeof dit === 'string' && dit ? dit : p.erreurs ? 'Bien ! Tu as corrigé ton erreur !' : 'Bravo !' };
       } else {
         p.erreurs++;
         if (p.erreurs === 1) p.premieresErreurs++;
@@ -161,6 +162,7 @@
       l[n] = {};
       Object.keys(textes).forEach(function (c) { l[n][c] = typeof textes[c] !== 'function' ? textes[c] : function (q, r, reste) { return textes[c](q, r, reponses, reste); }; });
     });
+    ['exemples', 'autresJustes'].forEach(function (n) { const v = l[n]; if (v !== undefined && typeof v !== 'function') l[n] = function () { return v; }; });
     ['solution', 'explication', 'consigne'].forEach(function (n) { const v = l[n]; if (typeof v !== 'function') l[n] = function () { return v === undefined ? '' : v; }; });
     if (!l.verifier) l.verifier = function () { return 'juste'; };
     l.essais = appel(t.essais, q, reponses, etat || { echecs: 0, erreurs: 0 }) || exo.essais || 1;
@@ -355,8 +357,12 @@
   // Même exercice à un autre niveau : MEP.reprendre({ id: '3G0s1ex1', copie_de: '6G0s1ex1' }).
   // Ce que contient copie (id, titre…) remplace les champs de l'original ; tout le reste est son code.
   const reprises = {};
+  // Les accesseurs (« get messages() ») sont recopiés tels quels : ils peuvent se servir d'un module qui n'est pas encore chargé.
+  const reunir = function (original, copie) {
+    return Object.defineProperties(Object.defineProperties({}, Object.getOwnPropertyDescriptors(original)), Object.getOwnPropertyDescriptors(copie));
+  };
   MEP.reprendre = function (copie) {
-    if (!NAVIGATEUR) return Object.assign({}, require('./' + MEP.fichierDe(copie.copie_de)), copie);
+    if (!NAVIGATEUR) return reunir(require('./' + MEP.fichierDe(copie.copie_de)), copie);
     reprises[copie.copie_de] = copie; // MEP.lancer, appelé par l'original, fera l'échange
     ouvrirExercice(copie.copie_de);
     return copie;
@@ -384,7 +390,7 @@
 
   // Réunit les composants de réponse d'une question ; chacun range ses valeurs sous un nom.
   function creerSaisie(definitions, q, changer) {
-    let composants = [], pret = false;
+    let composants = [], pret = false, corrige = false;
     const elements = {}, places = {}, regles = [];
     const signaler = function () { if (pret) appliquer(); changer(); };
     // Un seul pavé de touches à la fois : celui du champ que l'on remplit.
@@ -463,11 +469,19 @@
       lire: function () { const r = lireTout(); return seul ? r.reponse : r; },
       clavier: function (e) { return composants.some(function (c) { return c.clavier(e); }); },
       corriger: function (bonne) {
+        corrige = true;
         chacun(function (c) { c.corriger(seul ? { reponse: bonne } : bonne); });
         appliquer(seul ? { reponse: bonne } : bonne);
       },
       marquer: function (fautes) { chacun(function (c) { if (c.marquer) c.marquer(fautes); }); },
-      bloquer: function () { chacun(function (c) { c.bloquer(); }); },
+      bloquer: function () {
+        chacun(function (c) { c.bloquer(); });
+        if (corrige) return;
+        noms.forEach(function (n) { // réponse juste après une erreur : plus rien n'est marqué faux
+          const e = elements[n].noeud;
+          [e].concat([].slice.call(e.querySelectorAll('.faute'))).forEach(function (x) { x.classList.remove('faute'); });
+        });
+      },
       lacher: function () { chacun(function (c) { if (c.lacher) c.lacher(); }); },
       activer: function () { return composants.some(function (c) { return !!c.activer && c.activer(); }); },
       montrer: function (n, montres, correction) { chacun(function (c) { if (c.montrer) c.montrer(n, montres, correction); }); },
@@ -495,7 +509,7 @@
   }
 
   MEP.lancer = function (original) {
-    const exo = reprises[original.id] ? Object.assign({}, original, reprises[original.id]) : original;
+    const exo = reprises[original.id] ? reunir(original, reprises[original.id]) : original;
     const faits = {}, styles = {};
     const styler = MEP.styler = function (liste) { // feuilles de style, une fois chacune
       return Promise.all(liste.filter(function (s) { return !styles[s] && (styles[s] = true); }).map(function (s) {
@@ -553,10 +567,12 @@
       const b = bouton('Consignes', 'secondaire', function () { ouvrirVoile('Consignes', exo.regles, b); });
       barre.append(b);
     }
+    const boutonsOutils = {};
     (exo.outils || []).forEach(function (nom) {
       const o = MEP.outils[nom];
       const b = bouton(o.titre, 'secondaire', function () { basculerOutil(o, b); });
       b.setAttribute('aria-pressed', 'false');
+      boutonsOutils[nom] = b;
       barre.append(b);
     });
 
@@ -592,7 +608,28 @@
       outil = null;
       disposer();
     }
-    function disposer() { principal.className = !zone.figure.hidden || !zoneOutil.hidden ? 'avec-figure' : exo.large ? 'tres-large' : ''; }
+    function disposer() {
+      const figure = !zone.figure.hidden, ouvert = !zoneOutil.hidden, avant = principal.className;
+      principal.className = figure || ouvert ? 'avec-figure' + (figure && ouvert ? ' avec-outil' + (/^(Calculatrice|Brouillon)/.test(outil.nom.titre) ? ' trois-colonnes' : '') : '') : exo.large ? 'tres-large' : '';
+      if (principal.classList.contains('trois-colonnes')) { // tableau trop large pour une colonne étroite : l'outil va au-dessus de la question
+        const bord = zone.figure.getBoundingClientRect().right + 1;
+        if (zone.figure.scrollWidth > zone.figure.clientWidth + 1 || [].some.call(zone.figure.querySelectorAll('table'), function (t) { return t.getBoundingClientRect().right > bord; })) principal.classList.remove('trois-colonnes');
+      }
+      // La largeur de la figure change avec un outil ouvert : ses prises se règlent comme à la rotation de la tablette.
+      if (/outil/.test(avant + principal.className) && avant !== principal.className) retailler();
+    }
+    function retailler() { const e = document.createEvent('Event'); e.initEvent('resize', false, false); window.dispatchEvent(e); }
+    // Figure qui n'apparaît qu'à la correction : elle passe à côté du texte, sauf si la colonne étroite le fait déborder ou allonge la page.
+    function disposerCorrection() {
+      const avant = principal.className, page = document.documentElement, haut = page.scrollHeight;
+      disposer();
+      if (principal.className === avant) return;
+      const coupe = [].some.call(panneau.querySelectorAll('.formule.bloc,.formule.lignes'), function (f) { return f.scrollWidth > f.clientWidth + 1; });
+      if (!coupe && principal.scrollWidth <= principal.clientWidth && page.scrollHeight <= haut) return;
+      const outils = /outil/.test(avant + principal.className);
+      principal.className = avant;
+      if (outils) retailler();
+    }
     function dire(type, texte) {
       message.className = 'message ' + type;
       vider(message);
@@ -639,6 +676,7 @@
       if (!q) { conclure(); return; }
       numero.textContent = partie.total > 1 ? 'Question ' + partie.numero + ' sur ' + partie.total : '';
       afficherScore();
+      montrerOutils(0);
       if (exo.temps) {
         if (exo.consigne) ecrire(zone.consigne, appel(exo.consigne, q)); // énoncé commun à tous les temps
         figure = figureCommune = (exo.figure && exo.figure(q, zone.figure)) || {};
@@ -653,6 +691,13 @@
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       window.scrollTo(0, 0);
       if (exo.duree) chrono = MEP.creerChrono(zoneChrono, appel(exo.duree, q, partie.parametres), function () { soumettre(true); });
+    }
+    // outilsPour(q, rang) : parmi « outils », ceux de cette question, ou de ce temps (rang à partir de 0).
+    function montrerOutils(rang) {
+      if (!exo.outilsPour) return;
+      const permis = exo.outilsPour(partie.question, rang) || [];
+      Object.keys(boutonsOutils).forEach(function (n) { boutonsOutils[n].hidden = permis.indexOf(n) < 0; });
+      if (outil && outil.bouton.hidden) fermerOutil();
     }
     function ecrire(ou, contenu, champ) {
       [].concat(typeof contenu === 'string' && champ ? remplir(contenu, champ) : contenu).forEach(function (t) { ou.append(typeof t === 'string' ? typographie(t) : t); });
@@ -673,7 +718,11 @@
         const place = h('div', { 'class': 'figure-temps' });
         zone.figure.append(place);
         figure = e.figure(q, place, saisie.champ) || {};
-      } else figure = figureCommune.lire ? { lire: function (lu) { return figureCommune.lire(lu, e.rang); }, corriger: function () { if (figureCommune.corriger) figureCommune.corriger(e.rang); } } : {};
+      } else {
+        figure = {};
+        if (figureCommune.lire) figure.lire = function (lu) { return figureCommune.lire(lu, e.rang); };
+        if (figureCommune.corriger) figure.corriger = function () { figureCommune.corriger(e.rang); };
+      }
       saisie.installer(bloc);
       disposer();
     }
@@ -693,6 +742,7 @@
     function ouvrirTemps() {
       const precedent = bloc;
       poserTemps(partie.etape);
+      montrerOutils(etape.rang);
       valider.hidden = etape.observer;
       suite.hidden = !etape.observer;
       suite.textContent = 'Suite';
@@ -717,7 +767,8 @@
         aide.hidden = false;
         return;
       }
-      const rate = 'solution' in r, texte = [r.texte].concat(rate ? [' '].concat(e.explication(q)) : []);
+      const rate = 'solution' in r, dit = !rate && !e.observer && (appel(exo.toujoursExpliquer, q, reponse) || appel(e.defini.toujoursExpliquer, q, reponse));
+      const texte = [r.texte].concat(rate ? [' '].concat(e.explication(q)) : dit ? expliquer(e.explication(q)) : []);
       if (rate) {
         aide.hidden = false;
         saisie.corriger(r.solution);
@@ -739,6 +790,8 @@
       terminer();
     }
 
+    // toujoursExpliquer: true, ou une fonction (question, réponse), pour l'exercice ou un temps : l'explication suit aussi une réponse juste.
+    function expliquer(contenu) { const s = h('span', { 'class': 'explication' }); ecrire(s, contenu); return s; }
     function soumettre(horsDelai) {
       if (partie.close || partie.terminee || !saisie) return;
       if (exo.temps) { soumettreTemps(horsDelai); return; }
@@ -751,7 +804,8 @@
         saisie.corriger(exo.solution(q));
         if (figure.corriger) figure.corriger();
         texte = texte.concat(' ', exo.explication(q)); // texte, ou liste de textes et de nœuds
-      } else if (r.type === 'essai' && exo.fautes) saisie.marquer(exo.fautes(q, reponse));
+      } else if (r.type === 'juste' && appel(exo.toujoursExpliquer, q, reponse)) texte.push(' ', expliquer(exo.explication(q)));
+      else if (r.type === 'essai' && exo.fautes) saisie.marquer(exo.fautes(q, reponse));
       dire(r.type, texte);
       if (r.type === 'remarque') return;
       dernierCode = r.code;
@@ -764,6 +818,7 @@
     function terminer() { // la question est close
       if (chrono) chrono.arreter();
       if (!voile.hidden) fermerVoile();
+      disposerCorrection();
       afficherScore();
       valider.hidden = true;
       suite.textContent = partie.numero === partie.total ? 'Voir mon score' : 'Suite';

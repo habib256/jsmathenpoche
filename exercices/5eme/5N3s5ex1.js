@@ -58,10 +58,10 @@
         titre: 'Avec des nombres relatifs',
         consigne: function (q, champ) { const S = MEP.sommesRelatifs; return MEP.html('p', { 'class': 'bilan' }, [S.affiche(q.a) + ' + ' + S.affiche(q.b) + ' = ', S.bloc(['( ', champ('reponse'), ' )'])]); },
         saisie: { type: 'champs', touches: '1234567890'.split('').concat(['+', '−']), max: 4 },
-        verifier: function (q, r) { const lu = MEP.sommesRelatifs.lire(r, { plus: 'exige' }); return lu.code || (lu.valeur.egale(total) ? 'juste' : 'faux'); },
+        verifier: function (q, r) { const lu = MEP.sommesRelatifs.lire(r, { plus: 'exige' }); if (lu.code === 'signe') return lu.valeur.egale(Math.abs(total)) ? 'signe' : 'faux'; return lu.code || (lu.valeur.egale(total) ? 'juste' : 'faux'); }, // sans signe : remarque pour la bonne somme seulement, comme dans l'original
         solution: function () { return MEP.sommesRelatifs.signe(total); },
         explication: function () { return 'Un gain s’écrit avec le signe +, une perte avec le signe −. ' + (total > 0 ? 'Un gain' : 'Une perte') + ' de ' + Math.abs(total) + ' € s’écrit ' + MEP.sommesRelatifs.signe(total) + '.'; },
-        exemples: function () { const n = Math.abs(total); return [[(total > 0 ? '−' : '+') + n, 'faux'], [String(n), 'signe'], ['+−3', 'ecriture'], ['+0' + n, 'zeros']]; }
+        exemples: function () { const n = Math.abs(total); return [[(total > 0 ? '−' : '+') + n, 'faux'], [String(n), 'signe'], [String(n + 1), 'faux'], ['+−3', 'ecriture'], ['+0' + n, 'zeros']]; }
       }];
     },
     aide: function (zone) {

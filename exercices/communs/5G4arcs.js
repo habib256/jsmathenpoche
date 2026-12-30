@@ -38,8 +38,9 @@
       },
       tableau: function (q, champ, rang) {
         const cellule = function (contenu) { return MEP.html('span', { style: Array.isArray(contenu) ? '' : 'white-space:nowrap' }, contenu); }, h = aire ? 'Aire (en cm²)' : 'Longueur (en cm)';
-        const l = [['Angle (en degrés)', '360'], [h, cellule(rang ? t(X.entier(q)) + ' × π' : [champ('reponse'), ' ', MEP.html('span', { style: 'white-space:nowrap' }, '× π')])]];
-        if (rang) { l[0].push(String(X.angle(q))); l[1].push(cellule([champ('reponse'), ' ', MEP.html('span', { style: 'white-space:nowrap' }, '× π')])); }
+        const fois = function (c) { return MEP.html('span', { style: 'display:inline-flex;align-items:center;white-space:nowrap' }, [MEP.html('span', { style: 'max-width:100px;white-space:normal' }, c), MEP.html('span', { style: 'margin-left:6px' }, '× π')]); }; // « × π » reste à côté de la case ; la réponse barrée passe dessous
+        const l = [['Angle (en degrés)', '360'], [h, cellule(rang ? t(X.entier(q)) + ' × π' : fois(champ('reponse')))]];
+        if (rang) { l[0].push(String(X.angle(q))); l[1].push(cellule(fois(champ('reponse')))); }
         return MEP.tableauProportionnel(l);
       },
       consigne: function (q) { return [MEP.aires.p((aire ? 'Un disque' : 'Un cercle') + ' a pour rayon ' + t(D(q.r, 1)) + ' cm.')]; },

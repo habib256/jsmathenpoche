@@ -16,9 +16,10 @@
     essais: 2,
     modules: ['champs', 'nombres', 'figures', 'exercices/communs/numeration', 'exercices/communs/6N1decimaux', 'exercices/communs/6G8aires'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 5 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', ecriture: 'Ton nombre est mal écrit ! Pense aux espaces !', zeros: 'Supprime les zéros inutiles !' },
     messages: { faux: 'Faux !', perimetre: 'Tu confonds avec le périmètre !' },
-    tirer: function (numero, alea) { return MEP.aires.tirerRectangle(numero, alea); },
+    tirer: function (numero, alea) { return Object.assign(MEP.aires.tirerRectangle(numero, alea), { numero: numero }); },
     pieges: function (q) { return [[MEP.aires.tour(q), 'perimetre']]; },
     verifier: function (q, r) { return MEP.aires.verifier(r, MEP.aires.aire(q), exo.pieges(q)); },
     solution: function (q) { return MEP.saisi(MEP.aires.aire(q)); },

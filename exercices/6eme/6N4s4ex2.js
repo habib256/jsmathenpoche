@@ -22,6 +22,7 @@
     essais: 2,
     modules: ['champs', 'nombres', 'exercices/communs/6N4fractions'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.genre !== 'tete' ? ['calculatrice'] : []; }, // les questions 7 à 10 se font de tête, comme dans l’original
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Ta réponse est incomplète !', ecriture: 'Un nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !',
       autre: 'Correct ! Mais ce n’est pas la réponse attendue : relis la méthode demandée.' },
     messages: { faux: 'Faux !', resultat: 'Le début est juste, mais pas le résultat !' },

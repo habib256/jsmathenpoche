@@ -53,7 +53,8 @@ Champs d’un temps : ceux d’un exercice (`consigne saisie figure verifier sol
 
 - **`reponses`** est toujours le dernier argument : `reponses[k]` = réponse **juste** du temps de rang k (celle de l’élève, ou la solution s’il a échoué) ; `undefined` pour un temps sauté ou à observer. Le rang est la place dans la liste, sautés compris. Sert à suivre la méthode choisie : `si: (q, reponses) => reponses[0] === 'somme'`, avec l’autre méthode dans `autresJustes`.
 - **Le point** est donné si tous les temps sont justes. `note: 'dernier'` (exercice) : le dernier temps seul compte, comme dans certains originaux. `pointParTemps: true` : un point par temps répondu.
-- Une `figure` de l’exercice qui se manipule pendant toute la question renvoie `{ lire(saisi, rang), corriger(rang), bloquer() }`.
+- Une `figure` de l’exercice sert à toute la question et peut renvoyer `{ lire(saisi, rang), corriger(rang), bloquer() }`, chacun facultatif : `lire` si elle se manipule ; `corriger(rang)` est appelé quand le temps `rang` est raté (la question peut continuer : ne montre que la correction de ce temps) ; `bloquer`, à la fin de la question.
+- `exemples`, `autresJustes`, `consigne`, `solution` et `explication` d’un temps : fonction, ou valeur simple.
 - Deux temps peuvent avoir le même nom de champ. Un nombre d’étapes variable s’écrit avec la longueur de la liste ou avec `si`.
 - Les textes « Bravo ! Continue ! », « Regarde la correction, puis continue. » sont ajoutés par le moteur.
 
@@ -154,3 +155,8 @@ Codes : `juste vide incomplet ecriture soixante faux`. `soixante` : bonne durée
 ## 8. Ajouts à `champs`
 
 Par champ : `touches` et `accepte` propres, `boutons: true`, `nombre: true` (« − » seulement au début), `passe: { '/': 'den' }` (cette touche du clavier mène au champ `den`). Pour le composant : `minuscules`, `pave` (classe CSS). Quand une question a plusieurs composants à pavé, seul celui du champ actif est affiché. Pavés prêts, dans une fonction : `MEP.TOUCHES.relatif`, `entierRelatif`, `lettres`.
+
+## Réglages facultatifs de l’exercice (moteur)
+
+- `toujoursExpliquer: true` (exercice, ou un seul temps) : l’explication s’affiche aussi après une réponse juste, comme dans certains originaux. Une fonction de la question est permise, pour ne pas l’appliquer partout : `toujoursExpliquer: function (q) { return q.genre < 4; }`. La fonction reçoit aussi la réponse de l’élève : `toujoursExpliquer: (q, r) => …`. Si elle rend un texte, il remplace « Bravo ! », et l’explication suit (exemple : 3G1s1ex3, fraction juste mais simplifiable) ; seulement pour une question sans `temps`.
+- `outilsPour: q => (q.numero > 5 ? ['calculatrice-scientifique'] : [])` : parmi les `outils` déclarés, ceux que montre cette question. `outils` garde la liste complète. `q` est ce que rend `tirer` : y mettre le numéro. Pour une question en plusieurs temps, le rang du temps vient en second (0 pour le premier) : `outilsPour: (q, rang) => (rang ? ['calculatrice'] : [])` ne donne la calculatrice qu’à la seconde étape (exemple : 5N5s2ex6). Un outil ouvert se ferme s’il n’est plus permis.

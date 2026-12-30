@@ -29,7 +29,13 @@
           e.addEventListener('change', function () { elements[nom].classList.remove('faute'); changer(); });
           return h('label', {}, [e, h('span', {}, c[1])]);
         }));
-        if (options.colonnes) elements[nom].style.gridTemplateColumns = 'repeat(' + options.colonnes + ', 1fr)';
+        if (options.colonnes) {
+          const ranger = function () { // moins de colonnes si les propositions sont plus larges que la place
+            for (let n = options.colonnes; n > 0; n--) { elements[nom].style.gridTemplateColumns = 'repeat(' + n + ', 1fr)'; if (elements[nom].scrollWidth <= elements[nom].clientWidth) break; }
+          };
+          elements[nom].style.gridTemplateColumns = 'repeat(' + options.colonnes + ', 1fr)';
+          if (typeof window !== 'undefined' && window.ResizeObserver) new ResizeObserver(ranger).observe(elements[nom]);
+        }
       });
       const chacun = function (f) { Object.keys(entrees).forEach(function (n) { Object.keys(entrees[n]).forEach(function (v) { f(entrees[n][v], n, v); }); }); };
       return {

@@ -43,7 +43,6 @@
         P.p('Calcule son aire latérale.'), P.p(['Son aire latérale est : ', champ('reponse'), ' ' + U[q.u] + '²'])];
     },
     saisie: { type: 'champs', touches: '1234567890, '.split(''), max: 16 },
-    outils: ['calculatrice'],
     regles: function (zone) { MEP.decimaux.regles(zone); },
     figure: function (q, zone) { MEP.prismes5.illustrer(zone, q.figure); },
     aide: function (zone) {

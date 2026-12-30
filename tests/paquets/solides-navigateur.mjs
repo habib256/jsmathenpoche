@@ -47,6 +47,23 @@ try {
     assert.strictEqual(await dessin(), avant);
     assert.deepStrictEqual(o.erreurs, []);
     await o.fermer();
+    // Patron réglé : après de grandes longueurs, l'échelle remonte et les poignées restent séparées ; elle ne change pas pendant que l'on tire.
+    o = await ouvrir('tests/demo.html?id=demo106&graine=3', format, true);
+    for (let i = 0; i < 100 && !await o.eval("!!document.querySelector('.pat-prise')"); i++) await pause(30);
+    await o.eval("(()=>{const h=document.querySelector('.surface').parentNode,c={min:1,max:11.5,pas:.1,depart:3};h.innerHTML='';window.S=MEP.saisies['solides:patron']({solide:'prisme',hauteurDessin:300,reglages:{AB:c,BC:c,CA:c,hauteur:{min:1,max:13,pas:.1,depart:3}}},{},()=>{});h.append(S.elements.patron);S.elements.patron.scrollIntoView({block:'center'})})()");
+    await pause(80);
+    const lieux = () => o.eval("['AB','BC','CA','hauteur'].map(n=>S.elements.patron.prise(n))"), regle = v => o.eval('S.remplir(' + JSON.stringify(v) + ')');
+    for (const l of [[7.9, 5.6, 9.1, 3.1], [4, 5, 6, 4.2], [10.9, 5, 7.8, 4.2]]) {
+      await regle({ AB: '11.5', BC: '11.5', CA: '11.5', hauteur: '13' });
+      await regle({ AB: String(l[0]), BC: String(l[1]), CA: String(l[2]), hauteur: String(l[3]) });
+      const p = await lieux();
+      p.forEach((a, i) => p.slice(0, i).forEach(b => assert(Math.hypot(a[0] - b[0], a[1] - b[1]) >= 44, 'poignées trop proches : ' + l)));
+      const large = q => q[1][0] - q[0][0];
+      await o.geste([p[3], [p[3][0], p[3][1] - 20], [p[3][0], p[3][1] - 60]], async () => assert(Math.abs(large(await lieux()) - large(p)) < .5, 'échelle changée pendant le geste : ' + l));
+      assert(Number(await o.eval('S.lire().hauteur')) > l[3] + 2, 'hauteur tirée');
+    }
+    assert.deepStrictEqual(o.erreurs, []);
+    await o.fermer();
   }
   console.log('Solides, navigateur : OK');
 } catch (e) { code = 1; console.error(e.stack); } finally { await arreter(); }

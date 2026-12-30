@@ -32,7 +32,7 @@ a: ['angle', 'A', 'S', 'B', { mesure: true ou 'nom d’une mesure', rentrant: tr
 - `intersection` avec un cercle : sur une ligne tracée de A vers B, 1 est le point le plus avancé dans le sens de A vers B ; entre deux cercles, 1 et 2 s’échangent si on échange les cercles. Sans numéro : le premier qui existe.
 - Une ligne se cite par son nom ou par deux points : `'AB'` est la droite (AB).
 - Dernier élément facultatif : `{ nom: '(d)', cache: true, inerte: true, style: '1', si: 'cle' ou g => …, lettre: [dx, dy] }`. Styles : `1 2 3` (couleur et trait propres), `fin tirets epais vide`. Un point affiche son nom ; une ligne, seulement avec `nom`. `inerte` : les outils l’ignorent.
-- Options de la figure : `mobiles` (défaut : tous les points libres ou liés), `pas: 3` (1 mm) ou `{ M: 15 }`, `aimants: ['K', [x, y]]`, `garder: ['C']` (reste sur la feuille), `accepte: g => …` (positions permises), `montrer: { cle: 'Texte du bouton' }` (objets `si: 'cle'`), `animer: { M: [0, 1] }` et `duree`, `conseil`, `titre`, `dessin: (g, groupe) => …`.
+- Options de la figure : `mobiles` (défaut : tous les points libres ou liés), `pas: 3` (1 mm) ou `{ M: 15 }` (en unités de la feuille ; **en degrés** pour un point lié à un cercle ou à un arc), `aimants: ['K', [x, y]]`, `garder: ['C']` (reste sur la feuille), `accepte: g => …` (positions permises), `montrer: { cle: 'Texte du bouton' }` (objets `si: 'cle'`), `animer: { M: [0, 1] }` et `duree`, `conseil`, `titre`, `dessin: (g, groupe) => …`.
 
 ## Tirer un point
 
@@ -47,13 +47,15 @@ verifier: (q, r) => !r.figure ? 'vide' : MEP.figureDe(fig(q), r.figure).estMilie
 solution: q => ({ figure: MEP.ecrireFigure(fig(q), { M: .5 }) })      // un point lié accepte aussi [x, y]
 ```
 
+`fautes: (q, r) => ['figure:M']` entoure ce seul point ; `['figure']`, tous.
+
 Réponse `{ figure: 'M:0.5' }`, ou `''` si rien n’a bougé. `MEP.figureDe` rend `g` :
 
-- nombres : `distance('A', 'B' ou 'd')`, `angle('A', 'S', 'B')`, `angleRentrant`, `angleDroites`, `aire` et `perimetre` (sommets, ou nom du polygone ou du cercle), en **unités** ; `mesure('AM')` rend le nombre exact affiché ;
+- nombres : `distance('A', 'B' ou 'd')`, `angle('A', 'S', 'B')`, `angleRentrant`, `angleDroites`, `aire` et `perimetre` (sommets, ou nom du polygone ou du cercle), en **unités** ; `mesure('AM')` rend le nombre exact affiché (aussi dans `si` et `accepte`, pas dans la `valeur` d’une mesure) ;
 - vrai ou faux : `egal('AB', 'AC')`, `angleEgal(['A', 'S', 'B'], 90)`, `confondus`, `estMilieu`, `sur('M', 'd')`, `aligne`, `parallele`, `perpendiculaire`, `memeDroite`, `memeCercle`, `dans`, `existe`. Tolérances de `MEP.geo.TOL` ; un dernier argument la change, sauf pour `aligne`, `memeDroite` et `memeCercle` ;
 - `g.illisible` : réponse mal écrite. Un objet absent donne `NaN` ou faux, jamais une erreur.
 
-**Mesures** : `{ nom, valeur: g => …, unite, arrondi, visible: false, si }`, ou `calcul: v => v.AM.fois(v.AM)` à partir des mesures déjà **arrondies**, exactes (`nombres.js`) : l’élève retrouve toujours le résultat affiché. `valeur` est convertie d’unités en cm, cm² ou cm³, sauf sans `unite` et pour « ° » et « % ». Une mesure absente (« … ») rend absentes celles qu’on en calcule. Arrondi : degré entier, 1 décimale avec unité, 2 sans. Calcul en texte (`'√2×3'`) : ajouter `modules: ['nombres-reels']`.
+**Mesures** : `{ nom, valeur: g => …, unite, arrondi, visible: false, si }`, ou `calcul: v => v.AM.fois(v.AM)` à partir des mesures déjà **arrondies**, exactes (`nombres.js`) : l’élève retrouve toujours le résultat affiché. `valeur` est convertie d’unités en cm, cm² ou cm³, sauf sans `unite` et pour « ° » et « % ». Une mesure absente (« … ») rend absentes celles qu’on en calcule. Arrondi : degré entier, 1 décimale avec unité, 2 sans. Calcul en texte (`'√2×3'`) : ajouter `modules: ['nombres-reels']`. Dans le bandeau, `nom: 'Angle ^ABC^'` met un chapeau sur le nom de l’angle (exemple : 5G5s3ex1).
 
 ## Relever
 
@@ -65,7 +67,7 @@ verifier: (q, r) => MEP.verifierReleves(r.releves, 4),                          
 solution: q => ({ figure: '', releves: MEP.releverFigure(description, [{ M: .1 }, { M: .3 }, { M: .5 }, { M: 1 }]) })
 ```
 
-Réponse `{ releves: '3|9 ; 5|25' }` ; `MEP.lireReleves` la rend en nombres exacts. `description` contient `releves` et `mesures`. Un doublon dans la première colonne est refusé à l’écran.
+Réponse `{ releves: '3|9 ; 5|25' }` ; `MEP.lireReleves` la rend en nombres exacts. `description` contient `releves` et `mesures`. Un doublon dans la première colonne est refusé à l’écran. `conseil` remplace la phrase « Déplace le point …, puis appuie sur « Relever ». ». Avec un `graphique`, sur un écran d’au moins 1 200 px de large, la figure est moins haute (44 % de l’écran) et le tableau se place à côté du graphique.
 
 ## Régler une grandeur
 

@@ -66,6 +66,12 @@
     if (nature === 'mediane') return geo.passePar(t, m, geo.TOL.milieu) || Math.abs(geo.ecartAngle(geo.cap(t.a, t.b), geo.cap(e.s, m), 180)) <= geo.TOL.angle;
     return Math.abs(geo.ecartAngle(geo.cap(t.a, t.b), T.bissectrice(q, i).cap, 180)) <= geo.TOL.angle;
   };
+  // Une droite d'une autre nature, tracée exactement depuis le même sommet, serait-elle acceptée pour celle qui est demandée ?
+  T.trompeuse = function (q, nature, i) {
+    if (nature === 'mediatrice') return false;
+    const G = MEP.g3, e = T.elements(q, i), caps = { hauteur: G.cap(e.a, e.b) + 90, bissectrice: T.bissectrice(q, i).cap, mediane: G.cap(e.s, MEP.geo.milieu(e.a, e.b)) };
+    return Object.keys(caps).some(function (n) { return n !== nature && T.estDroite(q, nature, i, { type: 'droite', a: e.s, b: G.vers(e.s, 200, caps[n]) }); });
+  };
   // Droites tracées par l'élève ; celles qui prolongent un côté ne comptent pas.
   T.tracees = function (q, r) {
     const geo = MEP.geo;
@@ -84,6 +90,7 @@
       if ([0, 1, 2].some(function (i) { const e = T.elements(q, i); return Math.abs(G.deg(e.a, e.s, e.b) - 90) < 6; })) continue;
       if (!demandes.every(function (d) { return T.faisable(q, d[0], d[1]); })) continue;
       if (!demandes.some(function (d) { return T.distinctes(q, d[0], d[1]); })) continue; // trois droites demandées : une seule bien distincte suffit à reconnaître une erreur de nature
+      if (demandes.length > 1 && demandes.some(function (d) { return T.trompeuse(q, d[0], d[1]); })) continue;
       q.noms = G.lettres(alea, 3, 3);
       return q;
     }

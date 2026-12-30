@@ -33,11 +33,11 @@
   const direction = function (q, d) { return (demi(q) ? 180 : -90) + d; };
 
   const dessiner = function (q, zone) {
-    const n = q.n.length, svg = MEP.svg('svg', { viewBox: '0 0 500 ' + (demi(q) ? 290 : 500), 'class': 'mobile' }, zone), scene = MEP.svg('g', { id: 'scene' }, svg);
+    const n = q.n.length, svg = MEP.svg('svg', { viewBox: '0 0 500 ' + (demi(q) ? 290 : 500), 'class': 'mobile avec-commandes' }, zone), scene = MEP.svg('g', { id: 'scene' }, svg);
     let bornes = [0].concat(q.n.map(function (v, i) { return (i + 1) * tour(q) / n; })), touche = false, choisi = 1, bloque = false, mesures = false;
     const secteurs = q.n.map(function (v, i) { return MEP.svg('path', { 'class': 'contour part' + i }, scene); });
-    const outils = MEP.html('div', { 'class': 'outils', role: 'group', 'aria-label': 'Tourner le rapporteur' }), commandes = MEP.html('div', { 'class': 'commandes' });
-    const rapporteur = MEP.creerRapporteur(svg, scene, { largeur: 500, hauteur: demi(q) ? 290 : 500, position: demi(q) ? [150, 275] : [215, 455], cible: [X, Y] }, outils);
+    const outils = MEP.html('div', { 'class': 'outils', style: 'flex:1 1 300px', role: 'group', 'aria-label': 'Tourner le rapporteur' }), commandes = MEP.html('div', { 'class': 'commandes', style: 'margin-right:10px' });
+    const rapporteur = MEP.creerRapporteur(svg, scene, { largeur: 500, hauteur: demi(q) ? 290 : 500, position: demi(q) ? [240, 275] : [215, 455], cible: [X, Y] }, outils);
     const cotes = MEP.svg('g', { 'class': 'cotes' }, scene), lettres = MEP.svg('g', {}, svg);
     const loupe = svg.querySelector('.loupe');
     const legende = MEP.html('p', {}), poignees = [], point = function (r, d) { return MEP.polaire(X, Y, r, direction(q, d)); };
@@ -95,7 +95,7 @@
     [['−', -1, 'reculer d’un degré'], ['+', 1, 'avancer d’un degré']].forEach(function (b) {
       commandes.append(MEP.html('button', { type: 'button', 'class': 'touche', 'aria-label': 'Trait choisi : ' + b[2], clic: function () { regler(choisi, bornes[choisi] + b[1]); } }, b[0]));
     });
-    zone.append(MEP.html('p', { 'class': 'mode' }, 'Fais glisser les ronds numérotés pour déplacer les traits ; − et + déplacent le trait choisi d’un degré.'), commandes, outils, legende);
+    zone.append(MEP.html('p', { 'class': 'mode' }, 'Fais glisser les ronds numérotés pour déplacer les traits ; − et + déplacent le trait choisi d’un degré.'), MEP.html('div', { style: 'display:flex;flex-wrap:wrap;align-items:center' }, [commandes, outils]), legende);
     montrer();
     return {
       lire: function (saisi) { return Object.assign({}, saisi, { angles: touche ? q.n.map(function (v, i) { return bornes[i + 1] - bornes[i]; }).join(' ') : '' }); },
@@ -120,6 +120,7 @@
     essais: 2,
     modules: ['rapporteur', 'champs', 'choix', 'nombres', 'tableaux', 'graphiques', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes', 'exercices/communs/5N5problemes', 'exercices/communs/5N6commun'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.rang > 1 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut écrire une réponse !', incomplet: 'Réponse incomplète !', ecriture: 'Ton nombre est mal écrit ! Relis les consignes.', zeros: 'Supprime les zéros inutiles !', tableau: 'Il faut commencer par remplir le tableau !', regler: 'Règle aussi les parts du diagramme !' },
     messages: { e1: 'Une erreur !', e2: 'Deux erreurs !', e3: 'Trois erreurs !', e4: 'Quatre erreurs !', e5: 'Cinq erreurs !', e6: 'Six erreurs !', diagramme: 'Le tableau est bien rempli, mais le diagramme est faux !' },
     get liste() { return problemes || (problemes = fabriquer()); },

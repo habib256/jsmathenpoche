@@ -16,13 +16,14 @@
     essais: 2,
     modules: ['nombres', 'exercices/communs/5N4trous'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 3 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut saisir une réponse !', ecriture: 'Ton nombre est mal écrit ! Vérifie la virgule et les espaces.', zeros: 'Supprime les zéros inutiles !' },
     // connu × ? = produit (questions impaires) ou ? × connu = produit.
     tirer: function (numero, alea) {
       const N = MEP.trous5N4, petit = function () { return MEP.nb(alea.entier(2, 11)); }, dixieme = function () { return N.decimal(alea, 100, 1, 1); };
       const connu = numero < 4 ? petit() : numero < 9 ? dixieme() : N.decimal(alea, 999, 1, 3);
       const cherche = numero < 7 ? petit() : numero < 9 ? dixieme() : N.decimal(alea, 999, 1, 3);
-      return { connu: connu.texte(), cherche: cherche.texte(), avant: numero % 2 === 0 };
+      return { numero: numero, connu: connu.texte(), cherche: cherche.texte(), avant: numero % 2 === 0 };
     },
     produit: function (q) { return MEP.nb(q.connu).fois(q.cherche); },
     cherche: function (q) { return MEP.nb(q.cherche); },

@@ -50,7 +50,7 @@
     consigne: function (q, champ) {
       const h = MEP.html, p = PROBLEMES[q.numero - 1];
       return p.enonce(q).map(function (t) { return h('p', {}, t); }).concat([h('p', { 'class': 'bilan' }, [p.demande + ' ', champ('reponse'), p.duree ? ' ans' : '']),
-        h('p', {}, 'On calcule comme sur une droite graduée, avec une année 0.')]);
+        h('p', {}, 'On compte comme les astronomes : leur calendrier a une année 0, contrairement à celui des historiens.')]);
     },
     saisie: { type: 'champs', touches: '1234567890'.split('').concat(['+', '−']), max: 5 },
     exemples: function (q) {

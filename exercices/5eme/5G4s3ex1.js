@@ -19,7 +19,8 @@
     remarques: { vide: 'Il faut saisir une réponse !', ecriture: 'Ton nombre est mal écrit ! Pense aux espaces !', zeros: 'Supprime les zéros inutiles !' },
     messages: { moitie: 'Tu as oublié de diviser par 2 !' },
     // Quadrillage (questions 1 à 3), longueurs entières, longueurs décimales, puis longueurs à mesurer.
-    tirer: function (numero, alea) {
+    tirer: function (numero, alea) { return Object.assign(exo.tirage(numero, alea), { numero: numero }); },
+    tirage: function (numero, alea) {
       const e = alea.entier, c = function (l, L) { let a, b; do { a = l(); b = L(); } while (MEP.nb(a).compare(b) >= 0); return { forme: 'triangle', mode: numero < 4 ? 'quadrillage' : 'cotes', larg: String(a), long: String(b) }; };
       if (numero < 4) return c(function () { return alea.un([3, 5]); }, function () { return 2 * e(3, 6); });
       if (numero < 7) return c(function () { return 2 * e(1, 4); }, function () { return e(1, 15); });
@@ -35,6 +36,7 @@
     consigne: function (q, champ) { const p = MEP.aires.p; return [p('Quelle est l’aire de ce triangle rectangle ?'), MEP.aires5.mixte.note(q), p(['Aire : ', champ('reponse'), ' cm²'])]; },
     saisie: { type: 'champs', touches: '1234567890, '.split(''), max: 7, etiquette: 'Aire en centimètres carrés' },
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.numero > 6 ? ['calculatrice'] : []; }, // comme dans l’original
     figure: function (q, zone) { return MEP.aires5.mixte.figure(q, zone); },
     aide: function (zone) {
       const A = MEP.aires;

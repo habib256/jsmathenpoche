@@ -98,8 +98,8 @@
       return [P.p((b.enonce || 'Un prisme droit a pour base un ' + b.nom + '.') + ' Calcule son aire totale.')].concat(
         b.marques ? [P.p('Les côtés qui portent la même marque ont la même longueur.', 'mode')] : [],
         q.approche ? [P.p('Longueurs arrondies : calcule avec les nombres écrits.', 'mode')] : [],
-        b.cube ? [] : [MEP.html('div', { style: 'border:1.5px dashed #5a6b7b;border-radius:8px;padding:2px 12px;margin:8px 0' }, [P.p('Mon brouillon (facultatif, pas corrigé)', 'mode'), P.p(['Aire latérale : ', champ('laterale'), u]), P.p(['Les deux bases : ', champ('bases'), u])])],
-        P.p(['L’aire totale de ce prisme est : ', champ('reponse'), u]));
+        b.cube ? [] : [MEP.html('div', { style: 'border:1.5px dashed #5a6b7b;border-radius:8px;padding:2px 12px;margin:8px 0' }, [P.p('Mon brouillon (facultatif, pas corrigé)', 'mode'), P.p(['Aire latérale : ', champ('laterale'), u]), P.p(['Deux bases : ', champ('bases'), u])])],
+        P.p(['Aire totale : ', champ('reponse'), u]));
     },
     saisie: function (q) {
       const c = { reponse: { etiquette: 'Aire totale' } }, f = function (n) { return { etiquette: 'Brouillon : ' + n, facultatif: true }; };

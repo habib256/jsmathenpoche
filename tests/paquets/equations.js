@@ -17,7 +17,7 @@ const egal = (vu, but, ou) => { n++; assert.deepStrictEqual(vu, but, ou); };
 // Résoudre
 [['3x+5 = 11', 'une', '2'], ['2x+1 = 5x−3', 'une', '4/3'], ['4(x−1) = 4x+2', 'aucune'], ['2(x+3) = 2x+6', 'toutes'], ['x/2+1/3 = x/3', 'une', '−2'], ['(x+1)² = x²+7', 'une', '3'], ['0,5t = 2', 'une', '4']]
   .forEach(([e, g, v]) => { const r = MEP.resoudre(e); egal(r.genre, g, e); egal(r.valeur, v, e); });
-[['3x < 6', ']-∞;2['], ['−2x ≤ 8', '[-4;+∞['], ['5 > 2x', ']-∞;2.5['], ['4−3x > 2', ']-∞;2/3['], ['x < x+1', ']-∞;+∞['], ['x > x', '∅']].forEach(([e, i]) => egal(MEP.resoudre(e).intervalle, i, e));
+[['3x < 6', ']-∞;2['], ['−2x ≤ 8', '[-4;+∞['], ['5 > 2x', ']-∞;2.5['], ['4−3x > 2', ']-∞;2/3['], ['16x ≥ 67', '[4.1875;+∞['], ['x < x+1', ']-∞;+∞['], ['x > x', '∅']].forEach(([e, i]) => egal(MEP.resoudre(e).intervalle, i, e));
 
 // Vérifier des lignes
 const E = '3x+5 = 11', I = '4−2x < 10';

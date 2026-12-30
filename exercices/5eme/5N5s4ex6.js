@@ -91,6 +91,7 @@
     questions: 5,
     modules: ['champs', 'choix', 'nombres', 'quadrillage', 'tableaux', 'exercices/communs/6N4fractions', 'exercices/communs/6N5problemes', 'exercices/communs/5N5problemes'],
     outils: ['calculatrice'],
+    outilsPour: function (q) { return q.rang > 1 ? ['calculatrice'] : []; }, // comme dans l’original
     remarques: { vide: 'Il faut choisir une réponse !' },
     messages: { faux: 'Faux !' },
     liste: PROBLEMES,

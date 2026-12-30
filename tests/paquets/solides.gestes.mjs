@@ -70,7 +70,8 @@ export const gestes = {
       const but = Number(r[n]);
       if (passe === 0 && d.poignees !== false && suivant(2) && Math.abs(await vue(n) - but) > 0) { // la poignée, puis les boutons
         const p = await o.eval('(()=>{const b=document.querySelector(' + js('[data-prise="' + n + '"]') + ').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2];})()'), avant = await vue(n);
-        const deplace = n === 'hauteur' ? [0, but > avant ? -34 : 34] : n === 'angle' ? [but > avant ? 30 : -30, but > avant ? -30 : 30] : [but > avant ? 40 : -40, 0];
+        const axe = n === 'generatrice' ? await o.eval('(()=>{const m=/rotate\\(([-\\d.]+)/.exec(document.querySelector(' + js('[data-prise="generatrice"]') + ').parentNode.querySelector(".pat-fleche").getAttribute("transform"));return Number(m[1])*Math.PI/180;})()') : 0, loin = but > avant ? 40 : -40;
+        const deplace = n === 'generatrice' ? [loin * Math.cos(axe), loin * Math.sin(axe)] : n === 'hauteur' ? [0, but > avant ? -34 : 34] : n === 'angle' ? [but > avant ? 30 : -30, but > avant ? -30 : 30] : [but > avant ? 40 : -40, 0];
         await glisser(o, p, [p[0] + deplace[0], p[1] + deplace[1]]);
         assert((await vue(n) - avant) * (but - avant) >= 0, 'la poignée « ' + n + ' » va dans le mauvais sens');
       }

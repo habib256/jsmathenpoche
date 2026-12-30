@@ -62,8 +62,9 @@ export const gestes = {
   },
   'figure-dynamique:reglage': async (o, r, d, { suivant }) => {
     const lu = n => o.eval('document.querySelector(' + js('.fd-grandeur[data-champ="' + n + '"]') + ').getAttribute("data-valeur")'), sel = n => '.fd-grandeur[data-champ="' + n + '"]';
+    const nb = v => Number(String(v).replace(',', '.').replace('−', '-')); // min, max, pas : 0.5 ou '0,5'
     const regler = async (n, but) => {
-      const g = d.grandeurs[n], vu = async () => Number(await lu(n) || (g.initial === undefined ? g.min : g.initial)), pas = Number(g.pas || 1);
+      const e = d.grandeurs[n], g = Object.assign({}, e, { min: nb(e.min), max: nb(e.max) }, e.initial === undefined ? {} : { initial: nb(e.initial) }), vu = async () => Number(await lu(n) || (g.initial === undefined ? g.min : g.initial)), pas = nb(g.pas || 1);
       if (Math.abs(await vu() - but) / pas > 6 && suivant(2) && g.curseur !== false) { // au curseur, puis aux boutons
         await cadrer(o, 'document.querySelector(' + js(sel(n) + ' input') + ')');
         const b = await o.eval('(()=>{const q=document.querySelector(' + js(sel(n) + ' input') + ').getBoundingClientRect();return [q.left,q.top+q.height/2,q.width];})()');
@@ -90,18 +91,23 @@ export const gestes = {
       if (def[0] === 'cercle' && a.length === 3) nomOutil = 'compas';
       if (def[0] === 'point' || def[0] === 'sur') nomOutil = 'point';
       const avant = await lu();
+      // Second point d'une intersection : l'outil a construit les deux d'un coup.
+      const deja = nomOutil === 'intersection' && avant ? (f => f.eleve.find(k => f.objet(k) && f.objet(k).type === 'point' && loin(f.point(k), g.point(n)) < 1))(MEP.figureDe(d.depart, avant)) : null;
+      if (deja) vrai[n] = deja;
+      else {
       await outil(nomOutil);
       if (nomOutil === 'point') await o.geste([await point(o, nom, g.point(n))]);
-      else for (const x of a.filter(x => typeof x === 'string')) { // intersection : le 1 ou le 2 n'est pas un objet
+      else for (const x of a.filter((x, i) => typeof x === 'string' && !(nomOutil === 'intersection' && i > 1))) { // intersection : ce qui suit (1, 2 ou le point à éviter) n'est pas à toucher
         const k = vrai[x] || (/^[A-Z]{2}$/.test(x) ? [...x].sort().join('') : x), ob = g.objet(x), puce = '.fd-noms [data-objet="' + k + '"]';
         if (ob.type === 'point' && g.dans(x) && suivant(2)) { await cadrer(o, noeud(nom) + '.querySelector("svg")'); await o.geste([await point(o, nom, ob.p)]); }
         else await o.appuyer(puce);
       }
       assert.notStrictEqual(await lu(), avant, 'figure dynamique : rien de construit pour ' + n);
       vrai[n] = await o.eval(noeud(nom) + '.dernier()');
-      if (typeof a[2] === 'number' && nomOutil === 'intersection') { // deux points construits : celui qui est à la bonne place
+      if (a[2] !== undefined && nomOutil === 'intersection') { // deux points construits : celui qui est à la bonne place
         const f = MEP.figureDe(d.depart, await lu());
         vrai[n] = f.eleve.find(k => f.objet(k) && f.objet(k).type === 'point' && loin(f.point(k), g.point(n)) < 1) || vrai[n];
+      }
       }
       if (nommer && (d.noms || []).includes(n) && vrai[n] !== n) { await outil('nommer'); await o.appuyer('.fd-noms [data-objet="' + vrai[n] + '"]'); await o.appuyer('.fd-noms [data-nommer="' + n + '"]'); vrai[n] = n; }
       if (/^[A-Z]/.test(n)) assert.strictEqual(vrai[n], n, 'nom du point construit');
@@ -109,7 +115,9 @@ export const gestes = {
     const fin = await lu(); // annuler remet la figure d'avant ; tout refaire serait long : on vérifie sur un objet de trop
     if (suivant(2) && d.outils.includes('milieu') && !/milieu/.test(fin)) {
       await outil('milieu');
-      for (const x of ['A', 'C']) await o.appuyer('.fd-noms [data-objet="' + x + '"]');
+      const points = (await o.eval('[...document.querySelectorAll(".fd-noms [data-objet]")].map(e=>e.getAttribute("data-objet"))')).filter(x => /^[A-Z][’'′]?$/.test(x)), f = MEP.figureDe(d.depart, fin);
+      const x = points[0], y = points.slice(1).reverse().find(p => loin(f.point(p), f.point(x)) > 5); // deux points distincts, quels que soient leurs noms
+      for (const p of [x, y]) await o.appuyer('.fd-noms [data-objet="' + p + '"]');
       assert.notStrictEqual(await lu(), fin, 'milieu ajouté');
       await o.appuyer('.commandes .touche', 'Annuler');
       assert.strictEqual(await lu(), fin, 'annuler');

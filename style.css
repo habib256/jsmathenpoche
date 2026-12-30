@@ -41,10 +41,11 @@ button { font: inherit; min-height: 48px; border-radius: 8px; cursor: pointer; t
 .pave .large + .large { grid-column: 4 / span 3; }
 .outils { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 4px; }
 .choix label { display: flex; align-items: center; min-height: 52px; margin-top: 8px; padding: 4px 14px; border: 2px solid #5d7389; border-radius: 8px; font-size: 21px; cursor: pointer; }
-.choix input { width: 24px; height: 24px; margin: 0 14px 0 0; }
+.choix input { flex: none; width: 24px; height: 24px; margin: 0 14px 0 0; }
 .choix strong { margin-left: auto; color: #1d6b32; font-size: 18px; }
 .message { min-height: 50px; margin: 8px 0; font-weight: bold; }
 .message.juste { color: #1d6b32; font-size: 22px; }
+.message .explication, .verdict .explication { display: block; margin-top: 4px; color: #1c2733; font-size: 19px; font-weight: normal; }
 .message.essai, .message.faux, .message.remarque { color: #7f0a0d; }
 .actions { display: flex; justify-content: flex-end; }
 .actions button { margin-left: 8px; }
@@ -128,7 +129,9 @@ text { text-anchor: middle; fill: #1c2733; font-family: Roboto, "Helvetica Neue"
 .resume { min-height: 1.35em; }
 .enveloppe-longue { display: block; }
 .champ.long { display: block; min-width: 100%; margin-top: 6px; text-align: left; word-break: break-all; }
-.phrase { line-height: 2.9; }
+/* Phrases à trous : l'interligne des mots ne passe pas aux champs (48 px au doigt) ; leur marge écarte ceux de deux lignes voisines */
+.phrase { line-height: 1.7; }
+.phrase .champ, .phrase .champ-liste, .phrase .cible { margin-top: 4px; margin-bottom: 4px; line-height: 1.35; }
 main.tres-large { max-width: none; }
 .cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 8px; }
 .carte { padding: 6px; border: 1px solid #b9c6d3; border-radius: 8px; text-align: center; }
@@ -193,6 +196,29 @@ main.tres-large { max-width: none; }
   main.avec-figure { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 8px; max-width: none; align-items: start; }
   .figure { margin: 0; }
   .figure > svg, .cadre > svg { max-height: calc(100vh - 140px); }
+  .figure > svg.avec-commandes { max-height: calc(100vh - 240px); } /* figure suivie de boutons et d'une légende */
+  main.avec-figure .pave:not(.pave-lettres) .espace { grid-column: span 1; padding: 0; font-size: 14px; } /* les douze touches des nombres tiennent en deux rangées */
+}
+/* Outil ouvert à côté d'une figure : la question reste à l'écran. Tablette : la figure en haut, l'outil et la question côte à côte dessous. */
+@media (min-width: 700px) and (max-width: 1199px) {
+  main.avec-figure.avec-outil { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-gap: 8px; align-items: start; }
+  main.avec-outil .figure { margin: 0; }
+  main.avec-outil .figure:first-child { grid-column: 1 / span 2; }
+  main.avec-outil .pave-lettres { grid-template-columns: repeat(7, 1fr); } /* la colonne de la question n'a plus la place de douze lettres */
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  main.avec-outil .figure svg { max-height: 40vh; }
+}
+@media (min-width: 1200px) {
+  main.avec-outil { grid-template-rows: auto 1fr; }
+  main.avec-outil .figure:first-child { grid-row: 1 / span 2; }
+  main.avec-outil .outil, main.avec-outil .panneau { grid-column: 2; }
+}
+@media (min-width: 1200px) { /* figure, calculatrice ou brouillon, question ; les feuilles de style des exercices règlent autrement la colonne de la question */
+  main.avec-figure.trois-colonnes { grid-template-columns: minmax(0, 1fr) 340px 420px; grid-template-rows: auto; }
+  main.trois-colonnes .figure:first-child { grid-row: 1; }
+  main.trois-colonnes .outil { grid-column: 2; }
+  main.trois-colonnes .panneau { grid-column: 3; }
 }
 @media (min-width: 1100px) {
   .carte { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; }
