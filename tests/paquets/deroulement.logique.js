@@ -12,8 +12,8 @@
 // Réponse au doigt ou construction : tests/constructions/<id>.js, une seule fonction cas ; le rang du temps est dans outils.exo.rang.
 'use strict';
 const assert = require('assert');
-const { MEP, texte, bonne, vide, estRemarque, modifier, fausse, correction, avec, seManipule, casManipules, pourTests, trouver } = require('../commun.js');
-const MOTS_BLESSANTS = /catastrophe|(?<!\b(non|vecteur|produit|facteurs?|terme|(produit|facteurs?|\$) (est|soit)|n’est (pas|jamais)) )\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
+const { sansFaute, MEP, texte, bonne, vide, estRemarque, modifier, fausse, correction, avec, seManipule, casManipules, pourTests, trouver } = require('../commun.js');
+const MOTS_BLESSANTS = /catastrophe|(?<!\b(non|(positif|négatif|positive|négative) ou|vecteur|produit|facteurs?|terme|(produit|facteurs?|\$) (est|soit)|n’est (pas|jamais)) )\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
 
 // Cas de test d'un temps fait avec les instruments (champ etapes).
 function batisseur(e) {
@@ -56,13 +56,21 @@ function controler(exo, tirages) {
         defs.forEach(d => assert(MEP.saisies[d.type], ou + 'composant non chargé : ' + d.type + ' (à citer dans « modules »)'));
         const champ = () => document.createElement('span'), c = e.consigne(q, champ);
         propre(texte(typeof c === 'string' ? c.replace(/\{[\w:]+\}/g, '') : c), ou);
-        if (e.observer) { assert.strictEqual(p.valider(undefined).type, p.close ? 'juste' : 'etape'); continue; }
+        if (e.observer && !e.defini.reussir) { assert.strictEqual(p.valider(undefined).type, p.close ? 'juste' : 'etape'); continue; }
+        if (e.observer) { // non noté, mais à réussir : tout refus est une remarque
+          const { juste, fausse: mauvaise } = controlerTemps(e, q, ou, codes, n, p.numero);
+          assert.strictEqual(mauvaise, undefined, ou + 'temps non noté : une réponse refusée doit être une remarque');
+          assert.strictEqual(p.valider(vide(juste)).type, 'remarque', ou + 'temps à réussir, passé sans rien faire');
+          assert(/^(etape|juste)$/.test(p.valider(juste).type), ou + 'temps à réussir');
+          continue;
+        }
         n.temps++; vus++;
         propre(texte(e.explication(q)), ou);
         const { juste, fausse: mauvaise } = controlerTemps(e, q, ou, codes, n, p.numero);
         Object.keys((e.defini.messages) || {}).concat(Object.keys(exo.messages || {})).forEach(k => messages.add(k));
         const choix = [juste].concat(e.autresJustes ? e.autresJustes(q) : []), donnee = choix[parcours % choix.length];
-        if (quoi && (vus === cible || quoi === 1 && !rates && p.temps.slice(e.rang + 1).length === 0)) {
+        if (sansFaute(e, q)) assert.strictEqual(mauvaise, undefined, ou + 'sansFaute, mais une réponse coûte un essai');
+        else if (quoi && (vus === cible || quoi === 1 && !rates && p.temps.slice(e.rang + 1).length === 0)) {
           assert(mauvaise !== undefined, ou + 'aucune réponse fausse trouvée : ajoute-la à exemples');
           for (let i = 0; i < (quoi === 1 ? e.essais : e.essais - 1); i++) {
             // Une réponse gratuite une fois devient une erreur ensuite : elle ne compte pas ici.

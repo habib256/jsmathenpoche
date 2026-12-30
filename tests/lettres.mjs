@@ -149,7 +149,7 @@ async function quadrillage(exo) {
       // Le composant range les points de gauche à droite : la réponse attendue aussi.
       const r0 = typeof f === 'string' ? { reponse: f } : Object.assign({}, f);
       defs.forEach(d => { const c = typeof d.champs === 'function' ? d.champs(q) : d.champs; Object.keys(c).filter(n => /^(points|cases)$/.test(c[n].genre) && r0[n]).forEach(n => { r0[n] = MEP.ecrirePoints(MEP.lirePoints(r0[n]).sort((a, b) => a[0] - b[0] || a[1] - b[1])); }); });
-      for (let i = 0; i < (exo.essais || 1); i++) { await repondreAuDoigt(o, defs, r0); await o.appuyer('.actions button', 'Valider'); p.valider(f); }
+      for (let i = MEP.essaisDe(exo, p.question, r0); i > 0; i--) { await repondreAuDoigt(o, defs, r0); await o.appuyer('.actions button', 'Valider'); p.valider(f); }
       const r = await o.eval('mesurer(document.querySelector(".surface svg"))');
       ajouter(exo.id, quand, r);
       if (DETAILS && actif && r.quoi.length) console.log('  ' + exo.id + ' graine ' + graine + ' question ' + p.numero + ' : ' + r.quoi.join(', '));

@@ -72,6 +72,8 @@
   /* ---------- Règles de la partie (sans affichage, testées avec Node) ---------- */
 
   const appel = function (v, a, b, c) { return typeof v === 'function' ? v(a, b, c) : v; };
+  // Nombre d'essais d'une question : exo.essais est un nombre, ou une fonction(question, réponse) ; la réponse manque tant que l'élève n'a pas validé.
+  MEP.essaisDe = function (exo, question, reponse) { return appel(exo.essais, question, reponse) || 1; };
 
   // exo.tirer(numero, alea, contexte) renvoie la question ;
   // exo.verifier(question, reponse) renvoie 'vide', 'juste', le code d'une remarque
@@ -116,7 +118,7 @@
       } else {
         p.erreurs++;
         if (p.erreurs === 1) p.premieresErreurs++;
-        p.close = p.erreurs >= (exo.essais || 1) || !!o.horsDelai;
+        p.close = p.erreurs >= MEP.essaisDe(exo, p.question, reponse) || !!o.horsDelai;
         if (p.close && exo.points) p.score += exo.points(p.question, reponse);
         const cause = o.horsDelai ? 'Trop tard !' : appel((exo.messages || {})[code], p.question, reponse) || 'Faux !';
         retour = p.close
@@ -165,7 +167,7 @@
     ['exemples', 'autresJustes'].forEach(function (n) { const v = l[n]; if (v !== undefined && typeof v !== 'function') l[n] = function () { return v; }; });
     ['solution', 'explication', 'consigne'].forEach(function (n) { const v = l[n]; if (typeof v !== 'function') l[n] = function () { return v === undefined ? '' : v; }; });
     if (!l.verifier) l.verifier = function () { return 'juste'; };
-    l.essais = appel(t.essais, q, reponses, etat || { echecs: 0, erreurs: 0 }) || exo.essais || 1;
+    l.essais = appel(t.essais, q, reponses, etat || { echecs: 0, erreurs: 0 }) || MEP.essaisDe(exo, q);
     l.aide = t.aide || exo.aide;
     return l;
   };
@@ -184,17 +186,19 @@
     }
     p.etape = t ? MEP.lierTemps(exo, t, p.question, p.reponses, p.rang, p.etat) : null;
     p.erreursTemps = 0;
+    p.refus = 0; // remarques reçues dans ce temps
     p.gratuites = {};
     if (t && exo.pointParTemps && !t.observer) p.points++;
     return p.etape;
   }
   function validerTemps(p, exo, reponse, o) {
-    const e = p.etape, q = p.question, code = e.observer ? 'juste' : e.verifier(q, reponse);
+    const e = p.etape, q = p.question, code = e.observer && !e.defini.reussir ? 'juste' : e.verifier(q, reponse);
     if (!o.horsDelai) {
       const libre = gratuite(p, e, code, reponse);
       if (libre) return libre;
       if (!(code in e.gratuites) && (code === 'vide' || code in e.remarques)) {
-        return { type: 'remarque', code: code, texte: appel(e.remarques[code], q, reponse) || 'Il faut donner une réponse !' };
+        p.refus++;
+        return { type: 'remarque', code: code, refus: p.refus, texte: appel(e.remarques[code], q, reponse) || 'Il faut donner une réponse !' };
       }
     }
     const retour = { code: code, restants: [] }, finir = function () { p.close = true; p.erreurs = p.etat.erreurs; };
@@ -539,7 +543,7 @@
     const m = /[?&]graine=(\d+)/.exec(location.search);
     const alea = MEP.creerAlea(m ? Number(m[1]) : undefined);
     const bouton = function (texte, classe, clic) { return h('button', { type: 'button', 'class': classe, clic: clic }, texte); };
-    let partie, saisie, figure, chrono, parametres, outil, retour, dernierCode, etape, bloc, figureCommune;
+    let partie, saisie, figure, chrono, parametres, outil, retour, dernierCode, etape, bloc, figureCommune, largeur = '';
 
     const numero = h('span', { 'class': 'numero' });
     const score = h('span', { 'class': 'score' });
@@ -618,6 +622,7 @@
       const figure = !zone.figure.hidden, ouvert = !zoneOutil.hidden, avant = principal.className;
       const etroit = ouvert && /^(Calculatrice|Brouillon)/.test(outil.nom.titre); // outil qui tient dans une colonne étroite
       principal.className = figure || ouvert ? 'avec-figure' + (figure && ouvert ? ' avec-outil' + (etroit ? ' trois-colonnes' : '') : etroit ? ' outil-seul' : '') : exo.large ? 'tres-large' : '';
+      if (largeur && !ouvert && figure === /^colonne/.test(largeur)) principal.className += ' ' + largeur + (partie.close ? ' close' : '');
       if (principal.classList.contains('trois-colonnes')) { // tableau trop large pour une colonne étroite : l'outil va au-dessus de la question
         const bord = zone.figure.getBoundingClientRect().right + 1;
         if (zone.figure.scrollWidth > zone.figure.clientWidth + 1 || [].some.call(zone.figure.querySelectorAll('table'), function (t) { return t.getBoundingClientRect().right > bord; })) principal.classList.remove('trois-colonnes');
@@ -625,9 +630,56 @@
       // La largeur de la figure change avec un outil ouvert : ses prises se règlent comme à la rotation de la tablette.
       if (/outil/.test(avant + principal.className) && avant !== principal.className) retailler();
     }
-    function retailler() { const e = document.createEvent('Event'); e.initEvent('resize', false, false); window.dispatchEvent(e); }
+    // Question plus haute que l'écran : une colonne plus large (écran en largeur), puis les touches à côté de l'énoncé, si la page raccourcit
+    // sans rien faire déborder et si les textes et les prises de la figure restent assez grands. Le choix vaut jusqu'à la question suivante.
+    function ajuster() {
+      const page = document.documentElement, figure = !zone.figure.hidden;
+      if (page.clientWidth < 700 || !zoneOutil.hidden) return;
+      const essayer = function (nom) { largeur = nom; disposer(); retailler(); };
+      const tailles = function () { // le plus petit texte de la figure et la plus petite cible, en pixels
+        let texte = 14, prise = 44;
+        if (figure) {
+          [].forEach.call(zone.figure.querySelectorAll('svg text'), function (t) { const m = t.getScreenCTM(); if (m && t.textContent.trim()) texte = Math.min(texte, parseFloat(getComputedStyle(t).fontSize) * Math.sqrt(m.a * m.a + m.b * m.b)); });
+        }
+        [].forEach.call(principal.querySelectorAll('button,select,.champ,.cible,.choix label,.prise'), function (e) { const r = e.getBoundingClientRect(); if (r.width) prise = Math.min(prise, r.width, r.height); });
+        return [texte, prise];
+      };
+      const deborde = function () { return [page, principal, zone.figure, panneau, zone.consigne, zone.reponse, zoneTemps].reduce(function (n, e) { return n + Math.max(0, e.scrollWidth - e.clientWidth - 1); }, 0); };
+      let haut = page.scrollHeight, choisie = largeur, large = deborde();
+      if (haut <= page.clientHeight + 100 && !(partie.close && large)) return; // à la correction, une ligne trop longue compte aussi
+      const avant = tailles(), depart = largeur, classe = principal.className;
+      // Dessin à manipuler (instruments, quadrillage, droite graduée…) : sa taille ne change pas.
+      const fixe = [].some.call(zone.figure.querySelectorAll('.plan,.surface[data-manipuler],[data-manipuler="dominos"],[data-manipuler^="solides"],[data-manipuler^="repere"]'), function (e) { return !/^(secteurs|barres)/.test(e.getAttribute('data-manipuler')); });
+      const cote = exo.temps ? 'temps-a-cote' : 'a-cote', noms = !figure ? [cote] : page.clientWidth < 900 ? ['colonne-0 ' + cote] : fixe ? [] : ['colonne-1', 'colonne-2'].concat(page.clientWidth < 1200 && zone.figure.querySelector('.redaction') ? [] : 'colonne-3 ' + cote); // une démonstration à trous serait hachée dans 350 px
+      noms.slice(noms.indexOf(largeur) + 1).forEach(function (nom) { // jamais moins large au cours d'une même question
+        if (haut <= page.clientHeight && !large) return;
+        essayer(nom);
+        const t = tailles(), d = deborde();
+        if ((page.scrollHeight <= haut - 40 && d <= large || d < large && page.scrollHeight <= haut) && t[0] >= avant[0] - .1 && t[1] >= avant[1] - .5) { haut = page.scrollHeight; large = d; choisie = nom; }
+      });
+      if (largeur === choisie) return;
+      essayer(choisie);
+      if (choisie === depart && principal.className !== classe) { principal.className = classe; retailler(); } // figure laissée au-dessus du texte à la correction
+    }
+    let retaille = false;
+    function retailler() { const e = document.createEvent('Event'); e.initEvent('resize', false, false); retaille = true; window.dispatchEvent(e); retaille = false; }
     // Figure qui n'apparaît qu'à la correction : elle passe à côté du texte, sauf si la colonne étroite le fait déborder ou allonge la page.
     function disposerCorrection() {
+      placerCorrection();
+      if (largeur) { // la disposition choisie pour répondre reste, sauf si la correction est plus courte dans la disposition habituelle
+        const page = document.documentElement, haut = page.scrollHeight, garde = largeur, classe = principal.className;
+        largeur = '';
+        disposer();
+        retailler();
+        if (page.scrollHeight > haut - 15 || page.scrollWidth > page.clientWidth) {
+          largeur = garde;
+          principal.className = classe;
+          retailler();
+        }
+      }
+      ajuster(); // une longue explication peut demander une colonne plus large
+    }
+    function placerCorrection() {
       const avant = principal.className, page = document.documentElement, haut = page.scrollHeight;
       disposer();
       if (principal.className === avant) return;
@@ -665,6 +717,7 @@
       figure = figureCommune = {};
       dernierCode = undefined;
       fermerOutil();
+      largeur = '';
       [zone.figure, zone.consigne, zone.reponse, zoneTemps, zoneChrono].forEach(vider);
       dire('', '');
       zone.figure.hidden = true;
@@ -694,6 +747,7 @@
         figure = (exo.figure && exo.figure(q, zone.figure, saisie.champ)) || {};
         disposer(); // une question sans figure peut cacher la zone : zone.hidden = true
         saisie.installer(zone);
+        ajuster();
       }
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       window.scrollTo(0, 0);
@@ -732,6 +786,7 @@
       }
       saisie.installer(bloc);
       disposer();
+      if (!partie.close) ajuster();
     }
     function figerTemps(type, contenu) {
       saisie.bloquer();
@@ -763,10 +818,10 @@
       if (etape.observer) suite.focus();
     }
     function soumettreTemps(horsDelai) {
-      const q = partie.question, e = etape, lu = saisie.lire(), reponse = e.observer ? '' : figure.lire ? figure.lire(lu) : lu;
+      const q = partie.question, e = etape, lu = saisie.lire(), reponse = e.observer && !e.defini.reussir ? '' : figure.lire ? figure.lire(lu) : lu;
       const r = partie.valider(reponse, chrono ? { horsDelai: horsDelai === true, dixiemes: chrono.dixiemes() } : undefined);
       if (!r) return;
-      if (r.type === 'remarque') { dire(r.type, r.texte); return; }
+      if (r.type === 'remarque') { dire(r.type, r.texte); if (figure.refuser) figure.refuser(r.refus); return; }
       if (r.type === 'essai') {
         if (e.fautes) saisie.marquer(e.fautes(q, reponse));
         dire(r.type, r.texte);
@@ -839,10 +894,20 @@
       score.hidden = false;
       zone.consigne.append(h('h2', {}, 'Mon appréciation'), h('p', { 'class': 'bilan' }, 'Score : ' + partie.score + ' sur ' + partie.points),
         h('p', {}, a[0]), h('p', {}, a[1]));
-      if (exo.essais > 1 || exo.temps) zone.consigne.append(h('p', {}, 'Nombre de premières erreurs : ' + partie.premieresErreurs));
+      if (typeof exo.essais === 'function' || exo.essais > 1 || exo.temps) zone.consigne.append(h('p', {}, 'Nombre de premières erreurs : ' + partie.premieresErreurs));
       if (partie.meilleur !== null) zone.consigne.append(h('p', {}, 'Meilleur temps : ' + secondes(partie.meilleur) + '. Temps cumulé des réponses justes : ' + secondes(partie.cumul) + '.'));
       recommencer.focus();
     }
+    let ecran = document.documentElement.clientWidth;
+    window.addEventListener('resize', function () { // tablette tournée : la disposition est à choisir de nouveau
+      const large = document.documentElement.clientWidth;
+      if (retaille || large === ecran) return;
+      ecran = large;
+      if (!largeur && (!partie || partie.close || partie.terminee || !partie.question)) return;
+      largeur = '';
+      disposer();
+      if (partie.close) retailler(); else ajuster();
+    });
     zoneOutil.addEventListener('pointerdown', function () { if (outil) outil.actif = true; });
     panneau.addEventListener('pointerdown', function () { if (outil) outil.actif = false; });
     zone.figure.addEventListener('pointerdown', function () { if (outil) outil.actif = false; changer(); });

@@ -80,6 +80,8 @@ function choisir(args) {
 const bonne = (exo, q) => exo.reponseJuste ? exo.reponseJuste(q) : exo.solution(q);
 const vide = r => Array.isArray(r) ? [] : r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).map(([k, v]) => [k, vide(v)])) : '';
 const estRemarque = (exo, code) => code === 'vide' || code in (exo.remarques || {});
+// sansFaute (exercice ou temps, voir GUIDE.md) : le point est toujours donné, aucune réponse ne coûte d'essai. Un temps « observer » avec reussir est dans le même cas.
+const sansFaute = (exo, q) => { const s = (exo.defini || exo).sansFaute; return !!(typeof s === 'function' ? s(q) : s) || !!(exo.defini && exo.observer); };
 
 const definitions = (exo, q) => [].concat((typeof exo.saisie === 'function' ? exo.saisie(q) : exo.saisie) || []);
 const manipulable = d => !!(MEP.saisies[d.type] || {}).manipulable;
@@ -151,7 +153,7 @@ function casManipules(exo, q) {
   const cas = manipulation(exo).cas(q, bonne(exo, q), { exo: pourTests(exo), MEP, geo: MEP.geo });
   if (!Array.isArray(cas) || !cas.every(c => Array.isArray(c) && typeof c[1] === 'string')) throw new Error(exo.id + ' : cas() doit renvoyer [[réponse, code attendu], …]');
   const faux = new Set(cas.filter(c => c[1] !== 'juste' && !estRemarque(exo, c[1])).map(c => JSON.stringify(c[0])));
-  if (faux.size < 2) throw new Error(exo.id + ' : il faut au moins deux réponses fausses différentes par question dans cas() (trouvé : ' + faux.size + ')');
+  if (faux.size < 2 && !sansFaute(exo, q)) throw new Error(exo.id + ' : il faut au moins deux réponses fausses différentes par question dans cas() (trouvé : ' + faux.size + ')');
   return cas;
 }
 
@@ -194,4 +196,4 @@ const avec = (plan, instruments, objets) => {
   if (objets) r.objets = copie(objets);
   return r;
 };
-module.exports = { pourTests, definitions, aGestes, seManipule, manipulation, casManipules, estConstruction, trouver, construction, appliquer, correction, avec, fausse, JS, MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier };
+module.exports = { sansFaute, pourTests, definitions, aGestes, seManipule, manipulation, casManipules, estConstruction, trouver, construction, appliquer, correction, avec, fausse, JS, MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier };

@@ -393,7 +393,9 @@
       if (!o.valeurs) return;
       const p = c.ecran(x, z[1]), q = c.ecran(z[0], y), tx = francais(a[0]), ty = francais(a[1]);
       if (/x/.test(vers)) cartouche(g, p[0], p[1] + (y < z[1] ? -16 : 18), tx, k);
-      if (/y/.test(vers)) cartouche(g, q[0] + (x < z[0] ? 1 : -1) * (12 + 5 * ty.length), q[1], ty, k);
+      // Juste sous l'axe horizontal, le cartouche descend un peu : il couvrirait le nombre voisin de cet axe (« +1 » ou « −1 »).
+      const e = q[1] - c.ecran(z[0], z[1])[1], descend = e >= 32 && e < 40 && c.x.nombres.length ? 40 - e : 0;
+      if (/y/.test(vers)) cartouche(g, q[0] + (x < z[0] ? 1 : -1) * (12 + 5 * ty.length), q[1] + descend, ty, k);
     },
     'demi-plan': function (g, c, a, o, k) { // a, b, 'dessus' ou 'dessous' ; ou 'x', c, 'dessus' (à droite)
       const p = MEP.regionsRepere(c, [[a[0], a[1]]])[/^(dessous|gauche)$/.test(a[2]) ? '2' : '1'];
@@ -446,14 +448,18 @@
     const h = MEP.svg('g', { 'class': 'rep-nombres' }, svg);
     let zero = false;
     const origine = c.croisement[0] === 0 && c.croisement[1] === 0;
+    // Graduations serrées : le premier nombre écrit sous l'origine, sur l'axe vertical, touche celui de l'axe horizontal (« −1 » et « −1 »).
+    // La ligne du haut remonte un peu, le nombre du bas descend un peu, toujours en face de sa graduation.
+    const sous = function (n) { const e = c.ecran(0, n[0])[1] - z[1]; return !n[2] && e > 0 && e < 40; };
+    const serre = y.nombres.some(sous) && x.nombres.some(function (n) { const e = z[0] - c.ecran(n[0], 0)[0]; return !n[2] && e > 0 && e < 48; });
     x.nombres.forEach(function (n) {
       if (n[2] && origine) { zero = n[1]; return; }
       // Le chiffre est centré sous sa graduation, sans compter le signe : « −1 » ne touche pas le « O » de l'origine.
-      MEP.svg('text', { 'class': 'legende rep-nombre', x: c.ecran(n[0], 0)[0] - (/^−/.test(n[1]) ? 5 : 0), y: z[1] + 18, dy: '.35em' }, h, n[1]);
+      MEP.svg('text', { 'class': 'legende rep-nombre', x: c.ecran(n[0], 0)[0] - (/^−/.test(n[1]) ? 5 : 0), y: z[1] + (serre ? 16 : 18), dy: '.35em' }, h, n[1]);
     });
     y.nombres.forEach(function (n) {
       if (n[2] && origine) { zero = zero === false ? n[1] : zero; return; }
-      MEP.svg('text', { 'class': 'legende rep-nombre a-droite', x: z[0] - 9, y: c.ecran(0, n[0])[1], dy: '.35em' }, h, n[1]);
+      MEP.svg('text', { 'class': 'legende rep-nombre a-droite', x: z[0] - 9, y: c.ecran(0, n[0])[1] + (serre && sous(n) ? 5 : 0), dy: '.35em' }, h, n[1]);
     });
     if (d.origine !== undefined) zero = d.origine;
     // Graduation serrée : le zéro remonte vers l'axe pour ne pas toucher le nombre écrit juste au-dessous.

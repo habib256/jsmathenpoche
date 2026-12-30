@@ -21,10 +21,11 @@
     questions: 5,
     essais: 2,
     modules: ['nombres', 'figures', 'champs', 'formules', 'choix', 'figure-dynamique', 'exercices/communs/6G3figures', 'exercices/communs/4G1commun', 'exercices/communs/4G4s1triangles'],
-    remarques: { vide: 'Il faut saisir toutes les réponses !', choisir: 'Choisis la fin de la phrase !', placer: 'Déplace d’abord le point !', bouger: 'Déplace les points A et D, et observe les rapports !', autreA: 'Déplace aussi le point A !', autreD: 'Déplace aussi le point D !', ecriture: 'Ta réponse est mal écrite !', double: 'Tu as écrit deux fois le même point !' },
+    sansFaute: function (q) { return q.numero === 5; }, // comme dans l'original, observer donne toujours le point
+    remarques: { rapport: 'Regarde les rapports quand tu tires D : la longueur OD change, mais pas l’angle. Choisis l’autre fin de phrase !', vide: 'Il faut saisir toutes les réponses !', choisir: 'Choisis la fin de la phrase !', placer: 'Déplace d’abord le point !', bouger: 'Déplace les points A et D, et observe les rapports !', autreA: 'Déplace aussi le point A !', autreD: 'Déplace aussi le point D !', ecriture: 'Ta réponse est mal écrite !', double: 'Tu as écrit deux fois le même point !' },
     messages: {
       angle: function (q) { return 'Faux ! L’angle en ' + (q.numero === 1 ? 'A' : 'D') + ' n’est pas droit.'; },
-      rapport: 'Faux ! Regarde les rapports quand tu tires D : la longueur OD change, mais pas l’angle.', echange: 'Faux ! Tu as échangé l’hypoténuse et le côté adjacent.', hypotenuse: 'Faux ! Vérifie l’hypoténuse.', adjacent: 'Faux ! Vérifie le côté adjacent.', faux: 'Faux !'
+      echange: 'Faux ! Tu as échangé l’hypoténuse et le côté adjacent.', hypotenuse: 'Faux ! Vérifie l’hypoténuse.', adjacent: 'Faux ! Vérifie le côté adjacent.', faux: 'Faux !'
     },
     tirer: function (numero) { return { numero: numero }; },
 

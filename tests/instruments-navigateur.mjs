@@ -41,12 +41,17 @@ chrome.stdio[4].on('data', d => {
   while ((i = tampon.indexOf('\0')) >= 0) {
     const m = JSON.parse(tampon.slice(0, i));
     tampon = tampon.slice(i + 1);
-    if (m.id) { const a = attentes.get(m.id); attentes.delete(m.id); m.error ? a[1](new Error(JSON.stringify(m.error))) : a[0](m.result); }
+    if (m.id) { const a = attentes.get(m.id); if (!a) continue; /* réponse arrivée après le délai */ attentes.delete(m.id); clearTimeout(a[2]); m.error ? a[1](new Error(JSON.stringify(m.error))) : a[0](m.result); }
     else ecouteurs.forEach(f => f(m));
   }
 });
+// Même délai que dans chrome.mjs : sans réponse, l'appel échoue au lieu de bloquer le test.
+const DELAI = +process.env.MEP_DELAI_CHROME || 120000;
 const cdp = (method, params = {}, sessionId) => new Promise((ok, ko) => {
-  attentes.set(++suite, [ok, ko]);
+  const id = ++suite;
+  const minuteur = setTimeout(() => { attentes.delete(id); ko(new Error('Chrome ne répond plus : aucune réponse à ' + method + ' en ' + DELAI / 1000 + ' s. Mac trop chargé, sans doute : relancer ce test.')); }, DELAI);
+  minuteur.unref();
+  attentes.set(id, [ok, ko, minuteur]);
   chrome.stdio[3].write(JSON.stringify({ id: suite, method, params, sessionId }) + '\0');
 });
 

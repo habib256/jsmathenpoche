@@ -136,7 +136,7 @@ async function partieConstruction(exo, propre, nom, format, graine) {
       await o.photo(nom + '-2-remarque');
       await propre.rater(o, exo, q, outils);
       assert.strictEqual(await o.message(), '', ou + 'la remarque reste affichée pendant la construction');
-      await valider((exo.essais || 1) > 1 ? 'essai' : 'faux');
+      await valider(MEP.essaisDe(exo, q) > 1 ? 'essai' : 'faux');
       await o.photo(nom + '-3-erreur');
       if (!p.close) {
         await o.appuyer('.actions button', 'Aide');
@@ -148,7 +148,7 @@ async function partieConstruction(exo, propre, nom, format, graine) {
       }
     } else if (n === p.total) { // question ratée : la correction animée doit donner une réponse juste
       const depart = await o.etat();
-      for (let i = 1; i <= (exo.essais || 1); i++) { await propre.rater(o, exo, q, outils); await valider(i === (exo.essais || 1) ? 'faux' : 'essai'); }
+      for (let i = 1, n = MEP.essaisDe(exo, q); i <= n; i++) { await propre.rater(o, exo, q, outils); await valider(i === n ? 'faux' : 'essai'); }
       await o.finCorrection();
       const fin = exo.etapes(q).slice(-1)[0] || {}, ranger = fin.garder === undefined ? (fin.objets || []).length > 0 : !fin.garder;
       const vus = await o.eval("[...document.querySelectorAll('.calque-instruments .instrument,[data-crayon]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible').length");
@@ -308,7 +308,7 @@ async function partie(id, format, graine) {
           assert((await o.message()).startsWith(net(attendu.texte)), ou + 'fin du temps : ' + await o.message());
         } else {
           const f = fausse(exo, q);
-          for (let i = 0; i < (exo.essais || 1); i++) { await repondre(q, f); await valider(f); }
+          for (let i = MEP.essaisDe(exo, q, f); i > 0; i--) { await repondre(q, f); await valider(f); }
         }
         await cadre('correction');
         await o.photo(nom + '-5-correction');

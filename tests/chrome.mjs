@@ -50,12 +50,17 @@ chrome.stdio[4].on('data', d => {
   while ((i = tampon.indexOf('\0')) >= 0) {
     const m = JSON.parse(tampon.slice(0, i));
     tampon = tampon.slice(i + 1);
-    if (m.id) { const a = attentes.get(m.id); attentes.delete(m.id); m.error ? a[1](new Error(JSON.stringify(m.error))) : a[0](m.result); }
+    if (m.id) { const a = attentes.get(m.id); if (!a) continue; /* réponse arrivée après le délai */ attentes.delete(m.id); clearTimeout(a[2]); m.error ? a[1](new Error(JSON.stringify(m.error))) : a[0](m.result); }
     else ecouteurs.forEach(f => f(m));
   }
 });
+// Sur un Mac très chargé, un appel peut rester sans réponse pour toujours : au bout du délai, il échoue au lieu de bloquer le test.
+const DELAI = +process.env.MEP_DELAI_CHROME || 120000;
 const cdp = (method, params = {}, sessionId) => new Promise((ok, ko) => {
-  attentes.set(++suite, [ok, ko]);
+  const id = ++suite, detail = params.expression ? ' (' + params.expression.slice(0, 120) + ')' : '';
+  const minuteur = setTimeout(() => { attentes.delete(id); ko(new Error('Chrome ne répond plus : aucune réponse à ' + method + detail + ' en ' + DELAI / 1000 + ' s. Mac trop chargé, sans doute : relancer ce test.')); }, DELAI);
+  minuteur.unref(); // n'empêche pas le test de se terminer
+  attentes.set(id, [ok, ko, minuteur]);
   chrome.stdio[3].write(JSON.stringify({ id: suite, method, params, sessionId }) + '\0');
 });
 
@@ -75,7 +80,7 @@ export async function ouvrir(page, format, tactile) {
   await c('Page.addScriptToEvaluateOnNewDocument', { source: "window.scores=[];document.addEventListener('mathenpoche:score',e=>scores.push(e.detail));"
     // Le plan des instruments, la partie et la dernière réponse lue sont rendus accessibles au test.
     + "Object.defineProperty(window,'MEP',{configurable:true,get(){return this._m},set(m){if(m===this._m)return;this._m=m;const garder=(nom,faire)=>{let f;Object.defineProperty(m,nom,{configurable:true,get(){return f&&faire(f)},set(v){f=v}});};"
-    + "garder('creerPlan',f=>(z,o)=>window.plan=f(z,o));garder('creerPartie',f=>(...a)=>{const p=window.partie=f(...a),v=p.valider;p.valider=(r,o)=>{window.lue=JSON.parse(JSON.stringify(r));return v(r,o);};return p;});}});" });
+    + "garder('creerPlan',f=>(z,o)=>window.plan=f(z,o));garder('creerPartie',f=>(...a)=>{const p=window.partie=f(...a),v=p.valider;window.exoPartie=a[0];p.valider=(r,o)=>{window.lue=JSON.parse(JSON.stringify(r));return v(r,o);};return p;});}});" });
   await c('Page.navigate', { url: BASE + page });
   o.eval = async e => {
     const r = await c('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true });
@@ -102,8 +107,11 @@ export async function ouvrir(page, format, tactile) {
   o.appuyer = async (selecteur, texte) => {
     const p = await o.eval(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(selecteur)})].filter(e=>e.getClientRects().length&&(${JSON.stringify(texte || '')}===''||e.textContent===${JSON.stringify(texte || '')}))[0];
       if(!e)return null;let r=e.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect();}
-      const viser=()=>{const x=r.left+r.width/2,y=r.top+r.height/2,v=document.elementFromPoint(x,y);return v&&(e===v||e.contains(v)||v.contains(e))?[x,y]:null;};
-      let p=viser();if(!p){e.scrollIntoView({block:'center',inline:'center'});r=e.getBoundingClientRect();p=viser();} // dans un cadre qui défile en largeur
+      // Le point visé doit être dans la partie visible : un cadre qui défile (ou qui coupe) cache ce qui dépasse, et c'est alors lui que l'on toucherait.
+      const montre=(x,y,m)=>{for(let a=e.parentElement;a&&a!==document.body&&a!==document.documentElement;a=a.parentElement){const s=getComputedStyle(a),b=a.getBoundingClientRect();
+        if(s.overflowX!=='visible'&&(x<b.left+m||x>b.right-m)||s.overflowY!=='visible'&&(y<b.top+m||y>b.bottom-m))return false;}return true;};
+      const viser=m=>{const x=r.left+r.width/2,y=r.top+r.height/2,v=document.elementFromPoint(x,y);return v&&montre(x,y,m)&&(e===v||e.contains(v)||v.contains(e))?[x,y]:null;};
+      let p=viser(8);if(!p){e.scrollIntoView({block:'center',inline:'center'});r=e.getBoundingClientRect();p=viser(0);} // trop près du bord d'un cadre qui défile en largeur : on l'y fait défiler
       return p;})()`);
     assert(p, 'élément absent ou caché : ' + selecteur + ' ' + (texte || ''));
     await o.geste([p]);

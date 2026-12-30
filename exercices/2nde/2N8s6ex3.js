@@ -22,9 +22,7 @@
   const exo = {
     id: '2N8s6ex3',
     titre: 'Cohérence des tableaux (bis)',
-    essais: 2,
-    temps: function () { return [question]; }, // un seul temps : le nombre d'essais dépend de la question
-    modules: ['deroulement', 'fonctions-et-donnees', 'champs', 'nombres-reels', 'tableaux', 'exercices/communs/2N8s4courbes'],
+    modules: ['fonctions-et-donnees', 'champs', 'nombres-reels', 'tableaux', 'exercices/communs/2N8s4courbes'],
     remarques: { incomplet: 'Il manque une valeur !', ecriture: 'Un nombre est mal écrit !', intact: 'Tu n’as rien modifié !' },
     messages: { faux: 'Faux ! Il y a une ou des erreurs !' },
     preparer: function (alea) { return { v: alea.entier(0, 1), s: alea.entier(0, 1), w: alea.entier(0, 1) }; },
@@ -103,5 +101,6 @@
     }
   };
 
+  Object.assign(exo, question);
   if (typeof module !== 'undefined') module.exports = exo; else MEP.lancer(exo);
 })(typeof window !== 'undefined' ? window : global);

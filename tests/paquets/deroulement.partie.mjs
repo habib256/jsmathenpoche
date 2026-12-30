@@ -56,7 +56,16 @@ export async function partie({ exo, propre, nom, format, graine, captures, toute
       if (exo.outilsPour) assert.deepStrictEqual(await o.eval("[...document.querySelectorAll('.barre-outils button[aria-pressed]')].map(b=>b.getClientRects().length>0)"), exo.outils.map(x => exo.outilsPour(q, e.rang).includes(x)), ou + t + ' : outils montrés');
       await cadre(t);
       if (n === 1 || toutes) await photo('1-' + t);
-      if (e.observer) { await o.appuyer('.actions button', 'Suite'); p.valider(undefined); evenements++; continue; }
+      if (e.observer && e.defini.reussir) { // à réussir avant de continuer
+        if (n === 1) for (let i = 0; i < 3; i++) { // refusé, et l'aide éventuelle du troisième refus ne déborde pas
+          await o.appuyer('.actions button', 'Suite');
+          assert.strictEqual(p.valider(await o.eval('window.lue')).type, 'remarque', ou + t + ' : passé sans réussir');
+          assert((await o.message()).length > 5, ou + t + ' : aucune remarque');
+          if (i === 2) { await cadre(t + ' refusé'); await photo('2-' + t + '-remarque'); }
+        }
+        await (propre.repondre ? propre.repondre(o, e, q, r.juste, outils) : repondreParDefaut(o, e, q, r.juste));
+      }
+      if (e.observer) { await o.appuyer('.actions button', 'Suite'); assert.notStrictEqual(p.valider(e.defini.reussir ? await o.eval('window.lue') : undefined).type, 'remarque', ou + t); evenements++; continue; }
       if (n === 1) {
         await donner(e, undefined, ['remarque']);
         await photo('2-' + t + '-remarque');

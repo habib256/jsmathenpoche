@@ -12,7 +12,7 @@ module.exports = {
     const f = x => Object.assign({}, juste, x);
     if (q.rang === 3) {
       const l = juste.releves.split(' ; '), n = k => l.slice(0, k).join(' ; ');
-      return [[f({ releves: '' }), 'vide'], [f({ releves: n(4) }), 'incomplet'], [f({ prop: '' }), 'choix'], [f({ prop: 'non' }), 'faux'], [f({ prop: 'non', releves: l.slice().reverse().join(' ; ') }), 'faux']];
+      return [[f({ releves: '' }), 'vide'], [f({ releves: n(4) }), 'incomplet'], [f({ prop: '' }), 'choix'], [f({ prop: 'non' }), 'quotient'], [f({ prop: 'non', releves: l.slice().reverse().join(' ; ') }), 'quotient']];
     }
     return [[{ r: '' }, 'vide'], [{ r: '2.1' }, 'petit'], [{ r: String((Number(juste.r) * 10 + 1) / 10) }, 'grand']];
   }

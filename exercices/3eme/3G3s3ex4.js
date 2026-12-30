@@ -34,14 +34,15 @@
     },
     k: function (q) { return { dix: 10 + q.sens * q.p }; },
     accru: function (q) { return q.v * (Math.pow(q.n, 3) - 1); },
-    solution: function (q) {
+    solution: function (q) { const s = exo.attendu(q); return q.numero < 3 ? s : s.reponse; }, // un seul champ « reponse » : le moteur attend un texte
+    attendu: function (q) {
       const E = MEP.echelles3G3;
       if (q.numero < 3) return { aires: E.texte(E.puissance(exo.k(q), 2)), volumes: E.texte(E.puissance(exo.k(q), 3)) };
       return { reponse: q.numero === 3 ? String(Math.pow(q.n, 3)) : q.numero === 4 ? TOURS[q.tour][1] : String(q.v) };
     },
     // Erreurs reconnues : [réponse, code].
     erreurs: function (q) {
-      const E = MEP.echelles3G3, s = exo.solution(q);
+      const E = MEP.echelles3G3, s = exo.attendu(q);
       if (q.numero < 3) { const k = E.texte(E.puissance(exo.k(q), 1)), d = { dix: q.p }; return [[{ aires: s.volumes, volumes: s.aires }, 'croise'], [{ aires: k, volumes: k }, 'lineaire'], [{ aires: E.texte(E.puissance(d, 2)), volumes: E.texte(E.puissance(d, 3)) }, 'pourcent']]; }
       if (q.numero === 3) return [[{ reponse: String(q.n) }, 'lineaire'], [{ reponse: String(q.n * q.n) }, 'carre']];
       if (q.numero === 4) return [[{ reponse: TOURS[q.tour][5] }, 'lineaire'], [{ reponse: TOURS[q.tour][6] }, 'carre']].concat(q.tour === 2 ? [[{ reponse: '270,37' }, 'arrondi'], [{ reponse: '270,4' }, 'arrondi'], [{ reponse: '271' }, 'arrondi']] : []);
@@ -49,7 +50,7 @@
     },
     egal: function (a, b) { return MEP.comparerReels(a, b, {}) === 'juste'; },
     verifier: function (q, r) {
-      const s = exo.solution(q), n = Object.keys(s), rep = typeof r === 'string' ? { reponse: r } : r, c = n.map(function (x) { return rep[x] ? MEP.lireNombre(rep[x]).code || '' : 'vide'; }), a = function (x) { return c.indexOf(x) >= 0; };
+      const s = exo.attendu(q), n = Object.keys(s), rep = typeof r === 'string' ? { reponse: r } : r, c = n.map(function (x) { return rep[x] ? MEP.lireNombre(rep[x]).code || '' : 'vide'; }), a = function (x) { return c.indexOf(x) >= 0; };
       if (c.every(function (x) { return x === 'vide'; })) return 'vide';
       if (a('vide')) return 'incomplet';
       if (a('ecriture')) return 'ecriture';
@@ -59,10 +60,11 @@
       const e = exo.erreurs(q).filter(function (x) { return vaut(x[0]); })[0];
       return e ? e[1] : 'faux';
     },
-    fautes: function (q, r) { const s = exo.solution(q); return Object.keys(s).filter(function (x) { return !exo.egal(r[x], s[x]); }); },
+    fautes: function (q, r) { const s = exo.attendu(q), rep = typeof r === 'string' ? { reponse: r } : r; return Object.keys(s).filter(function (x) { return !exo.egal(rep[x], s[x]); }); },
     exemples: function (q) {
-      const s = exo.solution(q), n = Object.keys(s), a = function (x) { const o = Object.assign({}, s); o[n[n.length - 1]] = x; return o; };
-      return exo.erreurs(q).concat([[a('7777'), 'faux'], [a('07'), 'zeros'], [a('2,,5'), 'ecriture']], n.length > 1 ? [[a(''), 'incomplet']] : []).filter(function (x) { return exo.verifier(q, x[0]) === x[1]; });
+      const s = exo.attendu(q), n = Object.keys(s), a = function (x) { const o = Object.assign({}, s); o[n[n.length - 1]] = x; return o; };
+      const l = exo.erreurs(q).concat([[a('7777'), 'faux'], [a('07'), 'zeros'], [a('2,,5'), 'ecriture']], n.length > 1 ? [[a(''), 'incomplet']] : []).filter(function (x) { return exo.verifier(q, x[0]) === x[1]; });
+      return q.numero < 3 ? l : l.map(function (x) { return [x[0].reponse, x[1]]; });
     },
     consigne: function (q, champ) {
       const p = MEP.echelles3G3.p;
@@ -80,7 +82,7 @@
       else E.couple(zone, 'cube', [Math.max(20, 190 / q.n), 190], ['cube initial', 'arête × ' + q.n], '', 'Le cube initial et le cube agrandi');
     },
     explication: function (q) {
-      const E = MEP.echelles3G3, l = function (t) { return MEP.html('div', { style: 'margin:.3em 0' }, t + ' '); }, s = exo.solution(q);
+      const E = MEP.echelles3G3, l = function (t) { return MEP.html('div', { style: 'margin:.3em 0' }, t + ' '); }, s = exo.attendu(q);
       if (q.numero < 3) { const k = E.texte(E.puissance(exo.k(q), 1)); return [l('Longueurs : 100 % ' + (q.sens < 0 ? '− ' : '+ ') + 10 * q.p + ' % = ' + (100 + q.sens * 10 * q.p) + ' %. Elles sont multipliées par ' + k + '.'), l('Aires : ' + k + '² = ' + MEP.nb(s.aires).texte() + '.'), l('Volumes : ' + k + '³ = ' + MEP.nb(s.volumes).texte() + '.')]; }
       if (q.numero === 3) return 'Les dimensions du grand récipient sont ' + q.n + ' fois plus grandes. Son volume est donc ' + q.n + '³ = ' + s.reponse + ' fois plus grand que celui du petit.';
       if (q.numero === 4) {

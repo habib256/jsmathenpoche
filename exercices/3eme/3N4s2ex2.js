@@ -15,6 +15,7 @@
     titre: 'Mise en balance',
     questions: 5,
     essais: 2,
+    large: true, // les deux balances côte à côte
     modules: ['expressions', 'formules', 'equations', 'nombres-reels', 'choix', 'exercices/communs/3N4s1systemes'],
     get remarques() { return S().remarques(['incomplet', 'zeros', 'calculer']); },
     get messages() { return S().messages(['faux', 'balance1', 'balance2', 'masse', 'lettre', 'valeur', 'enlevee', 'reste', 'non_reduite']); },
@@ -70,7 +71,8 @@
     },
     consigne: function (q, champ) {
       const s = S(), b = function (x) { return s.bloc(x, champ); };
-      if (q.numero === 1) return [b('Place le bon nombre de masses $x$ et de masses $y$ sur les plateaux de gauche pour que les deux balances soient en équilibre. Le système t’aide.'), b({ s: q.systeme }), b('Balance n° 1 :'), champ('b1'), b('Balance n° 2 :'), champ('b2')];
+      if (q.numero === 1) return [b('Place le bon nombre de masses $x$ et de masses $y$ sur les plateaux de gauche pour que les deux balances soient en équilibre. Le système t’aide.'), b({ s: q.systeme }),
+        MEP.html('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));grid-column-gap:12px' }, ['b1', 'b2'].map(function (n, i) { return MEP.html('div', { style: 'min-width:0' }, [b('Balance n° ' + (i + 1) + ' :'), champ(n)]); }))];
       if (q.numero === 4) return [b({ s: q.systeme }), b('On a trouvé précédemment que : $y = ' + q.t.y + '$. Choisis une balance pour déterminer la valeur de $x$ : {bal}'), champ('zone:selon')];
       return s.consigne(q, champ);
     },

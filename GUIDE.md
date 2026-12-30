@@ -89,7 +89,7 @@ Quand l'inventaire donne `copie_de`, le SWF est identique, octet pour octet, à 
 | Champ | Rôle |
 |---|---|
 | `questions` | 10 par défaut ; nombre ou fonction(paramètres) |
-| `essais` | 1 par défaut |
+| `essais` | 1 par défaut ; nombre, ou fonction(q, r) si l'original change le nombre d'essais selon la question (`2G3s3ex1`) ou selon la réponse (`2G5s4ex5`). `r` est `undefined` tant que rien n'est validé. Pour lire ce nombre, passe toujours par `MEP.essaisDe(exo, q, r)` |
 | `modules`, `styles` | fichiers sans extension : `'nombres'`, `'figures'`, `'operation'`, `'exercices/communs/numeration'`. Le composant de `saisie` se charge seul, sauf si `saisie` est une fonction : cite-le |
 | `tirer(numero, alea, partie)` | la question : données simples, toutes tirées par `alea` (jamais `Math.random`). `partie.precedentes` évite les doublons |
 | `preparer(alea, parametres)` | facultatif : tirage de toute la partie, retrouvé dans `partie.serie` |
@@ -109,6 +109,7 @@ Quand l'inventaire donne `copie_de`, le SWF est identique, octet pour octet, à 
 | `total`, `points(q, r)` | une validation qui vaut plusieurs points, voir `6G4s3ex2` |
 | `large` | true : toute la largeur de l'écran |
 | `exemples(q)` | pour les tests : `[[réponse, code attendu], …]`, au moins un cas par message |
+| `sansFaute` | pour les tests : true, ou fonction(q), si le point est toujours donné et qu'aucune réponse ne coûte d'essai, comme dans certains originaux (`4G4s2ex1`, question 5) ; toute réponse à reprendre est alors une remarque. Se met aussi sur un temps |
 | `autresJustes(q)` | pour les tests : autres réponses acceptées (sinon le test croit à une erreur) |
 | `reponseJuste(q)` | pour les tests, si la réponse contient plus que les champs (figure) |
 
@@ -201,6 +202,7 @@ Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, 
 6. **Chrome 70** : pas de `?.`, `??`, champs de classe, `replaceChildren`, `matchAll`, `gap` en flex, `inset`, `aspect-ratio`, `clamp()`. Permis : `const`, fonctions fléchées, `grid-gap`, `Object.assign`.
 7. **Tablette** : tout se fait au doigt, cibles d'au moins 44 px, rien par la seule couleur, pas d'émoji.
 8. Aucune ressource d'Internet, rien d'envoyé, rien d'enregistré.
+9. **Question plus haute que l'écran** (plus de 100 px à faire défiler) : le moteur essaie seul une colonne plus large, puis les touches à côté de l'énoncé, et garde ce qui raccourcit la page (`ajuster` dans `moteur.js`, classes `colonne-1` à `colonne-3`, `a-cote`, `temps-a-cote` dans `style.css`). Rien à écrire dans l'exercice ; une figure à manipuler garde sa taille quand l'écran est en largeur.
 
 ## 5. Tester
 
@@ -209,7 +211,8 @@ Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, 
 
 - `logique.js` : 1000 tirages au moins ; solution acceptée, réponse vide sans perte d'essai, champs faussés un à un et `exemples` refusés avec le bon code, textes sans `undefined` ni point décimal. « attention, message jamais sorti » : ajoute le cas à `exemples`.
 - `navigateur.mjs` : partie complète à 1280x800 et 800x1280, au toucher : remarque, erreur, aide, correction, clavier, bilan, débordement, taille des cibles, requêtes. Il prend un port libre : plusieurs agents peuvent tester ensemble. Ne teste que tes exercices, jamais tout un niveau.
-- **File d'attente** : 5 Chrome au plus tournent en même temps sur la machine (`MEP_CHROMES=2` pour en permettre moins). « J'attends mon tour » n'est pas une panne : n'arrête pas le test et n'en lance pas un second. L'attente ne compte dans aucun délai du test, mais elle compte dans celui de ta commande : prévois 10 minutes, ou lance-la en arrière-plan. Groupe plusieurs exercices dans une commande (`node tests/navigateur.mjs 4N3s1ex1 4N3s1ex2`). N'ouvre jamais Chrome autrement que par `tests/chrome.mjs`. Un test tué libère sa place tout seul.
+- `corrections.mjs` : force le verdict « faux » à chaque question et vérifie que la correction s'affiche sans erreur (tous les exercices : environ 15 minutes à deux processus).
+- **File d'attente** : 5 Chrome au plus tournent en même temps sur la machine (`MEP_CHROMES=2` pour en permettre moins). « J'attends mon tour » n'est pas une panne : n'arrête pas le test et n'en lance pas un second. L'attente ne compte dans aucun délai du test, mais elle compte dans celui de ta commande : prévois 10 minutes, ou lance-la en arrière-plan. Groupe plusieurs exercices dans une commande (`node tests/navigateur.mjs 4N3s1ex1 4N3s1ex2`). N'ouvre jamais Chrome autrement que par `tests/chrome.mjs`. Un test tué libère sa place tout seul. Un appel à Chrome resté 120 s sans réponse échoue avec « Chrome ne répond plus » : relance le test (`MEP_DELAI_CHROME=300000` pour un délai plus long, en millisecondes).
 - **Captures** : chaque test remplace celles de l'exercice et du format testés (environ 1 Mo par exercice). Garde `--toutes` pour les cas où une question doit être regardée, puis relance sans cette option.
 - Un exercice où l'on manipule la figure sans les instruments demande `tests/gestes/<id>.mjs` avec `repondre(o, exo, q, reponse, outils)` (modèle : `6G4s2ex5.mjs`).
 - **Réponse au doigt** (droite, quadrillage, barres, secteurs, dominos, pièces, alignement, virgule) : les gestes sont fournis (`tests/manipuler.mjs`), mais les deux tests **échouent** sans `tests/constructions/<id ou série>.js` et sa fonction `cas`, qui donne au moins deux réponses fausses par question, avec leur code :

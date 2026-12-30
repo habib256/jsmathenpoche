@@ -9,9 +9,9 @@
 // node tests/logique.js [6N1s1ex1 | 6N1s1 | 6N1 | 6eme] [--tirages=1000]
 'use strict';
 const assert = require('assert');
-const { MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier, fausse, estConstruction, construction, correction, avec, seManipule, casManipules, pourTests } = require('./commun.js');
+const { sansFaute, MEP, charger, choisir, texte, bonne, vide, estRemarque, modifier, fausse, estConstruction, construction, correction, avec, seManipule, casManipules, pourTests } = require('./commun.js');
 const TIRAGES = Number((process.argv.find(a => /^--tirages=\d+$/.test(a)) || '=1000').split('=')[1]);
-const MOTS_BLESSANTS = /catastrophe|(?<!\b(non|vecteur|produit|facteurs?|terme|(produit|facteurs?|\$) (est|soit)|n’est (pas|jamais)) )\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
+const MOTS_BLESSANTS = /catastrophe|(?<!\b(non|(positif|négatif|positive|négative) ou|vecteur|produit|facteurs?|terme|(produit|facteurs?|\$) (est|soit)|n’est (pas|jamais)) )\bnul(le)?\b(?! part)|stupide|honte|mauvais élève/i;
 
 function controler(id) {
   const exo = charger(id), codes = {}, vues = new Set();
@@ -76,8 +76,9 @@ function controler(id) {
         assert(!MOTS_BLESSANTS.test(t), ou + 'mot blessant : ' + t);
       });
       // La partie avance : une fois sur deux, on se trompe jusqu'au bout.
-      if ((g + partie.numero) % 2) partie.valider(juste);
-      else { const f = batir ? cas.find(c => c[1] !== 'juste' && !estRemarque(exo, c[1]))[0] : fausse(exo, q); assert(f !== undefined, ou + 'aucune réponse fausse trouvée : ajoute-la à exemples'); for (let i = 0; i < (exo.essais || 1); i++) partie.valider(f); }
+      if (sansFaute(exo, q)) assert.strictEqual(fausse(exo, q), undefined, ou + 'sansFaute, mais une réponse coûte un essai');
+      if ((g + partie.numero) % 2 || sansFaute(exo, q)) partie.valider(juste);
+      else { const f = batir ? cas.find(c => c[1] !== 'juste' && !estRemarque(exo, c[1]))[0] : fausse(exo, q); assert(f !== undefined, ou + 'aucune réponse fausse trouvée : ajoute-la à exemples'); for (let i = MEP.essaisDe(exo, q, f); i > 0; i--) partie.valider(f); }
       assert(partie.close, ou + 'question non close');
     }
     assert(partie.terminee && partie.score >= 0 && partie.score <= partie.points, id + ' : score ' + partie.score);

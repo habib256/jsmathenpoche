@@ -257,21 +257,8 @@
     return exo;
   };
 
-  // Nombre d'essais selon la question : essais(q). L'exercice devient une question à un seul temps (voir guide-composants/deroulement.md).
-  V.essaisSelon = function (exo, essais) {
-    const t = { essais: essais };
-    ['consigne', 'saisie', 'figure', 'verifier', 'solution', 'explication', 'fautes', 'exemples', 'autresJustes'].forEach(function (n) { t[n] = exo[n]; delete exo[n]; });
-    const dessiner = t.figure;
-    t.figure = function (q, zone, champ) { // question sans dessin : pas de cadre vide
-      const f = dessiner(q, zone, champ);
-      const suivre = function () { if (zone.parentNode) zone.parentNode.hidden = zone.hidden; };
-      suivre();
-      return Object.assign({}, f, { bloquer: function () { if (f && f.bloquer) f.bloquer(); suivre(); } }); // le dessin de la correction peut apparaître à la fin
-    };
-    exo.temps = function () { return [t]; };
-    exo.modules = exo.modules.concat('deroulement');
-    return exo;
-  };
+  // Nombre d'essais selon la question : essais(q), voir GUIDE.md.
+  V.essaisSelon = function (exo, essais) { exo.essais = essais; return exo; };
 
   /* ---------- Figures ---------- */
 

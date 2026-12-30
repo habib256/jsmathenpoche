@@ -46,6 +46,7 @@ Champs d’un temps : ceux d’un exercice (`consigne saisie figure verifier sol
 | `titre` | petit titre au-dessus du temps |
 | `si(q, reponses)` | le temps est sauté si la fonction renvoie faux |
 | `observer: true` | rien à répondre, bouton « Suite » |
+| `reussir: true` | avec `observer` : manipulation non notée, à réussir avant de passer à la suite. Le temps a son `verifier` et sa `solution` ; tous ses refus sont des `remarques` (aucun essai perdu). Prévois une issue pour l’élève bloqué : la `figure` peut renvoyer `refuser(n)`, appelé après le n-ième refus, pour montrer où placer le point. Modèle : `4N4s5ex10` |
 | `essais` | nombre, ou `(q, reponses, etat)` ; `etat.echecs` = nombre de temps déjà ratés |
 | `echec: 'clore'` | temps raté : la question s’arrête et la suite est montrée corrigée. Sans lui : la bonne réponse est donnée et l’élève continue. Se met aussi sur l’exercice, pour tous les temps |
 | `figure(q, zone, champ, reponses)` | remplace le dessin précédent ; avec `ajouter: true`, se met dessous. Sans figure, le dessin déjà là reste |

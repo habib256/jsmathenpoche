@@ -367,7 +367,7 @@
       const lat = p.pieces.slice(2).map(function (f) { return f.contour; }), x = function (f) { return f.map(function (c) { return c[0]; }); }, y = function (f) { return f.map(function (c) { return c[1]; }); };
       if (n === 'hauteur') { const f = lat[lat.length - 1], xs = x(f); return { p: [(Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, Math.min.apply(null, y(f))], sens: 'v', lire: function (c) { return -2 * c[1]; } }; }
       const i = o.regulier ? 0 : o.base.reduce(function (r, a, k) { return a + o.base[(k + 1) % o.base.length] === n ? k : r; }, 0), xs = x(lat[i]), gauche = Math.min.apply(null, xs), droite = Math.max.apply(null, xs), h0 = Math.max.apply(null, y(lat[i]));
-      return { p: [droite, h0 - (i % 2 ? .25 : .5) * (h0 - Math.min.apply(null, y(lat[i])))], sens: 'h', lire: function (c) { return c[0] - gauche; } };
+      return { p: [droite, h0 - (i % 2 ? .68 : .5) * /* plus haut que la longueur écrite en bas du rectangle */ (h0 - Math.min.apply(null, y(lat[i])))], sens: 'h', lire: function (c) { return c[0] - gauche; } };
     };
     const possible = function (n, k) { const r = R[n], avant = r.k; r.k = k; const ok = genre !== 'prisme' || !!baseReglee(o, valeurs()); r.k = avant; return ok; };
     const alerte = h('p', { 'class': 'pat-alerte', role: 'status' });

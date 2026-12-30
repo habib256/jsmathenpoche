@@ -116,11 +116,11 @@
     relever: function (q) {
       return [{
         titre: 'Relevés',
+        sansFaute: true, // comme dans l'original, faire les relevés donne toujours le point
         consigne: function (q, champ) { return [MEP.html('p', {}, 'La génératrice de ce cône mesure ' + q.g + ' cm. Fais varier le rayon du disque de base et relève au moins cinq mesures de l’angle de la surface latérale.'), MEP.html('p', {}, 'D’après tes relevés, l’angle est-il proportionnel au rayon ?'), champ('prop')]; },
         saisie: [{ type: 'choix', groupes: { prop: { choix: [['oui', 'Oui'], ['non', 'Non']], etiquette: 'L’angle est-il proportionnel au rayon ?' } }, colonnes: 2 }, reglage(q, { releves: { min: 5, max: 8, colonnes: ['r', 'angle'], entetes: ['Rayon (en cm)', 'Angle (en degrés)'] } })],
-        remarques: { vide: 'Change le rayon, puis relève les mesures !', incomplet: 'Il faut au moins cinq relevés différents !', choix: 'Réponds aussi à la question !' },
-        messages: { faux: 'Faux ! Calcule angle ÷ rayon pour chacun de tes relevés.' },
-        verifier: function (q, r) { const c = !r || !r.releves ? 'vide' : MEP.verifierReleves(r.releves, 5); return c !== 'juste' ? c : !r.prop ? 'choix' : r.prop === 'oui' ? 'juste' : 'faux'; },
+        remarques: { vide: 'Change le rayon, puis relève les mesures !', incomplet: 'Il faut au moins cinq relevés différents !', choix: 'Réponds aussi à la question !', quotient: 'Calcule angle ÷ rayon pour chacun de tes relevés, puis choisis l’autre réponse !' },
+        verifier: function (q, r) { const c = !r || !r.releves ? 'vide' : MEP.verifierReleves(r.releves, 5); return c !== 'juste' ? c : !r.prop ? 'choix' : r.prop === 'oui' ? 'juste' : 'quotient'; },
         solution: function (q) { return { prop: 'oui', r: '3.5', releves: MEP.releverFigure(reglage(q, { releves: { min: 5, max: 8, colonnes: ['r', 'angle'] } }), ['3.1', '3.2', '3.3', '3.4', '3.5'].map(function (r) { return { r: r }; })) }; },
         explication: 'Le quotient de l’angle par le rayon est le même pour tous les relevés : l’angle est proportionnel au rayon.',
         figure: function (q, zone, champ) { zone.append(champ('reglage'), champ('releves')); }
@@ -162,9 +162,8 @@
           titre: ['Premier', 'Deuxième', 'Troisième', 'Quatrième'][i] + ' cas',
           consigne: function () { return 'La génératrice de ce cône mesure ' + c.g + ' cm. Règle le rayon du disque de base pour que l’angle de la surface latérale mesure ' + but + '°.'; },
           saisie: reglage({ rang: 5, g: c.g }),
-          essais: 3,
-          remarques: { vide: 'Modifie le rayon du disque !' },
-          messages: { petit: 'L’angle est trop petit !', grand: 'L’angle est trop grand !' },
+          sansFaute: true, // comme dans l'original, on cherche jusqu'à la réussite et le point est toujours donné
+          remarques: { vide: 'Modifie le rayon du disque !', petit: 'L’angle est trop petit : change encore le rayon !', grand: 'L’angle est trop grand : change encore le rayon !' },
           verifier: function (q, r) { if (!r || !r.r) return 'vide'; const s = MEP.nb(r.r.replace('.', ',')).compare(bon); return s < 0 ? 'petit' : s > 0 ? 'grand' : 'juste'; },
           solution: function () { return { r: bon.texte().replace(',', '.') }; },
           exemples: function () { return [[{ r: '2.1' }, 'petit'], [{ r: GENERATRICES[c.g][1] }, 'grand']]; },

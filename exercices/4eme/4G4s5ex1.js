@@ -15,7 +15,7 @@
     id: '4G4s5ex1',
     titre: 'Variations autour du cosinus',
     questions: 5,
-    essais: 2,
+    essais: function (q) { return q.rang === 5 ? 1 : 2; }, // comme dans l'original
     modules: MODULES,
     outils: ['calculatrice-scientifique', 'brouillon'],
     calculatrice: { sans: ['sin', 'tan', 'asin', 'atan', 'π', '^', 'inverse', '×10^'] },

@@ -8,6 +8,7 @@
  */
 (function (racine) {
   'use strict';
+  if (typeof module !== 'undefined' && !(racine.MEP || {}).declarer) require('../../moteur.js'); // lu seul avec Node
   const MEP = racine.MEP = racine.MEP || {};
   MEP.saisies = MEP.saisies || {};
   MEP.declarer('tests/paquets/temoin', { requiert: ['syntaxe'], styles: ['tests/paquets/temoin'] });

@@ -71,11 +71,12 @@
     },
     explication: function (q) { return FIGURES[q.figure].dit; },
     consigne: function (q, champ) { return [MEP.html('p', {}, 'Parmi les quatre croquis, sélectionne celui dont le codage correspond le mieux à la figure : tout est exact, rien ne manque, rien n’est en trop.'), champ('reponse')]; },
-    saisie: { type: 'choix', choix: function () { return MEP.g3.numeros.map(function (n) { return [n[0], 'Croquis ' + n[0]]; }); }, colonnes: 1 },
+    saisie: { type: 'choix', choix: function () { return MEP.g3.numeros.map(function (n) { return [n[0], 'Croquis ' + n[0]]; }); } },
     figure: function (q, zone, champ) {
       const f = FIGURES[q.figure], P = f.reel, traits = f.polygone.split('').map(function (n, i) { return n + f.polygone[(i + 1) % f.polygone.length]; }).concat(f.traits || []);
       const plan = MEP.creerPlan(zone, { outils: ['regle', 'equerre'], modes: [], objets: traits.map(function (s) { return { type: 'segment', a: P[s[0]], b: P[s[1]] }; }) });
       const liste = champ('reponse');
+      liste.classList.add('en-colonnes'); // deux croquis par rangée quand la place le permet ; sans « colonnes », que choix.js réglerait lui-même
       liste.style.gridTemplateColumns = 'repeat(auto-fit, minmax(280px, 1fr))';
       [].forEach.call(liste.querySelectorAll('label'), function (e, i) {
         const boite = e.querySelector('span');

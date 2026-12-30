@@ -12,3 +12,12 @@
   main.avec-figure .consigne p { margin: 6px 0; }
   main.avec-figure .grille-organigramme { grid-row-gap: 30px; }
 }
+@media (min-width: 700px) { /* petite figure à côté de l’énoncé, étiquettes sur deux colonnes */
+  .consigne { display: grid; grid-template-columns: minmax(0, 1fr) 245px; grid-column-gap: 10px; align-content: start; }
+  .consigne > * { grid-column: 1; margin: 4px 0; line-height: 1.35 !important; }
+  .consigne > :first-child { grid-column: 1 / span 2; }
+  .consigne > div, .consigne > svg { grid-column: 2; grid-row: 2 / span 5; align-self: center; }
+  .consigne svg { width: 100%; max-height: 170px; }
+  main:not(.a-cote) .reserve { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  main:not(.a-cote) .reserve .etiquette { padding: 4px 8px; font-size: 16.5px; line-height: 1.2; }
+}

@@ -99,7 +99,7 @@ text { text-anchor: middle; fill: #1c2733; font-family: Roboto, "Helvetica Neue"
 .niveaux a { min-width: 64px; margin: 4px; padding: 10px 14px; border: 2px solid #1f4e79; border-radius: 8px; background: #fff; color: #1f4e79; font-weight: bold; text-align: center; }
 .niveaux a[aria-current] { background: #1f4e79; color: #fff; text-decoration: none; }
 /* Champs et pavé */
-.enveloppe { display: inline-block; vertical-align: middle; }
+.enveloppe { display: inline-block; max-width: 100%; vertical-align: middle; }
 .champ.actif { border-color: #d98200; box-shadow: 0 0 0 2px #d98200; }
 .champ:focus { outline: none; }
 .curseur { display: inline-block; width: 2px; height: 1.05em; margin: 0 -1px; background: transparent; vertical-align: -.15em; }
@@ -375,3 +375,44 @@ main.tres-large { max-width: none; }
 .fleche-tableau path { fill: none; stroke: #1f4e79; stroke-width: 3; }
 .fleche-tableau.inverse { transform: scaleX(-1); }
 @media (min-width: 900px) { .figure .surface > svg { max-height: calc(100vh - 230px); } .figure [data-manipuler="dominos"] > svg { max-height: calc(100vh - 340px); } }
+/* Question plus haute que l'écran : le moteur essaie ces dispositions et garde celle qui raccourcit la page (ajuster, dans moteur.js) */
+@media (min-width: 900px) {
+  main.avec-figure.colonne-1 { grid-template-columns: minmax(0, 1fr) 46%; }
+  main.avec-figure.colonne-2 { grid-template-columns: minmax(0, 1fr) 56%; }
+  main.avec-figure.colonne-3 { grid-template-columns: minmax(0, 1fr) 65%; }
+  main.avec-figure.colonne-1 .pave { grid-template-columns: repeat(8, 1fr); }
+  main.avec-figure.colonne-1 .pave .large { grid-column: 1 / span 4; }
+  main.avec-figure.colonne-1 .pave .large + .large { grid-column: 5 / span 4; }
+  main.avec-figure.colonne-1 .redaction.etroite .bloc-redaction, main.avec-figure.colonne-2 .redaction.etroite .bloc-redaction { display: flex; }
+}
+@media (min-width: 700px) { /* les touches (ou les choix), le message et les boutons à droite de l'énoncé */
+  main.a-cote:not(.close) .panneau { display: grid; grid-template-columns: minmax(0, 1fr) 50%; grid-template-rows: auto auto auto auto 1fr; grid-column-gap: 14px; align-items: start; }
+  main.a-cote:not(.close) .barre-outils { grid-column: 1 / span 2; grid-row: 1; }
+  main.a-cote:not(.close) .chrono { grid-column: 1 / span 2; grid-row: 2; }
+  main.a-cote:not(.close) .consigne { grid-column: 1; grid-row: 3 / span 3; }
+  main.a-cote:not(.close) .reponse { grid-column: 2; grid-row: 3; }
+  main.a-cote:not(.close) .message { grid-column: 2; grid-row: 4; }
+  main.a-cote:not(.close) .actions { grid-column: 2; grid-row: 5; }
+  main.temps-a-cote .temps-question:not(.fige) { display: grid; grid-template-columns: minmax(0, 1fr) 50%; grid-column-gap: 14px; align-items: start; }
+  main.temps-a-cote .temps-question:not(.fige) > h2 { grid-column: 1 / span 2; }
+  main.a-cote:not(.close) .pave-lettres, main.temps-a-cote .pave-lettres { grid-template-columns: repeat(7, 1fr); }
+  main.a-cote:not(.close) .reponse > .pave:first-child, main.temps-a-cote .reponse > .pave:first-child { margin-top: 0; }
+}
+@media (min-width: 900px) {
+  main.a-cote:not(.close) .panneau, main.temps-a-cote .temps-question:not(.fige) { grid-template-columns: minmax(0, 1fr) 380px; }
+  main.a-cote:not(.avec-figure), main.temps-a-cote:not(.avec-figure) { max-width: 1240px; }
+  main.avec-figure .donnees th, main.avec-figure .donnees td { padding: 6px 4px; } /* tableau à quatre longs noms dans la colonne étroite (5N6s3ex4) */
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  main.avec-figure .figure .operation .imprime, main.avec-figure .figure .operation .pose { min-width: 36px; width: 36px; } /* longue division (6N3s7ex1) */
+  main.colonne-3.a-cote:not(.close) .panneau, main.colonne-3.temps-a-cote .temps-question:not(.fige) { grid-template-columns: minmax(0, 1fr) 300px; }
+  main.colonne-3.a-cote:not(.close) .pave-lettres, main.colonne-3.temps-a-cote .pave-lettres { grid-template-columns: repeat(6, 1fr); }
+  main.colonne-3.a-cote .pave-lettres .large + .large, main.colonne-3.temps-a-cote .pave-lettres .large + .large { grid-column: span 3; }
+}
+@media (min-width: 1200px) {
+  main.avec-figure.colonne-1 .pave-lettres { grid-template-columns: repeat(10, 1fr); }
+  main.avec-figure.colonne-1 .pave-lettres .large, main.avec-figure.colonne-1 .pave-lettres .large + .large { grid-column: span 5; }
+  main.avec-figure.colonne-2 .pave { grid-template-columns: repeat(12, 1fr); }
+  main.avec-figure.colonne-2 .pave .large { grid-column: 1 / span 6; }
+  main.avec-figure.colonne-2 .pave .large + .large { grid-column: 7 / span 6; }
+}

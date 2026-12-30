@@ -69,11 +69,29 @@
     temps: function () {
       const R = MEP.resultat4N4s5, F = R.F;
       return [
-        // Placement non noté, comme dans l'original : l'élève cherche aussi longtemps qu'il veut, la figure dit où il en est.
-        { titre: 'Tendre l’élastique', observer: true,
-          consigne: [R.p('Déplace le point C pour que l’élastique, dessiné en trait plein, soit dans la position décrite : angle droit en A et longueur de 14,7 cm. Un texte t’annonce quand c’est réussi.'), R.p('Cette étape n’est pas notée. Ensuite, touche « Suite ».')],
+        // Placement non noté, comme dans l'original, mais à réussir pour continuer. Après trois « Suite » refusés, la bonne place est montrée.
+        { titre: 'Tendre l’élastique', observer: true, reussir: true,
+          consigne: [R.p('Déplace le point C pour que l’élastique, dessiné en trait plein, soit dans la position décrite : angle droit en A et longueur de 14,7 cm. Un texte t’annonce quand c’est réussi.'), R.p('Cette étape n’est pas notée, mais il faut la réussir. Ensuite, touche « Suite ».')],
           saisie: Object.assign({ type: 'figure-dynamique' }, FIGURE()),
-          figure: function (q, zone, champ) { zone.append(champ('figure')); } },
+          remarques: { vide: 'Déplace d’abord le point C !', casse: 'L’élastique est cassé : rapproche le point C du segment [AB] !', tension: 'L’élastique n’est pas assez tendu !', angle: 'L’angle en A n’est pas droit !', deux: 'L’élastique n’est pas assez tendu et l’angle en A n’est pas droit !' },
+          verifier: function (q, r) {
+            if (!r || !r.figure) return 'vide';
+            const g = MEP.figureDe(FIGURE(), r.figure), d = droit(g), t = tendu(g);
+            return !intact(g) ? 'casse' : d && t ? 'juste' : d ? 'tension' : t ? 'angle' : 'deux';
+          },
+          solution: function () { return { figure: MEP.ecrireFigure(FIGURE(), { C: C }) }; },
+          figure: function (q, zone, champ) {
+            zone.append(champ('figure'));
+            let montree = false;
+            return { refuser: function (fois) {
+              if (fois < 3 || montree) return;
+              montree = true;
+              const g = MEP.svg('g', { style: 'pointer-events:none' }, zone.querySelector('svg'));
+              MEP.svg('circle', { cx: C[0], cy: C[1], r: 16, fill: 'none', stroke: '#1d6b32', 'stroke-width': 2.5, 'stroke-dasharray': '5 4' }, g);
+              MEP.svg('text', { x: C[0] - 26, y: C[1], dy: '.35em', style: 'font-size:18px;fill:#1d6b32;text-anchor:end' }, g, 'place de C');
+              zone.append(R.p('Tu peux t’aider : la place du point C est entourée en pointillés. Amène le point C au centre de ce cercle.'));
+            } };
+          } },
         { titre: 'Mesurer',
           consigne: function (q, champ) { return [R.p('Mesure les longueurs AC et BC avec la règle graduée, en centimètres :'), R.p(['AC ≈ ', champ('AC'), ' cm']), R.p(['BC ≈ ', champ('BC'), ' cm'])]; },
           saisie: { type: 'champs', touches: '1234567890,'.split(''), champs: { AC: { max: 5, etiquette: 'Longueur AC en centimètres' }, BC: { max: 5, etiquette: 'Longueur BC en centimètres' } } },

@@ -29,7 +29,7 @@
       id: '2G5s4ex5',
       titre: 'Retrouver les éléments caractéristiques (bis)',
       questions: 5,
-      essais: 2,
+      essais: function (q, r) { return r && r.t !== q.t[0] ? 1 : 2; }, // comme dans l'original, une erreur sur la transformation elle-même ferme la question
       toujoursExpliquer: true, // la transformation est montrée aussi après une réponse juste
       LISTES: LISTES,
       modules: ['nombres', 'champs', 'formules', 'transformations'].concat(T.COMMUNS),

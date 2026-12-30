@@ -64,6 +64,7 @@
       ]
     });
 
+    delete exo.messages.tourne; // le crayon ne se tourne pas : ce message ne peut pas sortir
     return exo;
   };
   if (typeof module !== 'undefined') module.exports = definir();

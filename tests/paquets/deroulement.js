@@ -111,4 +111,13 @@ egal(j.p.valider('proche').texte, 'Proche ok1 Regarde bien la correction.');
 /* ---------- toujoursExpliquer : la question et la réponse ; un texte remplace « Bravo ! » ---------- */
 const simplifiable = { essais: 2, messages: {}, remarques: {}, solution: () => '1/2', verifier: (q, r) => (/^(1\/2|2\/4)$/.test(r) ? 'juste' : 'faux'), toujoursExpliquer: (q, r) => r !== '1/2' && 'Bien, mais…' };
 egal([jouer(simplifiable, []).p.valider('2/4').texte, jouer(simplifiable, []).p.valider('1/2').texte, jouer(simplifiable, ['1']).p.valider('1/2').texte], ['Bien, mais…', 'Bravo !', 'Bien ! Tu as corrigé ton erreur !']);
+/* ---------- Temps non noté, mais à réussir ---------- */
+j = jouer({ pointParTemps: true, remarques: { non: 'Encore !' }, temps: () => [t('a', { observer: true, reussir: true }), t('b')] }, ['', 'non']);
+egal([j.types, j.p.refus, j.p.points, j.p.premieresErreurs], [['remarque', 'remarque'], 2, 0, 0], 'refusé sans rien coûter');
+egal([j.p.valider('ok').type, j.p.valider('ok').type, j.p.score, j.p.points], ['etape', 'juste', 1, 1], 'réussi : la suite vient, sans point en plus');
+/* ---------- essais : nombre, ou fonction de la question et de la réponse ---------- */
+const selon = (essais, r) => { const p = MEP.creerPartie({ id: 'x', questions: 3, essais, tirer: n => ({ n }), verifier: (q, r) => r === 'oui' ? 'juste' : 'faux' }, MEP.creerAlea(1)); return [1, 2, 3].map(() => { p.suivante(); let n = 0; while (!p.close) { p.valider(r); n++; } return n; }); };
+egal([selon(undefined, 'a'), selon(2, 'a'), selon(q => q.n === 2 ? 1 : 2, 'a'), selon((q, r) => r === 'genre' ? 1 : 3, 'genre'), selon((q, r) => r === 'genre' ? 1 : 3, 'a')], [[1, 1, 1], [2, 2, 2], [2, 1, 2], [1, 1, 1], [3, 3, 3]], 'essais');
+j = jouer({ essais: () => 2, temps: () => [t('a'), t('b', { essais: 1 })] }, ['non', 'non', 'non']);
+egal(j.types, ['essai', 'etape-ratee', 'faux'], 'essais fonction, valeur par défaut des temps');
 console.log('Déroulement : OK');

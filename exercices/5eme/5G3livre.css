@@ -17,6 +17,5 @@
   .consigne svg { display: block; width: 100%; max-height: 190px; }
 }
 @media (min-width: 900px) {
-  main .titre-bloc { flex-basis: 146px; }
   main.avec-figure { grid-template-columns: minmax(0, 1fr) 52%; }
 }

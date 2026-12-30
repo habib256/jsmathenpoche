@@ -13,7 +13,7 @@
 
   const definir = function () {
     const T = MEP.t5, I = MEP.inst4G6;
-    return T.exerciceDroites({
+    const D = T.exerciceDroites({
       id: '4G6s3ex2',
       titre: 'Tracé des droites',
       nature: 'toutes',
@@ -28,6 +28,20 @@
       enPlus: function (q) { return q.demandes[0][0] === 'hauteur' ? 'Les trois droites sont concourantes, parfois en dehors du triangle ou de la feuille.' : 'Les trois droites sont concourantes.'; },
       aide: function (zone, c) { I.aide(zone, c && c.question ? c.question.demandes[0][0] : 'mediatrice'); }
     });
+    // Correction des hauteurs : un côté prolongé n'est pas une hauteur. Il est dessiné fin et en tirets, et le texte le dit.
+    const etapes = D.etapes, figure = D.figure;
+    D.etapes = function (q) {
+      return etapes(q).map(function (e) {
+        const long = function (o) { return o.type === 'droite' && q.pts.filter(function (p) { return MEP.geo.passePar(o, p); }).length > 1; };
+        if (q.demandes[0][0] !== 'hauteur' || !(e.objets || []).some(long)) return e;
+        return Object.assign({}, e, { texte: e.texte.replace(' prolongé', ' prolongé (en tirets)'), objets: e.objets.map(function (o) { return long(o) ? Object.assign({}, o, { classe: 'prolonge-4G6s3ex2' }) : o; }) });
+      });
+    };
+    D.figure = function (q, zone, champ) {
+      zone.append(MEP.html('style', {}, '.calque-correction .prolonge-4G6s3ex2 .trace { stroke: #5d6b78; stroke-width: 2; stroke-dasharray: 9 6; }'));
+      return figure(q, zone, champ);
+    };
+    return D;
   };
 
   if (typeof module !== 'undefined') module.exports = definir();

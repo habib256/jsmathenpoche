@@ -76,7 +76,7 @@
       const h = ' La hauteur du prisme, ' + t(q.hauteur) + ' cm, est l’autre dimension de tous les rectangles.';
       if (q.genre === 'regulier') return 'La base a ' + (q.n === 6 ? 'six' : 'quatre') + ' côtés de même longueur : ' + t(q.n * q.cote) + ' ÷ ' + q.n + ' = ' + t(q.cote) + '. Chaque côté mesure ' + t(q.cote) + ' cm.' + h;
       if (q.genre === 'parallelogramme') return 'La base est un parallélogramme : ses côtés opposés sont égaux. Les largeurs des rectangles sont ' + t(q.cotes[0]) + ' cm et ' + t(q.cotes[1]) + ' cm, deux fois chacune.' + h;
-      return 'Les largeurs des rectangles sont les longueurs des trois côtés de la base : ' + q.cotes.map(function (c) { return t(c) + ' cm'; }).join(', ').replace(/, ([^,]*,?[^,]* cm)$/, ' et $1') + '.' + h;
+      return 'Les largeurs des rectangles sont les longueurs des trois côtés de la base : ' + q.cotes.slice(0, -1).map(function (c) { return t(c) + ' cm'; }).join(', ') + ' et ' + t(q.cotes[q.cotes.length - 1]) + ' cm.' + h;
     },
     consigne: function (q) {
       const h = MEP.html, base = { triangle: 'La base est un triangle.', isocele: 'La base est un triangle isocèle : les traits rouges marquent ses côtés égaux.', parallelogramme: 'La base est un parallélogramme.' }[q.genre]
@@ -87,7 +87,7 @@
     saisie: function (q) {
       const n = function (nom, depart, max) { return { min: 1, max: max, pas: .1, depart: depart, etiquette: nom }; };
       const o = { type: 'solides:patron', solide: 'prisme', hauteurDessin: 300, unite: 'cm', reglages: {} };
-      if (q.genre === 'regulier') { o.base = 'ABCDEF'.slice(0, q.n).split(''); o.regulier = true; o.reglages.cote = n('Côté de la base', 1, 12); } else {
+      if (q.genre === 'regulier') { o.base = 'ABCDEF'.slice(0, q.n).split(''); o.regulier = true; o.noms = false; /* aucun nom ne sert ici, et ils se chevauchent autour d'un petit hexagone */ o.reglages.cote = n('Côté de la base', 1, 12); } else {
         o.base = q.genre === 'parallelogramme' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C'];
         if (q.angle) o.angleBase = q.angle;
         q.cotes.forEach(function (c, i) { o.reglages[TRIANGLE[i]] = n(TRIANGLE[i], 3, q.angle ? 9 : 11.5); }); // les côtés tirés vont jusqu'à 7,9 ou 10,9 cm
