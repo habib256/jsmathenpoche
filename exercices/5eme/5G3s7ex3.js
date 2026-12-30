@@ -46,6 +46,7 @@
     questions: 5,
     essais: 2,
     modules: ['champs', 'deroulement', 'demonstration', 'figures', 'exercices/communs/6G3figures', 'exercices/communs/5G3regler', 'exercices/communs/5G3rediger', 'exercices/communs/5G3prouver'],
+    styles: ['exercices/5eme/5G3livre'],
     preparer: function (alea) {
       const g = alea.melange([1, 2]), h = alea.melange([1, 2]), a = alea.melange([1, 2, 3, 4]).slice(0, 3).concat([2, 2]);
       return [g[0], g[1], g[0], h[0], h[1]].map(function (genre, i) { return [genre, a[i], genre === 1 ? alea.un(['egales', 'angle']) : a[i] === 4 ? 'perp' : alea.un(['perp', 'cotes'])]; });

@@ -3,3 +3,6 @@
 .calcul5 .champ { min-width: 60px; padding: 6px 4px; text-align: center; }
 .calcul5 .fraction { margin: 0 4px; }
 .calcul5 .fraction .num, .calcul5 .fraction .den { padding: 3px 2px; }
+@media (min-width: 900px) and (max-width: 1199px) { /* calculatrice ouverte à côté de quatre fractions à compléter (4N2s3ex5) */
+  main.outil-seul .formule .champ:not(.chiffre) { min-width: 50px; padding: 5px 2px; }
+}
