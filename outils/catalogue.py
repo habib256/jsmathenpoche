@@ -1,27 +1,24 @@
 #!/usr/bin/env python3
-# catalogue.py — fabrique les catalogues de l'accueil à partir des inventaires et des fichiers réécrits.
+# catalogue.py — remet à jour les catalogues de l'accueil d'après les fichiers des exercices.
 # Copyright (C) 2026. Licence GNU GPL version 3 ou ultérieure.
-"""Usage : python3 outils/catalogue.py   (à relancer après chaque exercice ajouté)
-Écrit catalogue.js (la liste des niveaux, toujours chargée) et catalogue-<niveau>.js (chargé seulement
-pour le niveau affiché). Un exercice est réécrit si et seulement si exercices/<niveau>/<id>.js existe ;
-son titre est celui de ce fichier (coquilles d'origine corrigées), ou celui de l'exercice repris (copie_de).
-Un exercice, un chapitre ou un niveau sans rien de réécrit n'est pas proposé."""
-import html, json, os, re
-import xml.etree.ElementTree as ET
+"""Usage : python3 outils/catalogue.py   (à relancer après un exercice ajouté, retiré ou renommé)
+Relit catalogue-<niveau>.js, puis le récrit avec catalogue.js (la liste des niveaux, toujours chargée).
+Le catalogue garde ce que les fichiers ne disent pas : titres des chapitres et des séries, nombre
+d'exercices de chaque chapitre dans Mathenpoche. Ces titres se corrigent donc dans le catalogue.
+Le titre d'un exercice est celui de son fichier (ou de l'exercice repris, copie_de) ; sans titre dans
+le fichier, celui du catalogue reste. Un fichier nouveau est rangé d'après son identifiant ; une série
+ou un chapitre nouveaux reçoivent un titre provisoire, à corriger dans le catalogue. Un exercice dont
+le fichier a disparu n'est plus proposé."""
+import json, os, re
 JS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ESSAI = os.path.dirname(JS)
 NIVEAUX = [('6eme', '6e'), ('5eme', '5e'), ('4eme', '4e'), ('3eme', '3e'), ('2nde', '2nde')]   # dossier, nom affiché
-PARTIES = {'numerique': 'Nombres et calculs', 'geometrie': 'Géométrie et mesures'}
-# Le menu d'origine de 2nde réunit 2G3 et 2G4 ; celui de 4e ne montre ni 4G7 (première version de 4G5), ni 4G8.
+PARTIES = {'N': 'Nombres et calculs', 'G': 'Géométrie et mesures'}   # lettre de l'identifiant
+ID = re.compile(r'^(\d[NG]\d+)s(\d+)ex(\d+)$')
+# Titres donnés d'office à un chapitre nouveau.
 CHAPITRES = {'2G3': 'Vecteurs', '2G4': 'Repérage', '4G7': 'Pyramides et cônes (première version)', '4G8': 'Dictionnaire'}
 # Hors menu d'origine (4G7, 4G8) ou modèle vide (2G2s3ex1) : ni proposés, ni comptés.
 EXCLUS = re.compile(r'^(?:4G7|4G8|2G2s3ex1$)')
-COQUILLES = {'Propriétes': 'Propriétés'}
 
-MAJUSCULES = re.compile(r'\bE(?=(?:chelle|crire|cri(?:s|t|ture)|l[ée]ment|galit|querre|valuer|tude|tudier|tablir|tape|nonc|quidistan|quation|quilibr|nigme|tendue)\w*)')
-def propre(t):
-    t = re.sub(r'\s+', ' ', html.unescape(html.unescape(t or ''))).strip().rstrip('.').strip()
-    return COQUILLES.get(t, MAJUSCULES.sub('É', t))
 def fichier(ident): return os.path.join(JS, 'exercices', {n[0]: n for n, _ in NIVEAUX}[ident[0]], ident + '.js')
 def titre_reecrit(ident):
     t = open(fichier(ident), encoding='utf-8').read()
@@ -32,42 +29,43 @@ def titre_reecrit(ident):
     if not os.path.exists(fichier(c.group(1))): raise SystemExit(ident + ' reprend ' + c.group(1) + ', qui n\'est pas réécrit')
     return titre_reecrit(c.group(1))
 
-def menu(niveau):   # titres des chapitres et des séries, par dossier (chapN/serieM) : en 2nde, leurs codes ne sont pas ceux des exercices
-    n = niveau[0]; arbre = ET.parse(os.path.join(ESSAI, 'originaux', niveau + '-swf', niveau, 'pages', 'niveau' + n + '.xml')).getroot(); chapitres = {}; series = {}
-    for c in arbre.iter('CHAPITRE'):
-        for s in c.findall('SERIE'):
-            m = re.match(r'^((?:numerique|geometrie)/chap\d+)/(serie\d+)/', (s.findtext('URL') or '').strip())
-            if not m: continue
-            chapitres[m.group(1)] = propre(c.findtext('TITRE'))
-            series[m.group(1) + '/' + m.group(2)] = re.sub(r'^Série \d+ : |^(?:Vecteurs|Repérage) - ', '', propre(s.findtext('TITRE')))
-    return chapitres, series
+def lire(niveau):
+    chemin = os.path.join(JS, 'catalogue-' + niveau + '.js')
+    if not os.path.exists(chemin): return {'total': 0, 'parties': []}
+    t = open(chemin, encoding='utf-8').read()
+    return json.loads(t[t.index('{'):t.rindex('}') + 1])
 
 def catalogue(niveau):
-    chemin = os.path.join(ESSAI, 'inventaire-' + niveau + '.json')
-    inventaire = [e for e in json.load(open(chemin, encoding='utf-8')) if e['id'] and not EXCLUS.match(e['id'])]
-    chapitres, series = menu(niveau); parties = []; faits = 0
-    inconnus = {n[:-3] for n in os.listdir(os.path.join(JS, 'exercices', niveau)) if n.endswith('.js')} - {e['id'] for e in inventaire}
-    if inconnus: raise SystemExit('Fichiers absents de l\'inventaire : ' + ', '.join(sorted(inconnus)))
-    for nom, titre in PARTIES.items():
-        arbre = {}
-        for e in inventaire:
-            if e['partie'] != nom: continue
-            c, s, x = re.match(r'^(\d[A-Z]\d+)s(\d+)ex(\d+)$', e['id']).groups()
-            place = e.get('dossier') or '%s/chap%d/serie%d/exo%d' % (nom, e['chapitre'], e['serie'], e['exo'])
-            ch = arbre.setdefault(c, {'titre': CHAPITRES.get(c) or chapitres.get(place.rsplit('/', 2)[0]) or c, 'total': 0, 'series': {}})
-            ch['total'] += 1
-            if not os.path.exists(fichier(e['id'])): continue
-            se = ch['series'].setdefault(int(s), {'titre': series.get(place.rsplit('/', 1)[0]) or 'Série ' + s, 'exercices': {}})
-            se['exercices'][int(x)] = [e['id'], titre_reecrit(e['id']) or propre(e['titre']) or e['id']]
-            faits += 1
-        liste = [{'code': c, 'titre': v['titre'], 'total': v['total'], 'series': [{'titre': s['titre'], 'exercices': [s['exercices'][x] for x in sorted(s['exercices'])]} for _, s in sorted(v['series'].items())]}
-                 for c, v in sorted(arbre.items(), key=lambda y: (y[0][:2], int(y[0][2:]))) if v['series']]
+    ancien = lire(niveau); arbres = [{} for _ in PARTIES]; connus = {}; ajouts = 0
+    for p, partie in enumerate(ancien['parties']):
+        for c in partie['chapitres']:
+            arbres[p][c['code']] = {'titre': c['titre'], 'total': c['total'], 'series': {}}
+            for s in c['series']:
+                numero = int(ID.match(s['exercices'][0][0]).group(2))
+                arbres[p][c['code']]['series'][numero] = {'titre': s['titre'], 'exercices': {}}
+                for ident, titre in s['exercices']: connus[ident] = titre
+    for ident in sorted(n[:-3] for n in os.listdir(os.path.join(JS, 'exercices', niveau)) if n.endswith('.js')):
+        m = ID.match(ident)
+        if not m or EXCLUS.match(ident): continue
+        c, s, x = m.group(1), int(m.group(2)), int(m.group(3))
+        ch = arbres['NG'.index(c[1])].setdefault(c, {'titre': CHAPITRES.get(c) or c, 'total': 0, 'series': {}})
+        se = ch['series'].setdefault(s, {'titre': 'Série %d' % s, 'exercices': {}})
+        se['exercices'][x] = [ident, titre_reecrit(ident) or connus.get(ident) or ident]
+        if ident not in connus: ajouts += 1; print('  ajouté : ' + ident)
+    parties = []; faits = 0
+    for titre, arbre in zip(PARTIES.values(), arbres):
+        liste = []
+        for c, v in sorted(arbre.items(), key=lambda y: (y[0][:2], int(y[0][2:]))):
+            series = [{'titre': s['titre'], 'exercices': [s['exercices'][x] for x in sorted(s['exercices'])]} for _, s in sorted(v['series'].items()) if s['exercices']]
+            nombre = sum(len(s['exercices']) for s in series); faits += nombre
+            if series: liste.append({'code': c, 'titre': v['titre'], 'total': max(v['total'], nombre), 'series': series})
         if liste: parties.append({'titre': titre, 'chapitres': liste})
-    return {'niveau': niveau, 'reecrits': faits, 'total': len(inventaire), 'parties': parties}
+    for ident in sorted(set(connus) - {e[0] for p in parties for c in p['chapitres'] for s in c['series'] for e in s['exercices']}): print('  retiré : ' + ident)
+    return {'niveau': niveau, 'reecrits': faits, 'total': max(ancien['total'] + ajouts, faits), 'parties': parties}
 
 def ecrire(nom, variable, valeur):
     with open(os.path.join(JS, nom), 'w', encoding='utf-8') as f:
-        f.write('// Fabriqué par outils/catalogue.py : ne pas modifier à la main. Titres d\'après Mathenpoche (GNU GPL).\n')
+        f.write('// Tenu à jour par outils/catalogue.py : les titres des exercices viennent de leurs fichiers. Titres d\'après Mathenpoche (GNU GPL).\n')
         f.write('window.' + variable + ' = ' + json.dumps(valeur, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 presents = []
