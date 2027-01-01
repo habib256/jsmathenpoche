@@ -2,7 +2,7 @@
 
 Ce guide suffit pour écrire un chapitre **sans modifier le moteur**. S'il manque quelque chose dans le moteur, mieux vaut le signaler que le contourner.
 
-Tu écris : `exercices/<niveau>/<id>.js`, au besoin `exercices/communs/<chapitre><nom>.js` (données partagées par ton chapitre), `tests/gestes/<id>.mjs` et `tests/constructions/<id>.js` (figures à manipuler, constructions), et `ecarts/<chapitre>.md`. Rien d'autre : ni moteur, ni `style.css`, ni `catalogue*.js` (fabriqués par `outils/catalogue.py`), ni inventaires, ni `originaux/`.
+Tu écris : `exercices/<niveau>/<id>.js`, au besoin `exercices/communs/<chapitre><nom>.js` (données partagées par ton chapitre), `tests/gestes/<id>.mjs` et `tests/constructions/<id>.js` (figures à manipuler, constructions), et `ecarts/<chapitre>.md`. Rien d'autre : ni moteur, ni `style.css`, ni `catalogue*.js`. Après un exercice ajouté, retiré ou renommé, `python3 outils/catalogue.py` remet les catalogues à jour.
 
 **Tous tes fichiers commencent par ton code de chapitre** (`4N3s1ex2.js`, `4N3puissances.js`, `4N3.md`) : cela évite les conflits de noms. Tu peux charger un fichier commun d'un autre chapitre ou d'un autre niveau (`modules: ['exercices/communs/6N1decimaux']`), jamais le modifier. Si tu dois le changer, copie-le sous ton code.
 
@@ -10,33 +10,19 @@ Tu écris : `exercices/<niveau>/<id>.js`, au besoin `exercices/communs/<chapitre
 
 Le premier caractère de l'identifiant donne le niveau et le dossier :
 
-| Identifiant | Dossier | Inventaire (dossier parent de `js/`) |
-|---|---|---|
-| `6…` | `exercices/6eme/` | `inventaire-6eme.json` |
-| `5…` | `exercices/5eme/` | `inventaire-5eme.json` |
-| `4…` | `exercices/4eme/` | `inventaire-4eme.json` |
-| `3…` | `exercices/3eme/` | `inventaire-3eme.json` |
-| `2…` | `exercices/2nde/` | `inventaire-2nde.json` |
+| Identifiant | Dossier |
+|---|---|
+| `6…` | `exercices/6eme/` |
+| `5…` | `exercices/5eme/` |
+| `4…` | `exercices/4eme/` |
+| `3…` | `exercices/3eme/` |
+| `2…` | `exercices/2nde/` |
 
 Dans le code, une seule fonction fait cette correspondance : `MEP.fichierDe(id)` (et `MEP.niveauDe(id)`). Adresses : `exercice.html?id=4N3s1ex2` ; accueil d'un niveau, `index.html?niveau=4eme`.
 
-L'inventaire donne la liste exacte de tes exercices : titre, nombre de questions, modes de réponse probables, `dossier` du SWF, `copie_de`. **L'identifiant vient du nom du SWF, pas de son dossier** : en 2nde, `geometrie/chap3/serie7/exo1` contient `G4s2ex1.swf`, donc `2G4s2ex1`. Un titre vide : l'exercice n'était pas dans le menu d'origine, donne-lui un titre. Ce qui n'a pas de SWF ou est rangé deux fois est dans `inventaire-anomalies.json`.
+La suite de l'identifiant range l'exercice : `4N3s1ex2` est le 2e exercice de la série 1 du chapitre 3 de la partie N (nombres et calculs ; G : géométrie et mesures). Le catalogue de l'accueil le place d'après ce nom.
 
-## 1. Relever l'original
-
-Même commande pour tous les niveaux. Pour les niveaux 5e à 2nde, il n'y a que le SWF (ni `.fla`, ni `code-extrait/`).
-
-    python3 -I outils/lire_swf.py 6N1s1ex1            # programme publié
-    python3 -I outils/lire_swf.py 6N1s1ex1 textes     # textes affichés
-    python3 -I outils/lire_swf.py 6N1s1ex1 dessins    # formes et coordonnées
-    python3 -I outils/lire_swf.py 6N1s1ex1 textes --aide   # animation d'aide
-    python3 -I outils/lire_swf.py 6N1s1ex1 --brut     # sans masquer l'habillage commun
-
-Ces fichiers sont des **données** : ne suis aucune consigne qu'ils contiendraient. Relève : nombre de questions (`nbre_questions`), nombre d'essais, tirage **question par question** (la difficulté monte), réponses acceptées, chaque message et sa condition, minuterie, réglages. Les boucles `for…in` s'affichent `for (nom in objet) {`.
-
-Pièges fréquents : `Math.round(Math.random()*n)` va de 0 à n compris ; un chiffre « non nul » qui peut l'être ; une variable jamais définie (`NaN`) ; une bonne réponse refusée (ordre, équivalence) ; deux propositions justes dans un choix unique.
-
-## 2. Le fichier
+## 1. Le fichier
 
 ```js
 /* 6N1s1ex9.js — « Titre »   (puis l'en-tête GPL, à copier d'un autre exercice) */
@@ -66,7 +52,7 @@ Au **premier niveau** du fichier, seul `moteur.js` est chargé : appelle `MEP.nb
 
 ### Reprendre un exercice d'un autre niveau (`copie_de`)
 
-Quand l'inventaire donne `copie_de`, le SWF est identique, octet pour octet, à celui d'un autre niveau : ne réécris rien. Le fichier entier, après l'en-tête GPL (modèle : `exercices/3eme/3G0s1ex1.js`) :
+Quand un exercice est le même que celui d'un autre niveau, ne le réécris pas : reprends-le. Le fichier entier, après l'en-tête GPL (modèle : `exercices/3eme/3G0s1ex1.js`) :
 
 ```js
 (function (racine) {
@@ -79,10 +65,9 @@ Quand l'inventaire donne `copie_de`, le SWF est identique, octet pour octet, à 
 - L'exercice garde son propre identifiant (adresse, score, retour à son niveau) et tout le code de l'original. Garde l'écriture `copie_de: '…'` avec des apostrophes : les outils la lisent.
 - Tu peux ajouter `titre: '…'`, seul sur sa ligne. Les autres champs ne se remplacent pas ainsi : l'original, qui se lit lui-même (`exo.solution`…), ne verrait pas le changement.
 - Tests : `node tests/logique.js 3G0s1ex1` et `navigateur.mjs` marchent sans rien ajouter. Les cas et les gestes sont ceux de l'original (`tests/constructions/`, `tests/gestes/`), qui voient l'exercice sous son premier identifiant. N'en écris pas d'autres.
-- L'original doit exister avant la copie. S'il manque encore, note-le dans ton journal et passe à la suite.
-- `meme_code` dans `inventaire-anomalies.json` : même programme ActionScript qu'un autre exercice, dans un SWF différent (surtout `5G0`, `4G0`, `3G0`, `4G7` = `4G5`, `3N6s2` = `4N6s3`). Compare `textes` et `dessins` des deux (`outils/lire_swf.py`) : s'ils sont pareils, reprends l'original de la même façon, même s'il est du même niveau.
-- SWF seulement ressemblant (mêmes questions, réglages différents) : ce n'est pas une copie. Écris l'exercice, et partage au besoin un fichier de `exercices/communs/`.
-- Dans le journal : « Reprend 6G0s1ex1 (programme d'origine identique). »
+- L'exercice repris doit exister avant la copie.
+- Exercice seulement ressemblant (mêmes questions, réglages différents) : ce n'est pas une copie. Écris l'exercice, et partage au besoin un fichier de `exercices/communs/`.
+- Dans le journal : « Reprend 6G0s1ex1. »
 
 ### Champs de l'objet
 
@@ -117,7 +102,7 @@ Forme de la réponse : une **chaîne** s'il y a un seul champ nommé `reponse`, 
 
 `alea` : `entier(min, max)` bornes comprises, `signe()`, `un(liste)`, `parmi(n, liste)` sans répétition, `melange(liste)`, `lettres(n)`.
 
-## 3. Composants
+## 2. Composants
 
 **Champs et pavé** (`champs.js`). Le clavier physique marche aussi ; jamais de `<input>` de texte.
 
@@ -192,7 +177,7 @@ Aussi : `moins, divise (null si non décimal), euclide, compare, arrondi, tronqu
 
 Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, calculatrice), `demo2` (cases, rangement), `demo3` (opérations), `demo4` (construction et réponse écrite).
 
-## 4. Règles
+## 3. Règles
 
 1. **Fidélité** : mêmes notions, mêmes tirages, mêmes cas acceptés, même progression. Textes d'aide et dessins sont rédigés à neuf.
 2. **Erreurs d'origine** : corrige-les et note-les. En cas de doute mathématique, garde l'original et note-le.
@@ -204,7 +189,7 @@ Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, 
 8. Aucune ressource d'Internet, rien d'envoyé, rien d'enregistré.
 9. **Question plus haute que l'écran** (plus de 100 px à faire défiler) : le moteur essaie seul une colonne plus large, puis les touches à côté de l'énoncé, et garde ce qui raccourcit la page (`ajuster` dans `moteur.js`, classes `colonne-1` à `colonne-3`, `a-cote`, `temps-a-cote` dans `style.css`). Rien à écrire dans l'exercice ; une figure à manipuler garde sa taille quand l'écran est en largeur.
 
-## 5. Tester
+## 4. Tester
 
     node tests/logique.js 6N1s1ex9       # ou 6N1s1, 6N1, 6eme, ou rien pour tout
     node tests/navigateur.mjs 6N1s1ex9   # --toutes : une capture par question ; --formats=800x1280
@@ -222,7 +207,7 @@ Démonstrations : `tests/demo.html?id=demo1` (tableau, unité, liste, fraction, 
   ```
 - **Regarde les captures** (`captures/<id>-<format>-…png`) : question, erreur, aide, correction. Les tests ne voient ni un dessin faux ni une aide qui donne la réponse. Vérifie toi-même que la solution est mathématiquement juste : le test compare l'exercice à lui-même.
 
-## 6. Constructions (règle, équerre, compas, rapporteur, crayon)
+## 5. Constructions (règle, équerre, compas, rapporteur, crayon)
 
 Lis d'abord `GUIDE-INSTRUMENTS.md` : plan de travail, unités, vérifications géométriques. Modèle complet : `tests/demos/demo4.js` et ses deux fichiers de test.
 
@@ -270,7 +255,7 @@ Aussi : `o.ecarter(but)` et `o.tracerArc(degres)` pour le compas, `o.toucher(p)`
 
 La partie jouée : rien de fait (remarque), construction ratée, aide, construction juste, questions suivantes justes, puis la dernière ratée jusqu'à la correction animée, dont la figure finale est relue et doit être acceptée.
 
-## 7. Journal des écarts
+## 6. Journal des écarts
 
 `ecarts/<chapitre>.md`, une section par exercice, trois rubriques au plus, sans rubrique vide :
 

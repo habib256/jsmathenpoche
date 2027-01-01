@@ -1,6 +1,6 @@
 # Répartition des composants 5e à 2nde
 
-Douze paquets, un agent chacun. Un exercice n'écrit jamais lui-même ce qu'un paquet fournit. Besoins : 153 noms relevés, 942 exercices concernés sur 1427 ; descriptions complètes et exercices par paquet dans `besoins-par-paquet.json`.
+Douze paquets, un agent chacun. Un exercice n'écrit jamais lui-même ce qu'un paquet fournit. Besoins : 153 noms relevés, 942 exercices concernés sur 1427.
 
 | Paquet | Besoins | Exercices | Démonstrations |
 |---|---|---|---|
